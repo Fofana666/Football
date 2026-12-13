@@ -10825,7 +10825,7 @@ function renderKatikaMatchAnalysisTop(m, model, st, score, followBtn, badge, bes
           '<button type="button" class="pf-subtab'+(mTab==='pronostics'?' active':'')+'" data-action="match-detail-tab" data-tab="pronostics">🎯 1. Pronostics conseillés</button>'+
           '<button type="button" class="pf-subtab'+(mTab==='graphiques'?' active':'')+'" data-action="match-detail-tab" data-tab="graphiques">📊 2. Graphiques & Modèles</button>'+
           '<button type="button" class="pf-subtab'+(mTab==='expert'?' active':'')+'" data-action="match-detail-tab" data-tab="expert">🔬 3. Forme & 14 Modèles</button>'+
-          '<button type="button" class="pf-subtab'+(mTab==='shots'?' active':'')+'" data-action="match-detail-tab" data-tab="shots">🎯 4. Tirs vers le but</button>'+
+          '<button type="button" class="pf-subtab'+(mTab==='shots'?' active':'')+'" data-action="match-detail-tab" data-tab="shots">🎯 4. Tirs totaux & cadrés</button>'+
         '</div>';
       const probSec = '<section class="kt-probable-section">'+
         '<div class="kt-probable-heading"><h2>LES CHOIX LES PLUS PROBABLES</h2></div>'+
@@ -15188,7 +15188,7 @@ function shotExpectedRange(lambda){
 }
 function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
   const teamKey=normTeamName(teamName),cutoff=Date.parse(match.kickoff||'');
-  const forRows=[],againstRows=[];
+  const totalForRows=[],totalAgainstRows=[],targetForRows=[],targetAgainstRows=[];
   for(const row of records){
     const when=Date.parse(row.row.date||'');
     if(row.row.id===String(match.id)||Number.isFinite(cutoff)&&Number.isFinite(when)&&when>=cutoff||!row.stats)continue;
@@ -15197,19 +15197,25 @@ function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
     const ours=isHome?row.stats.home:isAway?row.stats.away:null;
     const opp=isHome?row.stats.away:isAway?row.stats.home:null;
     if(!ours)continue;
-    if(ours.onTarget!==null&&ours.onTarget!==undefined)forRows.push(ours.onTarget);
-    if(opp?.onTarget!==null&&opp?.onTarget!==undefined)againstRows.push(opp.onTarget);
+    if(ours.shots!==null&&ours.shots!==undefined)totalForRows.push(ours.shots);
+    if(opp?.shots!==null&&opp?.shots!==undefined)totalAgainstRows.push(opp.shots);
+    if(ours.onTarget!==null&&ours.onTarget!==undefined)targetForRows.push(ours.onTarget);
+    if(opp?.onTarget!==null&&opp?.onTarget!==undefined)targetAgainstRows.push(opp.onTarget);
   }
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-  const baseFor=avg(forRows),baseAgainst=avg(againstRows),actualSide=actual?.[side]||null;
-  if(baseFor===null)return {available:false,samples:0,actual:actualSide};
-  let target=clamp(baseAgainst===null?baseFor:baseFor*0.58+baseAgainst*0.42,0.3,12);
-  if(match.status==='live'&&actualSide?.onTarget!==null&&actualSide?.onTarget!==undefined){
+  const totalFor=avg(totalForRows),totalAgainst=avg(totalAgainstRows),targetFor=avg(targetForRows),targetAgainst=avg(targetAgainstRows),actualSide=actual?.[side]||null;
+  let total=totalFor===null?null:clamp(totalAgainst===null?totalFor:totalFor*0.58+totalAgainst*0.42,2,32);
+  let target=targetFor===null?null:clamp(targetAgainst===null?targetFor:targetFor*0.58+targetAgainst*0.42,0.3,12);
+  if(match.status==='live'&&(total!==null||target!==null)){
     const elapsed=String(match.statusName||'')==='STATUS_HALFTIME'?45:clamp(Number(match.minuteNum)||parseInt(String(match.minute||'').match(/\d+/)?.[0]||'0',10),1,90);
-    if(elapsed>=8)target=clamp((actualSide.onTarget/elapsed*90)*0.55+target*0.45,actualSide.onTarget,16);
+    const pace=(current,base,max)=>current!==null&&current!==undefined&&base!==null&&elapsed>=8?clamp((current/elapsed*90)*0.55+base*0.45,current,max):base;
+    if(total!==null)total=pace(actualSide?.shots,total,35);
+    if(target!==null)target=pace(actualSide?.onTarget,target,16);
   }
-  return {available:true,samples:forRows.length,avgFor:baseFor,avgAgainst:baseAgainst,target,actual:actualSide,
-    targetPick:shotPrediction(target,12),range:shotExpectedRange(target)};
+  const samples=Math.max(totalForRows.length,targetForRows.length);
+  return {available:total!==null||target!==null,samples,total,target,actual:actualSide,
+    totalPick:total===null?null:shotPrediction(total,25),targetPick:target===null?null:shotPrediction(target,12),
+    totalRange:total===null?null:shotExpectedRange(total),targetRange:target===null?null:shotExpectedRange(target)};
 }
 async function buildShotAnalysis(match){
   let actual=null;
@@ -15257,15 +15263,17 @@ function ensureShotAnalysis(match,force=false){
 }
 function renderShotsTab(match){
   const id=String(match.id),result=state.shotAnalysis?.[id];
-  if(state.shotAnalysisLoading?.[id])return '<div class="card"><div class="empty">🔄 Analyse des tirs : récupération des statistiques ESPN et des derniers matchs des deux équipes…</div></div>';
-  if(!result)return '<div class="card"><div class="card-head"><div><h2>🎯 Tirs vers le but · analyse IA</h2><p>Prévision des tirs cadrés pour chaque équipe et probabilité estimée pour une ligne Plus/Moins.</p></div></div><div class="alert info">Calcul lancé à l’ouverture de cet onglet. Aucune statistique n’est inventée : s’il manque des données de tirs, l’application l’indiquera.</div></div>';
+  if(state.shotAnalysisLoading?.[id])return '<div class="card"><div class="empty">🔄 Analyse des tirs totaux et cadrés : récupération des statistiques et des derniers matchs des deux équipes…</div></div>';
+  if(!result)return '<div class="card"><div class="card-head"><div><h2>🎯 Tirs totaux & cadrés · analyse IA</h2><p>Prévisions par équipe pour les tirs totaux et les tirs cadrés, avec probabilité estimée Plus/Moins.</p></div></div><div class="alert info">Calcul lancé à l’ouverture de cet onglet. Les observations et les estimations restent séparées.</div></div>';
   if(result.error)return '<div class="card"><div class="alert info">'+esc(result.error)+'</div><button class="btn btn-sm" data-action="shots-retry">Réessayer</button></div>';
+  const pickLine=(label,pick)=>pick?'<p><b>Pronostic '+label+' :</b> '+pick.side+' de '+pick.line.toFixed(1)+' · <b>probabilité estimée '+Math.round(pick.p*100)+' %</b></p>':'<p class="muted">Pas de ligne assez robuste pour '+label+'.</p>';
   const sideCard=(name,data)=>'<div class="card"><h3>'+esc(name)+'</h3>'+(data.available?
-    '<p><b>🎯 Tirs vers le but prévus :</b> '+data.target.toFixed(1)+' tirs cadrés en moyenne · fourchette '+data.range[0]+'–'+data.range[1]+'</p>'+
-    (data.targetPick?'<p><b>Pronostic tirs cadrés :</b> '+data.targetPick.side+' de '+data.targetPick.line.toFixed(1)+' · <b>probabilité estimée '+Math.round(data.targetPick.p*100)+' %</b></p>':'<p class="muted">Pas de ligne de tirs cadrés assez robuste à proposer.</p>')+
-    '<small>Basé sur '+data.samples+' match(s) récent(s) exploitables.</small>' : '<p class="muted">Historique de tirs cadrés insuffisant pour établir une prévision fiable.</p>')+
+    (data.total!==null?'<p><b>Tirs totaux prévus :</b> '+data.total.toFixed(1)+' · fourchette '+data.totalRange[0]+'–'+data.totalRange[1]+'</p>'+pickLine('tirs totaux',data.totalPick):'<p class="muted">Prévision des tirs totaux indisponible.</p>')+
+    (data.target!==null?'<p><b>🎯 Tirs cadrés prévus :</b> '+data.target.toFixed(1)+' · fourchette '+data.targetRange[0]+'–'+data.targetRange[1]+'</p>'+pickLine('tirs cadrés',data.targetPick):'<p class="muted">Prévision des tirs cadrés indisponible.</p>')+
+    '<small>Basé sur '+data.samples+' match(s) récent(s) exploitables.</small>' : '<p class="muted">Historique de tirs insuffisant pour établir une prévision fiable.</p>')+
+    (data.actual&&data.actual.shots!==null?'<div class="alert info" style="margin-top:8px">Tirs totaux observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.shots+'</b>.</div>':'')+
     (data.actual&&data.actual.onTarget!==null?'<div class="alert info" style="margin-top:8px">Tirs cadrés observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.onTarget+'</b>.</div>':'')+'</div>';
-  return '<div class="card"><div class="card-head"><div><h2>🎯 Tirs vers le but · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévision recalée sur le rythme du direct.':'')+'</p></div></div><div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives d’un modèle de Poisson appliqué aux moyennes récentes disponibles, pas des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
+  return '<div class="card"><div class="card-head"><div><h2>🎯 Tirs totaux & cadrés · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévisions recalées sur le rythme du direct.':'')+'</p></div></div><div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives calculées par un modèle de Poisson à partir des moyennes récentes disponibles. Ce ne sont ni des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
 }
 
 function renderMatchDetail(){
