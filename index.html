@@ -1965,6 +1965,11 @@ header.topbar{display:flex!important;position:relative;z-index:20;margin:0 0 12p
 .prediction-method{margin:14px 0 0;color:var(--dim);font-size:12px;line-height:1.6}.prediction-method strong{color:var(--text)}.prediction-warning{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--card2);font-size:12px;color:var(--dim)}
 @media(max-width:600px){.prediction-grid{gap:5px}.prediction-outcome{padding:10px 8px}.prediction-outcome strong{font-size:19px}.prediction-columns{grid-template-columns:1fr}}
 </style>
+<style id="shot-line-design">
+.shot-shortcut{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;margin:12px 0;border:1px solid var(--border2);border-radius:16px;background:var(--card2)}.shot-shortcut div{display:flex;flex-direction:column}.shot-shortcut span{font-size:12px;color:var(--dim)}
+.shot-line{padding:16px;margin:0 0 20px;border:1px solid var(--border2);border-radius:16px;background:var(--card2)}.shot-line h3{margin:0 0 5px;font-size:17px}.shot-line p{color:var(--dim);font-size:12px}.shot-line-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}.shot-line-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--text)}.shot-line-fields select,.shot-line-fields input{width:100%;min-width:0;padding:10px;border-radius:9px;border:1px solid var(--border2)}.shot-line-result{margin-top:12px;padding:12px;border-radius:10px;background:var(--card);color:var(--text);font-size:13px;line-height:1.6}
+@media(max-width:650px){.shot-line-fields{grid-template-columns:1fr}.shot-shortcut{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -15247,7 +15252,7 @@ function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
     if(corners!==null)corners=pace(actualSide?.corners,corners,24);
   }
   const samples=Math.max(totalForRows.length,targetForRows.length,cornerForRows.length);
-  return {available:total!==null||target!==null||corners!==null,samples,total,target,corners,actual:actualSide,
+  return {available:total!==null||target!==null||corners!==null,samples,totalSamples:totalForRows.length,targetSamples:targetForRows.length,total,target,corners,actual:actualSide,
     totalPick:total===null?null:shotPrediction(total,25),targetPick:target===null?null:shotPrediction(target,12),cornerPick:corners===null?null:shotPrediction(corners,20),
     totalRange:total===null?null:shotExpectedRange(total),targetRange:target===null?null:shotExpectedRange(target),cornerRange:corners===null?null:shotExpectedRange(corners)};
 }
@@ -15295,6 +15300,34 @@ function ensureShotAnalysis(match,force=false){
   shotAnalysisInflight.set(id,job);
   return job;
 }
+function renderShotLineCalculator(match){
+  if(matchState(match)!=='scheduled'||calendarSportStatus(match)==='interrupted') return '<p class="prediction-warning">Le calcul d’une ligne personnalisée est réservé aux matchs à venir. En direct, les statistiques observées sont affichées séparément ci-dessous.</p>';
+  return '<section class="shot-line" aria-label="Estimer une ligne de tirs"><h3>Estimer votre ligne de tirs</h3>'+
+    '<p>Choisissez l’équipe, le type de tirs et la ligne de votre bookmaker. « Total 1 » désigne l’équipe à domicile et « Total 2 » l’équipe à l’extérieur.</p>'+
+    '<div class="shot-line-fields"><label>Équipe<select id="shot-line-team"><option value="home">Total 1 · '+esc(match.home)+'</option><option value="away">Total 2 · '+esc(match.away)+'</option></select></label>'+
+    '<label>Statistique<select id="shot-line-type"><option value="total">Tirs totaux (toutes les tentatives)</option><option value="target">Tirs cadrés uniquement</option></select></label>'+
+    '<label>Ligne (ex. 14,5)<input id="shot-line-value" type="number" min="0.5" max="40.5" step="1" value="14.5" inputmode="decimal"></label></div>'+
+    '<button type="button" class="btn btn-primary btn-sm" data-action="shot-line-calculate">Calculer les probabilités</button>'+
+    '<div id="shot-line-result" class="shot-line-result" role="status" aria-live="polite">Choisissez une ligne, puis lancez le calcul.</div>'+
+    '<p class="note">La capture indique « tirs vers le but » : selon le bookmaker, ce libellé peut désigner les tirs totaux ou cadrés. Vérifiez impérativement sa définition avant de choisir. Calcul indicatif, sans cote ni gain garanti.</p></section>';
+}
+function calculateShotLine(match, result, side, type, raw){
+  if(!match || matchState(match)!=='scheduled' || calendarSportStatus(match)==='interrupted') return 'Calcul disponible uniquement avant le match.';
+  if(!['home','away'].includes(side)||!['total','target'].includes(type)) return 'Choisissez une équipe et une statistique.';
+  const line=Number(String(raw).replace(',','.'));
+  if(!String(raw).trim() || !Number.isFinite(line) || line<0.5 || line>40.5 || Math.abs((line-.5)-Math.round(line-.5))>1e-9) return 'Saisissez une ligne entre 0,5 et 40,5 par pas de 1 (par exemple 14,5).';
+  const data=result?.[side], lambda=data?.[type], samples=data?.[type==='total'?'totalSamples':'targetSamples'];
+  if(!Number.isFinite(lambda)||lambda<=0||!samples) return 'Statistiques insuffisantes pour cette équipe et ce type de tirs. Aucune estimation disponible.';
+  const under=poissonShotCdf(Math.floor(line),lambda), over=1-under;
+  const name=side==='home'?match.home:match.away;
+  return name+' · '+(type==='total'?'tirs totaux':'tirs cadrés')+' · Plus de '+String(line).replace('.',',')+' : '+fmtPct(over)+' · Moins de '+String(line).replace('.',',')+' : '+fmtPct(under)+'. Moyenne estimée : '+lambda.toFixed(1).replace('.',',')+' ; '+samples+' match(s) récent(s) avec cette statistique. Modèle Poisson, estimation non garantie.';
+}
+function handleShotLineCalculation(){
+  const output=document.getElementById('shot-line-result');
+  if(!output) return;
+  const match=findMatchAny(state.matchId),result=state.shotAnalysis?.[String(state.matchId)];
+  output.textContent=calculateShotLine(match,result,document.getElementById('shot-line-team')?.value,document.getElementById('shot-line-type')?.value,document.getElementById('shot-line-value')?.value||'');
+}
 function renderShotsTab(match){
   const id=String(match.id),result=state.shotAnalysis?.[id];
   if(state.shotAnalysisLoading?.[id])return '<div class="card"><div class="empty">🔄 Analyse des tirs et corners : récupération des statistiques et des derniers matchs des deux équipes…</div></div>';
@@ -15309,7 +15342,7 @@ function renderShotsTab(match){
     (data.actual&&data.actual.shots!==null?'<div class="alert info" style="margin-top:8px">Tirs totaux observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.shots+'</b>.</div>':'')+
     (data.actual&&data.actual.onTarget!==null?'<div class="alert info" style="margin-top:8px">Tirs cadrés observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.onTarget+'</b>.</div>':'')+
     (data.actual&&data.actual.corners!==null?'<div class="alert info" style="margin-top:8px">Corners observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.corners+'</b>.</div>':'')+'</div>';
-  return '<div class="card"><div class="card-head"><div><h2>🎯 Tirs, tirs cadrés & corners · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévisions recalées sur le rythme du direct.':'')+'</p></div></div><div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives calculées par un modèle de Poisson à partir des moyennes récentes disponibles. Ce ne sont ni des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
+  return '<div class="card">'+renderShotLineCalculator(match)+'<div class="card-head"><div><h2>🎯 Tirs, tirs cadrés & corners · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévisions recalées sur le rythme du direct.':'')+'</p></div></div><div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives calculées par un modèle de Poisson à partir des moyennes récentes disponibles. Ce ne sont ni des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
 }
 
 function renderPredictionSheet(m, model, st){
@@ -15361,6 +15394,7 @@ function renderMatchDetail(){
     '<div class="stat"><span>2</span><strong>'+fmtPct(model.consensus.away)+'</strong></div></div>':'';
   const options=candsFor(m.id).slice(0,12);
   return renderKatikaMatchAnalysisTop(m,model,st,score,followBtn,badge,best,pr)+
+    ((state.matchDetailTab||'pronostics')!=='shots'?'<div class="shot-shortcut"><div><b>🎯 Tirs par équipe</b><span>Estimez une ligne comme Plus de 14,5 tirs.</span></div><button type="button" class="btn btn-sm btn-primary" data-action="match-detail-tab" data-tab="shots">Analyser les tirs →</button></div>':'')+
     renderPredictionSheet(m,model,st)+
     (pr?'<div class="dual-note"><b>Pourquoi deux pronostics sur ce match ?</b> '+
       '<span class="src-tag src-pre">🕒 Avant-match</span> = forme + cotes bookmaker, comme si le match commençait à 0-0 (l’« Option recommandée » ci-dessus et le tableau « Quelle option prendre ? »). '+
@@ -15694,6 +15728,7 @@ async function handleClick(e){
         if(state.matchDetailTab==='shots') ensureShotAnalysis(findMatchAny(state.matchId));
         break;
       }
+      case 'shot-line-calculate': handleShotLineCalculation(); break;
       case 'shots-retry': {
         const current=findMatchAny(state.matchId);
         if(current)ensureShotAnalysis(current,true);
