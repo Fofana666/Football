@@ -10026,7 +10026,7 @@ function manualShotAdd(){
   rerenderImmediate();
 }
 function renderCouponIA(){
-  return '<section class="card"><h2>📊 Comparaison des cotes 1N2</h2><p>1xBet et Betclic France lorsque disponibles · quatre compétitions · relevé mis à jour deux fois par jour. La comparaison n’alimente pas automatiquement les pronostics ou le combiné.</p><iframe title="Comparaison des cotes 1N2" src="data/odds-comparison.html" sandbox="allow-scripts" style="width:100%;height:460px;border:0;border-radius:12px"></iframe><p class="note">Cotes de tirs par équipe non disponibles dans cette comparaison. Le flux PulseScore est suspendu en attendant une autorisation de publication.</p></section>'+renderTicketiaView();
+  return '<section class="card"><p class="note">Les cotes automatiques de tirs par équipe sont indisponibles actuellement. Le flux PulseScore reste suspendu en attendant une autorisation de publication.</p></section>'+renderTicketiaView();
 }
 function renderAnalyseHub(){
   const list=superAnalysisMatchList();
