@@ -8,7 +8,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-URL = 'https://api.pulsescore.net/api/onexbet/soccer/events?page=1&limit=100'
+URL = 'https://api.pulsescore.net/api/onexbet/soccer/events?page={page}&limit=30'
+MAX_PAGES = 3
 OUTPUT = Path('data/pulsescore-status.json')
 
 class NoRedirect(HTTPRedirectHandler):
@@ -32,7 +33,7 @@ def inspect(payload, secret):
                 continue
             name = text(market.get('rawName'), secret)
             canonical = text(market.get('canonicalMarket'), secret)
-            if not re.search(r'\b(shots?|tirs?)\b', name + ' ' + canonical, re.I):
+            if not re.search(r'(?<![a-z])(shots?|tirs?)(?![a-z])', name + ' ' + canonical, re.I):
                 continue
             selections = market.get('selections') or []
             labels = [text(x.get('rawName'), secret) for x in selections if isinstance(x, dict)][:4]
@@ -49,15 +50,22 @@ def main():
         status['status'] = 'missing_secret'
     else:
         try:
-            req = Request(URL, headers={'X-Secret': key, 'Accept': 'application/json', 'User-Agent': 'SafePick/1.0'})
-            with build_opener(NoRedirect).open(req, timeout=25) as response:
-                payload = json.loads(response.read(4_000_001))
-            report = inspect(payload, key)
-            status.update({'status': 'checked', 'events_checked': report['events'], 'shot_markets_found': report['shot_markets']})
-            print('PulseScore :', report['events'], 'match(s),', report['shot_markets'], 'marché(s) mentionnant les tirs.')
-            # Diagnostic only; never publish these examples as verified prices.
-            for example in report['examples']:
-                print('Marché:', json.dumps(example, ensure_ascii=True))
+            total_events, total_markets, examples, pages = 0, 0, [], 0
+            for page in range(1, MAX_PAGES + 1):
+                req = Request(URL.format(page=page), headers={'X-Secret': key, 'Accept': 'application/json', 'User-Agent': 'SafePick/1.0'})
+                with build_opener(NoRedirect).open(req, timeout=25) as response:
+                    payload = json.loads(response.read(4_000_001))
+                report = inspect(payload, key)
+                total_events += report['events']
+                total_markets += report['shot_markets']
+                examples.extend(report['examples'])
+                pages += 1
+                if not payload.get('hasNextPage'):
+                    break
+            status.update({'status': 'checked', 'events_checked': total_events, 'pages_checked': pages,
+                           'shot_markets_found': total_markets, 'market_examples': examples[:8]})
+            print('PulseScore :', total_events, 'match(s),', total_markets, 'marché(s) mentionnant les tirs.')
+            # Descriptive diagnostic only; never publish these examples as verified prices.
         except HTTPError as exc:
             status['status'] = 'http_error'
             print('PulseScore : erreur HTTP', exc.code, '(corps non affiché).')
