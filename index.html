@@ -11136,7 +11136,36 @@ function buildTicketiaCandidatePool(){
       pool.push({...c, tkLabel:c.label+' (🏈 '+c.market+')'});
     }
   }
+  for(const c of (ext?state.ticketiaShotCandidates||[]:[])) if(ticketiaInPeriod(c.event,now+60000)) pool.push(c);
   return pool.filter(c=>ticketiaInPeriod(c.event,now+60000));
+}
+
+async function prepareTicketiaShotCandidates(){
+  state.ticketiaShotCandidates=[];
+  if(state.settings.generatorExtendedMarkets===false||!['foot','mix'].includes(state.settings.generatorSport||'foot')) return [];
+  const byMatch=new Map();
+  for(const c of buildTicketiaCandidatePool()){
+    const id=String(c.event?.id||'');
+    if(!id||!c.event?.home||!c.event?.away||(c.event.sport&&!['soccer','football','foot'].includes(c.event.sport)))continue;
+    const prev=byMatch.get(id);
+    if(!prev||c.p>prev.p)byMatch.set(id,{event:c.event,p:c.p});
+  }
+  const limit=Math.min(6,Math.max(3,Number(state.settings.generatorCount)||3));
+  const matches=[...byMatch.values()].sort((a,b)=>b.p-a.p).slice(0,limit).map(x=>x.event);
+  const analyses=await mapLimit(matches,2,async event=>({event,result:await buildShotAnalysis(event)}));
+  const out=[];
+  for(const {event,result} of analyses){
+    if(!result)continue;
+    for(const [side,teamName,data] of [['home',event.home,result.home],['away',event.away,result.away]]){
+      for(const [field,market,label] of [['totalPick','Tirs totaux','tirs totaux'],['targetPick','Tirs cadrés','tirs cadrés'],['cornerPick','Corners','corners']]){
+        const pick=data?.[field]; if(!pick||pick.p<0.60)continue;
+        const line=pick.line.toFixed(1),selection=pick.side+' de '+line+' '+label+' · '+teamName;
+        out.push({event,market,key:field+'_'+side+'_'+pick.side+'_'+line,label:selection,p:pick.p,odds:clamp(0.94/Math.max(pick.p,0.02),1.01,50),fair:1/pick.p,margin:0,ev:0,sourceCount:0,source:'Historique ESPN · modèle Poisson',estimated:true,note:clamp(Math.round(pick.p*10),5,9),tkLabel:selection+' · estimation historique'});
+      }
+    }
+  }
+  state.ticketiaShotCandidates=out;
+  return out;
 }
 
 function composeTicketiaCoupon(incrementSeed){
@@ -11358,7 +11387,7 @@ function renderTicketiaView(){
           ).join('')+
         '</div></div>'+
         '<div class="tk-ctrl-group"><span class="tk-ctrl-lbl">Marchés</span>'+
-          '<button type="button" class="tk-opt-pill'+(ext?' active':'')+'" data-action="generator-ext-toggle">'+(ext?'✨ Tous les choix IA (double chance, buts, handicap, corners estimés)':'💹 Cotes bookmaker directes uniquement')+'</button>'+
+          '<button type="button" class="tk-opt-pill'+(ext?' active':'')+'" data-action="generator-ext-toggle">'+(ext?'✨ Tous les choix IA (buts, tirs, corners estimés)':'💹 Cotes bookmaker directes uniquement')+'</button>'+
         '</div>'+
       '</div>'+
       '<div class="tk-coupon-card">'+
@@ -11372,7 +11401,7 @@ function renderTicketiaView(){
         '<div class="tk-match-rows">'+rowsHtml+'</div>'+
       '</div>'+
       '<div class="tk-conf-caption">Confiance de l’IA pour chaque match · touche un match pour voir son analyse complète</div>'+
-      '<button type="button" class="tk-compose-cta" data-action="generate-ai-coupon" '+(state.ticketiaPeriodLoading?'disabled':'')+'>'+(state.ticketiaPeriodLoading?'Chargement des matchs…':'✦ Générer le coupon · '+TICKETIA_PERIODS[ticketiaPeriod()].label)+'</button>'+
+      '<button type="button" class="tk-compose-cta" data-action="generate-ai-coupon" '+(state.ticketiaPeriodLoading?'disabled':'')+'>'+(state.ticketiaPeriodLoading?'Analyse des matchs, tirs et corners…':'✦ Générer le coupon · '+TICKETIA_PERIODS[ticketiaPeriod()].label)+'</button>'+
     '</section>'+renderTwoOddsCoupons()+
     (picks.length?'<div class="card"><div class="card-head"><div><h2>📊 Bilan & partage du coupon IA</h2><p>Simulation sur ta mise et suivi automatique des résultats.</p></div><span class="badge blue">'+picks.length+' sélection(s)</span></div>'+
       renderSummary(picks)+
@@ -15717,7 +15746,7 @@ async function handleClick(e){
       }
       case 'generator-sport': {
         const sp=el.dataset.sport||'foot';
-        state.settings.generatorSport=sp; saveSettings();
+        state.settings.generatorSport=sp; state.ticketiaShotCandidates=[]; saveSettings();
         if(sp==='basket'||sp==='mix'){ try{ await ensureSportData('basket'); }catch{} }
         if(sp==='glace'||sp==='mix'){ try{ await ensureSportData('glace'); }catch{} }
         if(sp==='nfl'||sp==='mix'){ try{ await ensureSportData('nfl'); }catch{} }
@@ -15788,12 +15817,14 @@ async function handleClick(e){
       case 'generator-period': {
         const period=el.dataset.period;
         if(!Object.hasOwn(TICKETIA_PERIODS,period)) break;
-        state.settings.generatorPeriod=period; saveSettings(); composeTicketiaCoupon(false); rerenderImmediate(); break;
+        state.settings.generatorPeriod=period; state.ticketiaShotCandidates=[]; saveSettings(); composeTicketiaCoupon(false); rerenderImmediate(); break;
       }
       case 'generate-ai-coupon': {
         if(state.ticketiaPeriodLoading) break;
         state.ticketiaPeriodLoading=true; rerenderImmediate();
-        try{ await loadTicketiaPeriod(); }catch{} finally{ state.ticketiaPeriodLoading=false; }
+        try{ await loadTicketiaPeriod(); }catch{}
+        try{ await prepareTicketiaShotCandidates(); }catch{state.ticketiaShotCandidates=[];}
+        state.ticketiaPeriodLoading=false;
         if(state.activeView!=='couponia') break;
         composeTicketiaCoupon(true);
         if(!(state.aiCoupon&&state.aiCoupon.length)) toast('Aucun match exploitable pour cette période et ce sport. Réessaie après actualisation.');
