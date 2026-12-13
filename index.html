@@ -3548,7 +3548,7 @@ function solveLambdaLine(probOver,line=2.5){
   return (lo+hi)*0.5;
 }
 function solveLambda(probOver){ return solveLambdaLine(probOver,2.5); }
-function estimateSpecialMarkets(event){
+function estimateSpecialMarkets(event,opts={}){
   const out=[];
   const one=(event.providers||[]).find(p=>p&&p.one)?.one;
   if(!one) return out;
@@ -3566,7 +3566,7 @@ function estimateSpecialMarkets(event){
       out.push({market:'Estimé',key:name+'under'+line,label:`Moins de ${String(line).replace('.',',')} ${name}`,p:pUnder,odds:clamp(1/Math.max(pUnder,0.01)*0.94,1.01,50),source:'Modèle Poisson',sourceCount:1,estimated:true});
     }
   };
-  if(state.settings.includeCorners) add('corners',cornersMean,[8.5,9.5,10.5,11.5,12.5]);
+  if(state.settings.includeCorners||opts.includeCorners) add('corners',cornersMean,[8.5,9.5,10.5,11.5,12.5]);
   add('cartons',cardsMean,[3.5,4.5,5.5]);
   add('hors-jeu',offsidesMean,[2.5,3.5,4.5]);
   return out;
@@ -11113,6 +11113,12 @@ function buildTicketiaCandidatePool(){
           pool.push(cand);
         }
       }
+      for(const ev of (state.events||[]).filter(e=>ticketiaInPeriod(e,now+60000)).slice(0,55)){
+        for(const c of estimateSpecialMarkets(ev,{includeCorners:true}).filter(x=>/corners/i.test(x.key))){
+          const cand={...c,event:ev,market:'Corners · estimé',fair:1/Math.max(c.p,0.02),margin:0,ev:c.p*c.odds-1,sourceCount:1,tkLabel:c.label+' · Modèle Poisson'};
+          pool.push(cand);
+        }
+      }
     }
   }
   if(sport==='basket'||sport==='mix'){
@@ -11148,8 +11154,9 @@ function composeTicketiaCoupon(incrementSeed){
   for(const c of pool){
     const id=String(c.event?.id||'');
     if(!id) continue;
+    if(style==='prudent'&&c.p<band.min)continue;
     const inBand=(c.p>=band.min&&c.p<=band.max);
-    const dist=Math.abs(c.p-band.ideal)+(inBand?0:0.35)+(c.estimated?0.02:0);
+    const dist=style==='prudent'?(-c.p+(c.estimated?0.02:0)):Math.abs(c.p-band.ideal)+(inBand?0:0.35)+(c.estimated?0.02:0);
     const prev=byMatch.get(id);
     if(!prev||dist<prev.dist){
       byMatch.set(id,{cand:c,dist});
@@ -11164,10 +11171,12 @@ function composeTicketiaCoupon(incrementSeed){
   const picks=[];
   const usedIds=new Set();
   const usedTypes=new Map();
+  let jointProbability=1;
 
   for(let step=0; step<topPool.length && picks.length<count; step++){
-    const idx=(step + seed*count) % topPool.length;
+    const idx=style==='prudent'?step:(step + seed*count) % topPool.length;
     const cand=topPool[idx];
+    if(style==='prudent'&&picks.length>=2&&jointProbability*cand.p<0.50)break;
     const mid=String(cand.event.id);
     if(usedIds.has(mid)) continue;
     const mType=cand.market;
@@ -11175,8 +11184,9 @@ function composeTicketiaCoupon(incrementSeed){
     usedIds.add(mid);
     usedTypes.set(mType,(usedTypes.get(mType)||0)+1);
     picks.push(cand);
+    jointProbability*=cand.p;
   }
-  for(const cand of ranked){
+  for(const cand of (style==='prudent'?[]:ranked)){
     if(picks.length>=count) break;
     const mid=String(cand.event.id);
     if(!usedIds.has(mid)){ usedIds.add(mid); picks.push(cand); }
@@ -11193,11 +11203,11 @@ function swapTicketiaPick(index){
   const style=state.settings.generatorStyle||'equilibre';
   const ideal=style==='prudent'?0.88:style==='audacieux'?0.60:0.81;
   const pool=buildTicketiaCandidatePool()
-    .filter(c=>!used.has(String(c.event?.id||'')))
-    .sort((a,b)=>Math.abs(a.p-ideal)-Math.abs(b.p-ideal));
-  if(!pool.length){ toast('Aucun autre match disponible pour remplacer cette sélection.'); return; }
+    .filter(c=>!used.has(String(c.event?.id||''))&&(style!=='prudent'||c.p>=0.80))
+    .sort((a,b)=>style==='prudent'?b.p-a.p:Math.abs(a.p-ideal)-Math.abs(b.p-ideal));
+  if(!pool.length){ toast(style==='prudent'?'Aucun autre match disponible avec une probabilité modèle ≥ 80 %.':'Aucun autre match disponible pour remplacer cette sélection.'); return; }
   state.aiCouponSeed=(Number(state.aiCouponSeed)||0)+1;
-  const pick=pool[(state.aiCouponSeed)%Math.min(pool.length,8)];
+  const pick=style==='prudent'?pool[0]:pool[(state.aiCouponSeed)%Math.min(pool.length,8)];
   cur[index]=pick;
   toast('🔄 Match remplacé : '+pick.event.home+' – '+pick.event.away);
 }
@@ -11206,7 +11216,7 @@ function ticketiaCouponText(){
   const picks=state.aiCoupon||[];
   if(!picks.length) return 'Aucun coupon IA généré.';
   const style=state.settings.generatorStyle||'equilibre';
-  const styleLabel={prudent:'Sécurisé',equilibre:'Équilibré',audacieux:'Audacieux'}[style]||'Équilibré';
+  const styleLabel={prudent:'Haute confiance ≥ 80 % par sélection',equilibre:'Équilibré',audacieux:'Audacieux'}[style]||'Équilibré';
   const st=computeStats(picks);
   const lines=['✦ SafePick — Ton coupon IA sur mesure ('+picks.length+' matchs · style '+styleLabel+')',''];
   picks.forEach((c,i)=>{
@@ -11297,7 +11307,7 @@ function renderTicketiaView(){
   const style=state.settings.generatorStyle||'equilibre';
   const sport=state.settings.generatorSport||'foot';
   const ext=state.settings.generatorExtendedMarkets!==false;
-  const styleLabel={prudent:'Sécurisé',equilibre:'Équilibré',audacieux:'Audacieux'}[style]||'Équilibré';
+  const styleLabel={prudent:'Haute confiance ≥ 80 % par sélection',equilibre:'Équilibré',audacieux:'Audacieux'}[style]||'Équilibré';
 
   if((!state.aiCoupon||!state.aiCoupon.length)&&(state.candidates.length||state.events.length)){
     try{ composeTicketiaCoupon(false); }catch{}
@@ -11322,13 +11332,13 @@ function renderTicketiaView(){
         '<button type="button" class="tk-swap-btn" data-action="swap-ai-pick" data-idx="'+i+'" title="Remplacer ce match">🔄</button>'+
       '</div>'+
     '</div>';
-  }).join(''):'<div style="padding:26px 12px;text-align:center;color:#64748b;font-size:13px">Chargement des matchs en cours… Appuie sur <b>« Et l’IA compose ton coupon »</b> ou actualise les données (🔄).</div>';
+  }).join(''):'<div style="padding:26px 12px;text-align:center;color:#64748b;font-size:13px">'+(state.ticketiaPeriodLoading?'Chargement des matchs en cours…':'Aucune sélection disponible avec ces filtres. En mode haute confiance, l’IA ne retient que les choix à au moins 80 % ; élargis la période ou choisis Équilibré si aucun match ne passe le seuil.')+'</div>';
 
   return '<section class="tk-showcase">'+
       '<div class="tk-head-center">'+
         '<div class="tk-eyebrow">GÉNÉRATEUR DE COUPON IA</div>'+
         '<h2 class="tk-main-title">Ton coupon en un clic</h2>'+
-        '<p class="tk-sub-desc">Sélectionne ton nombre de matchs et ton style : l’IA analyse les probabilités et compose ton coupon sur mesure.</p>'+
+        '<p class="tk-sub-desc">L’IA compare les cotes disponibles, la forme et les probabilités de ses modèles. En mode Haute confiance, elle garde uniquement des sélections ≥80% et évite de gonfler le coupon si la probabilité combinée estimée passe sous 50%.</p>'+
       '</div>'+
       '<div class="tk-controls-bar">'+
         '<div class="tk-ctrl-group"><span class="tk-ctrl-lbl">Période · Abidjan</span><div class="tk-pill-row">'+Object.entries(TICKETIA_PERIODS).map(([k,d])=>'<button type="button" class="tk-opt-pill'+(ticketiaPeriod()===k?' active':'')+'" data-action="generator-period" data-period="'+k+'">'+d.label+'</button>').join('')+'</div><small class="muted">'+(ticketiaPeriod()==='day'?'Aujourd’hui':ticketiaPeriod()==='week'?'7 jours, aujourd’hui inclus':'30 jours, aujourd’hui inclus')+' · selon les matchs et cotes disponibles.</small></div>'+
@@ -11343,12 +11353,12 @@ function renderTicketiaView(){
           ).join('')+
         '</div></div>'+
         '<div class="tk-ctrl-group"><span class="tk-ctrl-lbl">Style</span><div class="tk-pill-row">'+
-          [['prudent','🛡️ Sécurisé'],['equilibre','⚖️ Équilibré'],['audacieux','🚀 Audacieux']].map(([id,lbl])=>
+          [['prudent','🛡️ Haute confiance ≥80%'],['equilibre','⚖️ Équilibré'],['audacieux','🚀 Audacieux']].map(([id,lbl])=>
             '<button type="button" class="tk-opt-pill'+(style===id?' active':'')+'" data-action="generator-style" data-style="'+id+'">'+lbl+'</button>'
           ).join('')+
         '</div></div>'+
         '<div class="tk-ctrl-group"><span class="tk-ctrl-lbl">Marchés</span>'+
-          '<button type="button" class="tk-opt-pill'+(ext?' active':'')+'" data-action="generator-ext-toggle">'+(ext?'✨ Tous les choix IA (Sans défaite, Buts, Handicap)':'💹 Cotes bookmaker directes uniquement')+'</button>'+
+          '<button type="button" class="tk-opt-pill'+(ext?' active':'')+'" data-action="generator-ext-toggle">'+(ext?'✨ Tous les choix IA (double chance, buts, handicap, corners estimés)':'💹 Cotes bookmaker directes uniquement')+'</button>'+
         '</div>'+
       '</div>'+
       '<div class="tk-coupon-card">'+
