@@ -15300,16 +15300,23 @@ function ensureShotAnalysis(match,force=false){
   shotAnalysisInflight.set(id,job);
   return job;
 }
-function renderShotLineCalculator(match){
+function suggestedShotLine(result, side, type){
+  if(!['home','away'].includes(side)||!['total','target'].includes(type)) return null;
+  const data=result?.[side], avg=data?.[type], samples=data?.[type==='total'?'totalSamples':'targetSamples'];
+  if(!Number.isFinite(avg)||avg<=0||!samples) return null;
+  return clamp(Math.floor(avg)+0.5,0.5,40.5);
+}
+function renderShotLineCalculator(match, result){
   if(matchState(match)!=='scheduled'||calendarSportStatus(match)==='interrupted') return '<p class="prediction-warning">Le calcul d’une ligne personnalisée est réservé aux matchs à venir. En direct, les statistiques observées sont affichées séparément ci-dessous.</p>';
+  const initialLine=suggestedShotLine(result,'home','total');
   return '<section class="shot-line" aria-label="Estimer une ligne de tirs"><h3>Estimer votre ligne de tirs</h3>'+
     '<p>Choisissez l’équipe, le type de tirs et la ligne de votre bookmaker. « Total 1 » désigne l’équipe à domicile et « Total 2 » l’équipe à l’extérieur.</p>'+
     '<div class="shot-line-fields"><label>Équipe<select id="shot-line-team"><option value="home">Total 1 · '+esc(match.home)+'</option><option value="away">Total 2 · '+esc(match.away)+'</option></select></label>'+
     '<label>Statistique<select id="shot-line-type"><option value="total">Tirs totaux (toutes les tentatives)</option><option value="target">Tirs cadrés uniquement</option></select></label>'+
-    '<label>Ligne (ex. 14,5)<input id="shot-line-value" type="number" min="0.5" max="40.5" step="1" value="14.5" inputmode="decimal"></label></div>'+
+    '<label>Ligne suggérée (modifiable)<input id="shot-line-value" type="number" min="0.5" max="40.5" step="1" value="'+(initialLine===null?'':initialLine)+'" inputmode="decimal"></label></div>'+
     '<button type="button" class="btn btn-primary btn-sm" data-action="shot-line-calculate">Calculer les probabilités</button>'+
-    '<div id="shot-line-result" class="shot-line-result" role="status" aria-live="polite">Choisissez une ligne, puis lancez le calcul.</div>'+
-    '<p class="note">La capture indique « tirs vers le but » : selon le bookmaker, ce libellé peut désigner les tirs totaux ou cadrés. Vérifiez impérativement sa définition avant de choisir. Calcul indicatif, sans cote ni gain garanti.</p></section>';
+    '<div id="shot-line-result" class="shot-line-result" role="status" aria-live="polite">'+(initialLine===null?'Statistiques insuffisantes pour proposer une ligne.':'Ligne suggérée à partir de la moyenne estimée des tirs de l’équipe. Vous pouvez la modifier.')+'</div>'+
+    '<p class="note">La ligne suggérée est la demi-unité autour de la moyenne estimée à partir des statistiques récentes de l’équipe ; elle ne représente pas une cote bookmaker ni nécessairement les confrontations directes. La capture indique « tirs vers le but » : selon le bookmaker, ce libellé peut désigner les tirs totaux ou cadrés. Vérifiez impérativement sa définition avant de choisir. Calcul indicatif, sans cote ni gain garanti.</p></section>';
 }
 function calculateShotLine(match, result, side, type, raw){
   if(!match || matchState(match)!=='scheduled' || calendarSportStatus(match)==='interrupted') return 'Calcul disponible uniquement avant le match.';
@@ -15321,6 +15328,14 @@ function calculateShotLine(match, result, side, type, raw){
   const under=poissonShotCdf(Math.floor(line),lambda), over=1-under;
   const name=side==='home'?match.home:match.away;
   return name+' · '+(type==='total'?'tirs totaux':'tirs cadrés')+' · Plus de '+String(line).replace('.',',')+' : '+fmtPct(over)+' · Moins de '+String(line).replace('.',',')+' : '+fmtPct(under)+'. Moyenne estimée : '+lambda.toFixed(1).replace('.',',')+' ; '+samples+' match(s) récent(s) avec cette statistique. Modèle Poisson, estimation non garantie.';
+}
+function updateSuggestedShotLine(){
+  const field=document.getElementById('shot-line-value'), output=document.getElementById('shot-line-result');
+  if(!field||!output) return;
+  const result=state.shotAnalysis?.[String(state.matchId)];
+  const line=suggestedShotLine(result,document.getElementById('shot-line-team')?.value,document.getElementById('shot-line-type')?.value);
+  field.value=line===null?'':String(line);
+  output.textContent=line===null?'Statistiques insuffisantes pour proposer une ligne pour cette équipe et cette statistique.':'Ligne suggérée à partir de la moyenne estimée des tirs de l’équipe. Vous pouvez la modifier.';
 }
 function handleShotLineCalculation(){
   const output=document.getElementById('shot-line-result');
@@ -15342,7 +15357,7 @@ function renderShotsTab(match){
     (data.actual&&data.actual.shots!==null?'<div class="alert info" style="margin-top:8px">Tirs totaux observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.shots+'</b>.</div>':'')+
     (data.actual&&data.actual.onTarget!==null?'<div class="alert info" style="margin-top:8px">Tirs cadrés observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.onTarget+'</b>.</div>':'')+
     (data.actual&&data.actual.corners!==null?'<div class="alert info" style="margin-top:8px">Corners observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.corners+'</b>.</div>':'')+'</div>';
-  return '<div class="card">'+renderShotLineCalculator(match)+'<div class="card-head"><div><h2>🎯 Tirs, tirs cadrés & corners · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévisions recalées sur le rythme du direct.':'')+'</p></div></div><div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives calculées par un modèle de Poisson à partir des moyennes récentes disponibles. Ce ne sont ni des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
+  return '<div class="card">'+renderShotLineCalculator(match,result)+'<div class="card-head"><div><h2>🎯 Tirs, tirs cadrés & corners · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévisions recalées sur le rythme du direct.':'')+'</p></div></div><div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives calculées par un modèle de Poisson à partir des moyennes récentes disponibles. Ce ne sont ni des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
 }
 
 function renderPredictionSheet(m, model, st){
@@ -16351,6 +16366,7 @@ function bindStatic(){
   document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',()=>shareAction(b.dataset.share)));
   document.addEventListener('click',handleClick);
   document.addEventListener('change',e=>{
+    if(e.target && (e.target.id==='shot-line-team'||e.target.id==='shot-line-type')){ updateSuggestedShotLine(); return; }
     if(e.target && e.target.id==='ghImportFileInput' && e.target.files && e.target.files[0]){
       const f=e.target.files[0];
       const reader=new FileReader();
@@ -16364,7 +16380,7 @@ function bindStatic(){
     if((e.ctrlKey||e.metaKey)&&String(e.key||'').toLowerCase()==='k'){ e.preventDefault(); openSearch(); }
     else if(e.key==='Escape'){ closeSearch(); closeShare(); closeModal(); }
   });
-  document.addEventListener('input',e=>{ twinHandleInput(e); katikaHandleSearchInput(e); prolifickHandleInput(e); });
+  document.addEventListener('input',e=>{ if(e.target?.id==='shot-line-value'){ const out=document.getElementById('shot-line-result'); if(out) out.textContent='Ligne modifiée. Lancez le calcul pour actualiser les probabilités.'; } twinHandleInput(e); katikaHandleSearchInput(e); prolifickHandleInput(e); });
   document.addEventListener('pointerdown',()=>{ unlockGoalAudio(); unlockLiveCouponAudio(); try{ Voice.unlock(); }catch{} },{passive:true});
 }
 
