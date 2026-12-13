@@ -3,14 +3,17 @@ import json
 import math
 import os
 import re
-import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-URL = 'https://api.pulsescore.net/api/onexbet/soccer/events?page={page}&limit=30'
-MAX_PAGES = 6  # Au plus 372 requêtes planifiées par mois de 31 jours (hors déploiements).
+EVENTS_URL = 'https://api.pulsescore.net/api/onexbet/soccer/events?page={page}&limit=30'
+LEAGUES_URL = 'https://api.pulsescore.net/api/onexbet/soccer/leagues?page={page}&limit=30'
+# 3 pages de matchs proches + 3 pages de championnats, au plus 372 appels planifiés
+# pour un mois de 31 jours. Les déploiements manuels consomment des appels en plus.
+MAX_BODY_BYTES = 32_000_000
 OUTPUT = Path('data/pulsescore-status.json')
 SHOTS_OUTPUT = Path('data/pulsescore-shots.json')
 
@@ -98,24 +101,55 @@ def main():
     else:
         try:
             total_events, total_markets, total_team_candidates, examples, pages, selections = 0, 0, 0, [], 0, []
-            for page in range(1, MAX_PAGES + 1):
-                req = Request(URL.format(page=page), headers={'X-Secret': key, 'Accept': 'application/json', 'User-Agent': 'SafePick/1.0'})
-                with build_opener(NoRedirect).open(req, timeout=25) as response:
-                    payload = json.loads(response.read(4_000_001))
-                report = inspect(payload, key)
-                selections.extend(extract_shots(payload, key, datetime.now(timezone.utc)))
-                total_events += report['events']
-                total_markets += report['shot_markets']
-                total_team_candidates += report['team_candidates']
-                examples.extend(report['examples'])
-                pages += 1
-                if not payload.get('hasNextPage'):
-                    break
-            status.update({'status': 'checked', 'events_checked': total_events, 'pages_checked': pages,
-                           'shot_markets_found': total_markets, 'possible_team_markets': total_team_candidates, 'market_examples': examples[:12]})
-            shot_data.update({'status': 'ok', 'selections': selections})
-            print('PulseScore :', total_events, 'match(s),', total_markets, 'marché(s) mentionnant les tirs ;', len(selections), 'sélections de tirs cadrés par équipe.')
-            # Descriptive diagnostic only; never publish these examples as verified prices.
+            # L'API renvoie les rencontres complètes dans chaque page de ligues.
+            # On fait tourner les pages de ligues pour ne pas rester sur les mêmes pays.
+            rotation = (datetime.now(timezone.utc).timetuple().tm_yday - 1) % 4
+            urls = [EVENTS_URL.format(page=n) for n in (1, 2, 3)] + [
+                LEAGUES_URL.format(page=rotation * 3 + n) for n in (1, 2, 3)]
+            failures = 0
+            for index, url in enumerate(urls):
+                if index:
+                    time.sleep(1.1)  # Offre gratuite : au maximum une requête par seconde.
+                try:
+                    req = Request(url, headers={'X-Secret': key, 'Accept': 'application/json', 'User-Agent': 'SafePick/1.0'})
+                    with build_opener(NoRedirect).open(req, timeout=30) as response:
+                        raw = response.read(MAX_BODY_BYTES + 1)
+                    if len(raw) > MAX_BODY_BYTES:
+                        raise ValueError('Réponse trop volumineuse')
+                    payload = json.loads(raw)
+                    if '/leagues?' in url:
+                        leagues = payload.get('leagues')
+                        if not isinstance(leagues, list):
+                            raise ValueError('Réponse sans liste de ligues')
+                        payload = {'events': [event for league in leagues if isinstance(league, dict)
+                                              for event in (league.get('events') or []) if isinstance(event, dict)]}
+                    report = inspect(payload, key)
+                    selections.extend(extract_shots(payload, key, datetime.now(timezone.utc)))
+                    total_events += report['events']
+                    total_markets += report['shot_markets']
+                    total_team_candidates += report['team_candidates']
+                    examples.extend(report['examples'])
+                    pages += 1
+                except HTTPError as exc:
+                    failures += 1
+                    print('PulseScore : erreur HTTP', exc.code, '(corps non affiché).')
+                    if exc.code in (401, 403, 429):
+                        break
+                except (URLError, OSError, ValueError, TypeError):
+                    failures += 1
+                    print('PulseScore : page indisponible ou invalide (détails non affichés).')
+            # Écarter les doublons entre pages de matchs et pages de ligues.
+            unique = {(x['id'], x['side'], x['direction'], x['line']): x for x in selections}
+            selections = list(unique.values())
+            if pages:
+                status.update({'status': 'checked', 'events_checked': total_events, 'pages_checked': pages,
+                               'failed_pages': failures, 'shot_markets_found': total_markets,
+                               'possible_team_markets': total_team_candidates, 'market_examples': examples[:12]})
+                shot_data.update({'status': 'ok', 'partial': failures > 0, 'selections': selections})
+            else:
+                status['status'] = 'error'
+            print('PulseScore :', total_events, 'rencontres examinées sur', pages, 'pages ;',
+                  len({x['id'] for x in selections}), 'match(s) avec tirs cadrés par équipe.')
         except HTTPError as exc:
             status['status'] = 'http_error'
             print('PulseScore : erreur HTTP', exc.code, '(corps non affiché).')
