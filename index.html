@@ -2776,19 +2776,15 @@ function serializeDailyPick(c){
 function generateDailyPicks(){
   const target=clamp(Number(state.settings.dailyTargetOdds)||2.00,1.01,10);
   const minProb=clamp(Number(state.settings.dailyMinProb||60)/100,0.35,0.95);
-  const now=Date.now()-2*3600*1000;
+  const now=Date.now();
   const all=(state.candidates||[]).filter(c=>c&&c.event&&c.p>0&&c.odds>1.01);
-  const future=c=>!c.event.kickoff||new Date(c.event.kickoff).getTime()>now;
+  const future=c=>{const kickoff=Date.parse(c.event?.kickoff||'');return isFinite(kickoff)&&kickoff>now&&(!c.event.status||c.event.status==='scheduled')&&!/cancel|postponed|suspended/i.test(c.event.statusName||'');};
   const today=c=>isTodayAbidjan(c.event.kickoff);
   const levels=[
     c=>today(c) && !c.estimated && c.p>=minProb && c.odds>=1.40 && c.odds<=3.20 && future(c),
     c=>today(c) && !c.estimated && c.p>=Math.max(0.50,minProb-0.05) && c.odds>=1.25 && c.odds<=4.00 && future(c),
     c=>today(c) && c.p>=0.45 && future(c),
-    c=>today(c) && future(c),
-    c=>!c.estimated && c.p>=minProb && c.odds>=1.40 && c.odds<=3.20 && future(c),
-    c=>!c.estimated && c.p>=Math.max(0.50,minProb-0.05) && c.odds>=1.25 && c.odds<=4.00 && future(c),
-    c=>c.p>=0.50 && future(c),
-    c=>true
+    c=>today(c) && future(c)
   ];
   let best=[];
   for(const filter of levels){
@@ -2807,7 +2803,8 @@ function generateDailyPicks(){
 }
 function ensureDailyPicks(force=false){
   const today=abidjanDate();
-  if(!force && state.daily.date===today && Array.isArray(state.daily.picks) && state.daily.picks.length){
+  const picksStillUpcoming=Array.isArray(state.daily.picks)&&state.daily.picks.length&&state.daily.picks.every(p=>Date.parse(p.kickoff||'')>Date.now());
+  if(!force && state.daily.date===today && picksStillUpcoming){
     return state.daily.picks;
   }
   const picks=generateDailyPicks();
@@ -2896,7 +2893,10 @@ function renderDailyCard(inModal=false){
   '</div>';
 }
 function openDailyModal(){ openModal(renderDailyCard(true)); }
-function regenerateDailyPicks(){ ensureDailyPicks(true); toast('2 sélections du jour régénérées.'); }
+function regenerateDailyPicks(){
+  const picks=ensureDailyPicks(true);
+  toast(picks.length?'Coupon du jour généré avec '+picks.length+' sélection(s).':'Aucun match/cote disponible pour aujourd’hui; recharge les données puis réessaie.');
+}
 async function requestDailyNotifications(){
   if(!('Notification' in window)){ toast('Notifications non supportées par ce navigateur.'); return; }
   try{
@@ -13021,14 +13021,27 @@ function renderGithubView(){
     '</div><p class="help">Le fichier exporté contient les paramètres et archives de pronostics. Gardez-le privé et ne le publiez pas dans un dépôt public.</p></div>';
 }
 
+function renderDailyHomeCoupon(){
+  const picks=ensureDailyPicks();
+  const combinedOdds=picks.reduce((a,p)=>a*(Number(p.odds)||1),1);
+  const combinedP=picks.reduce((a,p)=>a*(Number(p.p)||0),1);
+  const rows=picks.map((p,i)=>'<article class="daily-pick">'+
+    '<div class="daily-rank">'+(i+1)+'</div><div class="daily-main">'+
+      '<div class="daily-match"><span class="daily-country">'+esc(p.league||'Football')+'</span><span>📅 '+esc(fmtDailyKickoff(p.kickoff))+(isTodayAbidjan(p.kickoff)?' · AUJOURD’HUI':' · à venir')+'</span><b>'+esc(p.home+' vs '+p.away)+'</b></div>'+
+      '<div class="daily-sel">'+esc(p.market)+' · <b>'+esc(p.label)+'</b>'+(p.estimated?' <span class="badge amber">Estimation du modèle</span>':'')+'</div>'+
+      '<div class="daily-metrics"><span>📊 '+fmtPct(p.p)+'</span><span>💹 '+fmtOdds(p.odds)+'</span><span>⭐ '+(Number(p.note)||0)+'/10</span></div>'+
+    '</div></article>').join('');
+  return '<section class="card daily-card"><div class="card-head"><div><h2>🎯 Coupon du jour · '+esc(todayLabel())+'</h2><p>Sélections issues des matchs encore à venir et des données chargées; les estimations sont signalées.</p></div><span class="badge green">'+picks.length+' sélection(s)</span></div>'+
+    (picks.length?'<div class="daily-picks">'+rows+'</div><div class="daily-summary"><div><span>Cote totale indicative</span><strong>'+fmtOdds(combinedOdds)+'</strong></div><div><span>Probabilité combinée indicative</span><strong>'+fmtPct(combinedP)+'</strong></div></div>':'<div class="empty">Aucune sélection disponible pour les matchs restants aujourd’hui. Actualise les données ou réessaie après chargement des cotes.</div>')+
+    '<div class="btn-row" style="margin-top:12px"><button class="btn btn-primary btn-sm" data-action="daily-regenerate">🎯 Générer maintenant</button>'+ (picks.length?'<button class="btn btn-sm" data-action="daily-open">Détails</button>':'<button class="btn btn-sm" data-action="refresh">🔄 Actualiser les données</button>')+'</div>'+
+    '<p class="note">Les pourcentages et cotes sont des estimations issues des données disponibles, pas des certitudes. La probabilité combinée suppose des résultats indépendants. Aucun gain garanti · 18+.</p></section>';
+}
+
 function renderCleanAccueil(){
   if(state.showAdvancedFofana){
     return '<div style="margin-bottom:10px"><button type="button" class="btn btn-primary btn-sm" data-action="toggle-adv-accueil">← Revenir à l’Accueil simplifié</button></div>' + renderFofana();
   }
-  const picks=(state.coupon&&state.coupon.length)?state.coupon:(state.aiCoupon||[]).slice(0,3);
-  return picks.length
-    ? renderMiniCoupon(picks,'⭐ Analyse et sélections du jour')
-    : '<div class="card"><div class="card-head"><div><h2>📊 Analyse du jour</h2><p>Les probabilités et appréciations s’afficheront ici avec les prochaines données disponibles.</p></div></div><div class="empty">Aucune sélection fiable disponible pour le moment. Consulte les onglets Matchs ou Pronostics pour explorer les analyses.</div></div>';
+  return renderDailyHomeCoupon();
 }
 
 
