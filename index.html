@@ -1970,6 +1970,9 @@ header.topbar{display:flex!important;position:relative;z-index:20;margin:0 0 12p
 .shot-line{padding:16px;margin:0 0 20px;border:1px solid var(--border2);border-radius:16px;background:var(--card2)}.shot-line h3{margin:0 0 5px;font-size:17px}.shot-line p{color:var(--dim);font-size:12px}.shot-line-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}.shot-line-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--text)}.shot-line-fields select,.shot-line-fields input{width:100%;min-width:0;padding:10px;border-radius:9px;border:1px solid var(--border2)}.shot-line-result{margin-top:12px;padding:12px;border-radius:10px;background:var(--card);color:var(--text);font-size:13px;line-height:1.6}
 @media(max-width:650px){.shot-line-fields{grid-template-columns:1fr}.shot-shortcut{align-items:flex-start;flex-direction:column}}
 </style>
+<style id="manual-shots-style">
+.manual-shots{max-width:920px;margin:18px auto}.manual-shot-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.manual-shot-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}.manual-shot-fields input,.manual-shot-fields select{width:100%;min-width:0;border:1px solid var(--border2);border-radius:9px;padding:10px}.manual-shot-list{margin:14px 0}.manual-shot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding:10px 0}.manual-shot-result{border:1px solid var(--border2);border-radius:12px;background:var(--card2);padding:14px;line-height:1.8}.manual-shot-result p{font-size:12px;color:var(--dim);margin:3px 0}.manual-shot-result div{font-size:12px}@media(max-width:650px){.manual-shot-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -9906,8 +9909,59 @@ function renderAppChrome(){
   }
 }
 
+// Les cotes ci-dessous sont déclarées par l'utilisateur, jamais présentées comme vérifiées.
+function manualShotsCombo(entries, maxOdds=80){
+  const groups=new Map();
+  for(const item of entries){
+    const key=String(item.home).trim().toLocaleLowerCase()+'|'+String(item.away).trim().toLocaleLowerCase();
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(item);
+  }
+  // Recherche bornée : on garde des produits répartis sur toute la plage de cotes.
+  let choices=[{odds:1,picks:[]}];
+  for(const group of groups.values()){
+    const candidates=choices.slice();
+    for(const choice of choices) for(const item of group){
+      const odds=choice.odds*item.odds;
+      if(odds<=maxOdds+1e-10) candidates.push({odds,picks:choice.picks.concat(item)});
+    }
+    const buckets=new Map();
+    for(const choice of candidates){
+      const key=Math.floor(choice.odds*10000);
+      const previous=buckets.get(key);
+      if(!previous||choice.odds>previous.odds) buckets.set(key,choice);
+    }
+    choices=[...buckets.values()].sort((a,b)=>a.odds-b.odds);
+    if(choices.length>5000){ const step=(choices.length-1)/4999; choices=Array.from({length:5000},(_,i)=>choices[Math.round(i*step)]); }
+  }
+  return choices.filter(c=>c.picks.length>=2).sort((a,b)=>b.odds-a.odds)[0]||null;
+}
+function renderManualShotsCoupon(){
+  const entries=state.manualShotsEntries||[], combo=manualShotsCombo(entries);
+  const row=(x,i)=>'<div class="manual-shot-row"><span><b>'+esc(x.home)+' – '+esc(x.away)+'</b><br>'+esc(x.team)+' · '+esc(x.kind)+' · '+esc(x.direction)+' '+esc(String(x.line).replace('.',','))+' · cote '+fmtOdds(x.odds)+'</span><button type="button" class="btn btn-sm" data-action="manual-shot-delete" data-index="'+i+'" aria-label="Supprimer la sélection '+(i+1)+'">✕</button></div>';
+  const selected=combo?'<div class="manual-shot-result"><b>Combiné proposé · cote '+fmtOdds(combo.odds)+'</b><p>Recherche parmi vos lignes saisies, sans dépasser 80. Une sélection au maximum par match.</p>'+combo.picks.map(x=>'<div>'+esc(x.home)+' – '+esc(x.away)+' · '+esc(x.team)+' · '+esc(x.kind)+' '+esc(x.direction)+' '+esc(String(x.line).replace('.',','))+' @ '+fmtOdds(x.odds)+'</div>').join('')+'</div>':'<p class="note">Ajoutez au moins deux matchs distincts pour proposer un combiné jusqu’à 80.</p>';
+  return '<section class="card manual-shots"><div class="card-head"><div><h2>🎯 Combiné tirs · gratuit</h2><p>Saisissez les lignes et cotes proposées par 1xBet : l’application compose un combiné parmi vos saisies.</p></div><span class="badge">Cote maximale 80</span></div>'+
+    '<p class="note">Mode manuel : ni la disponibilité ni les cotes ne sont vérifiées automatiquement. Vérifiez le type de tirs, les règles et le coupon final sur 1xBet. Aucun gain garanti.</p>'+
+    '<div class="manual-shot-fields"><label>Équipe domicile<input id="ms-home" type="text" maxlength="80" placeholder="Ex. Arsenal"></label><label>Équipe extérieure<input id="ms-away" type="text" maxlength="80" placeholder="Ex. Bournemouth"></label>'+
+    '<label>Équipe concernée<select id="ms-team"><option value="home">Total 1 · domicile</option><option value="away">Total 2 · extérieur</option></select></label><label>Statistique<select id="ms-kind"><option value="Tirs totaux">Tirs totaux</option><option value="Tirs cadrés">Tirs cadrés</option></select></label>'+
+    '<label>Choix<select id="ms-direction"><option>Plus de</option><option>Moins de</option></select></label><label>Ligne<input id="ms-line" type="number" min="0.5" max="40.5" step="1" placeholder="14,5"></label><label>Cote 1xBet<input id="ms-odds" type="number" min="1.01" max="80" step="0.01" placeholder="1,59"></label></div>'+
+    '<button type="button" class="btn btn-primary btn-sm" data-action="manual-shot-add">Ajouter la sélection</button><div id="manual-shot-feedback" role="status" aria-live="polite" class="note"></div>'+
+    (entries.length?'<div class="manual-shot-list">'+entries.map(row).join('')+'</div>':'')+selected+
+    '<p class="note">Les saisies restent dans cet onglet jusqu’à sa fermeture. Le calcul multiplie les cotes saisies : ce n’est pas une garantie de disponibilité, de cote finale ou de gain. 18+ · Jouez avec modération.</p></section>';
+}
+function manualShotAdd(){
+  const val=id=>document.getElementById(id)?.value.trim()||'';
+  const home=val('ms-home'),away=val('ms-away'),team=val('ms-team')==='away'?away:home, kind=val('ms-kind'),direction=val('ms-direction');
+  const line=Number(val('ms-line').replace(',','.')),odds=Number(val('ms-odds').replace(',','.'));
+  const error=(!home||!away||home.toLowerCase()===away.toLowerCase())?'Indiquez deux équipes différentes.':(!val('ms-line')||!Number.isFinite(line)||line<0.5||line>40.5||Math.abs(line-.5-Math.round(line-.5))>1e-9)?'Indiquez une ligne entre 0,5 et 40,5 par pas de 1.':(!val('ms-odds')||!Number.isFinite(odds)||odds<1.01||odds>80)?'Indiquez une cote entre 1,01 et 80.':(state.manualShotsEntries||[]).length>=24?'Limite de 24 sélections saisies atteinte.':'';
+  if(error){ const el=document.getElementById('manual-shot-feedback'); if(el)el.textContent=error; return; }
+  if(!state.manualShotsEntries) state.manualShotsEntries=[];
+  state.manualShotsEntries.push({home,away,team,kind,direction,line,odds});
+  for(const id of ['ms-home','ms-away','ms-line','ms-odds']){ const input=document.getElementById(id); if(input)input.value=''; }
+  rerenderImmediate();
+}
 function renderCouponIA(){
-  return renderTicketiaView();
+  return renderManualShotsCoupon()+renderTicketiaView();
 }
 function renderAnalyseHub(){
   const list=superAnalysisMatchList();
@@ -15894,6 +15948,8 @@ async function handleClick(e){
         if(!Object.hasOwn(TICKETIA_PERIODS,period)) break;
         state.settings.generatorPeriod=period; state.ticketiaShotCandidates=[]; saveSettings(); composeTicketiaCoupon(false); rerenderImmediate(); break;
       }
+      case 'manual-shot-add': manualShotAdd(); break;
+      case 'manual-shot-delete': { const i=Number(el.dataset.index); if(Number.isInteger(i)&&i>=0&&i<(state.manualShotsEntries||[]).length){state.manualShotsEntries.splice(i,1);rerenderImmediate();} break; }
       case 'generate-ai-coupon': {
         if(state.ticketiaPeriodLoading) break;
         state.ticketiaPeriodLoading=true; rerenderImmediate();
