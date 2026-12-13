@@ -10,7 +10,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 URL = 'https://api.pulsescore.net/api/onexbet/soccer/events?page={page}&limit=30'
-MAX_PAGES = 3
+MAX_PAGES = 6  # Au plus 372 requêtes planifiées par mois de 31 jours (hors déploiements).
 OUTPUT = Path('data/pulsescore-status.json')
 SHOTS_OUTPUT = Path('data/pulsescore-shots.json')
 
