@@ -10821,7 +10821,7 @@ function renderKatikaMatchAnalysisTop(m, model, st, score, followBtn, badge, bes
         '</div>'
       ) : '';
       const tabsBar =
-        '<div class="pf-subtabs" style="margin-bottom:12px">'+
+        '<div class="pf-subtabs" style="margin-bottom:12px;flex-wrap:wrap;overflow:visible">'+
           '<button type="button" class="pf-subtab'+(mTab==='pronostics'?' active':'')+'" data-action="match-detail-tab" data-tab="pronostics">🎯 1. Pronostics conseillés</button>'+
           '<button type="button" class="pf-subtab'+(mTab==='graphiques'?' active':'')+'" data-action="match-detail-tab" data-tab="graphiques">📊 2. Graphiques & Modèles</button>'+
           '<button type="button" class="pf-subtab'+(mTab==='expert'?' active':'')+'" data-action="match-detail-tab" data-tab="expert">🔬 3. Forme & 14 Modèles</button>'+
