@@ -1929,6 +1929,32 @@ header.topbar{display:flex!important;position:relative;z-index:20;margin:0 0 12p
 @media(max-width:390px){.brand h1 .sp-v8-pill{font-size:8px!important}}
 </style>
 
+<style id="safepick-insight-design">
+/* Tableau de bord : lecture rapide, sans masquer les autres outils. */
+.sp-overview{max-width:920px;margin:20px auto 18px}
+.sp-overview-hero{position:relative;overflow:hidden;padding:30px;border:1px solid #315943;border-radius:24px;background:radial-gradient(circle at 87% 10%,rgba(142,232,162,.20),transparent 36%),linear-gradient(125deg,#122f20,#0b1e16 70%);color:#f4fff6;box-shadow:0 18px 50px rgba(0,0,0,.12)}
+.sp-overview-hero:after{content:'';position:absolute;width:220px;height:220px;border:1px solid rgba(153,239,173,.13);border-radius:50%;right:-25px;top:-80px;box-shadow:0 0 0 35px rgba(153,239,173,.035),0 0 0 70px rgba(153,239,173,.025);pointer-events:none}
+.sp-eyebrow{display:flex;align-items:center;gap:8px;color:#a1eab1;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.sp-eyebrow:before{content:'';width:7px;height:7px;border-radius:50%;background:#9af2af;box-shadow:0 0 0 5px rgba(154,242,175,.12)}
+.sp-overview h2{position:relative;z-index:1;margin:13px 0 7px;font-size:clamp(27px,4vw,40px);line-height:1.1;letter-spacing:-.045em;max-width:600px}
+.sp-overview-hero p{position:relative;z-index:1;max-width:550px;color:#c1d8c7;margin:0;line-height:1.6;font-size:14px}
+.sp-overview-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.sp-overview-actions button{border:1px solid rgba(189,236,198,.35);border-radius:12px;padding:11px 15px;font-weight:750;background:transparent;color:#effff2}
+.sp-overview-actions button:first-child{background:#a2efb2;color:#102a18;border-color:#a2efb2}
+.sp-overview-actions button:hover{filter:brightness(1.1)}
+.sp-insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.sp-insight{min-width:0;padding:16px 18px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.sp-insight-label{display:block;color:var(--dim);font-size:11px;font-weight:650}
+.sp-insight strong{display:block;margin:5px 0 2px;font-size:20px;letter-spacing:-.03em;color:var(--text)}
+.sp-insight small{display:block;color:var(--dim);font-size:11px;line-height:1.4}
+.sp-insight-note{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:10px;padding:14px 17px;border:1px solid var(--border);border-radius:15px;background:var(--card2);color:var(--dim);font-size:12px;line-height:1.5}
+.sp-insight-note strong{color:var(--text)}
+.sp-insight-note button{flex:none;border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;padding:8px}
+.sp-section-heading{max-width:920px;margin:28px auto 10px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.sp-section-heading h2{font-size:19px;margin:0;letter-spacing:-.03em}.sp-section-heading span{font-size:11px;color:var(--dim)}
+#view .daily-card{max-width:920px;margin-left:auto;margin-right:auto;border-radius:20px!important}
+@media(max-width:600px){.sp-overview{margin-top:14px}.sp-overview-hero{padding:23px 20px;border-radius:20px}.sp-insight-grid{gap:6px}.sp-insight{padding:12px 10px}.sp-insight strong{font-size:17px}.sp-insight-note{align-items:flex-start;flex-direction:column;gap:4px}.sp-insight-note button{padding:4px 0}.sp-section-heading{margin-top:22px}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -7693,8 +7719,7 @@ function renderFofana(){
   const s=state.settings;
   if(s.fofanaTab==='alertes'||s.fofanaTab==='coupons') s.fofanaTab='accueil';
   const metrics=computeMetrics(state.validation);
-  const topAvg=state.candidates.length?state.candidates.slice(0,10).reduce((a,c)=>a+c.p,0)/Math.min(10,state.candidates.length):0;
-  const precision=metrics.count?metrics.hit:topAvg;
+  const precision=metrics.count?fmtPct0(metrics.hit):'—';
   const winners=(state.validation||[]).filter(v=>v.result==='win').length;
   const alertCount=(state.liveAlertFeed||[]).length;
   let body='';
@@ -7710,7 +7735,7 @@ function renderFofana(){
       '<div class="hero-brand" style="margin-bottom:8px"><div class="hero-avatar" role="img" aria-label="Photo Fofana"></div><div class="hero-brand-name">FOFANAAI</div><span style="margin-left:auto;background:#0ea5e9;color:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900">v10.3 Vert stable</span></div>'+
       '<div class="hero-actions"><button class="hero-btn primary" data-action="hero-analyses" style="flex:1">⚡ Analyses</button><button class="hero-btn secondary" data-action="hero-alerts" style="flex:1">🚨 Alertes</button></div></section>'+
       '<div class="hero-stats">'+
-        '<div class="hero-stat"><div class="hs-ico">🎯</div><div><div class="hs-value">'+fmtPct0(precision)+'</div><div class="hs-label">Précision</div></div></div>'+
+        '<div class="hero-stat"><div class="hs-ico">🎯</div><div><div class="hs-value">'+precision+'</div><div class="hs-label">Précision vérifiée</div></div></div>'+
         '<div class="hero-stat"><div class="hs-ico">📋</div><div><div class="hs-value">'+state.events.length+'</div><div class="hs-label">Matchs analysés</div></div></div>'+
         '<div class="hero-stat"><div class="hs-ico">✅</div><div><div class="hs-value">'+winners+'</div><div class="hs-label">Gagnants</div></div></div>'+
         '<div class="hero-stat"><div class="hs-ico">🚨</div><div><div class="hs-value">'+alertCount+'</div><div class="hs-label">Alertes live</div></div></div>'+
@@ -13041,9 +13066,24 @@ function renderCleanAccueil(){
   if(state.showAdvancedFofana){
     return '<div style="margin-bottom:10px"><button type="button" class="btn btn-primary btn-sm" data-action="toggle-adv-accueil">← Revenir à l’Accueil simplifié</button></div>' + renderFofana();
   }
-  return renderDailyHomeCoupon();
+  return renderSmartOverview() + '<div class="sp-section-heading"><h2>Votre sélection du jour</h2><span>À examiner avant de décider</span></div>' + renderDailyHomeCoupon();
 }
 
+function renderSmartOverview(){
+  const metrics=computeMetrics(state.validation || []);
+  const stale=!!(state.isOfflineSnapshot || state._usingStaleNetwork);
+  const dataStatus=state.loading?'Actualisation':state.error?'À vérifier':stale?'Données en cache':state.lastUpdate?'Données chargées':'En attente';
+  const dataDetail=state.error?'Connexion à vérifier':stale?'Les données peuvent être anciennes':state.lastUpdate?'Mise à jour à '+fmtClock(new Date(state.lastUpdate)):'Chargement des données';
+  const history=metrics.count?fmtPct0(metrics.hit):'—';
+  const historyDetail=metrics.count?metrics.count+' pronostic(s) terminé(s)':'Pas encore de résultats vérifiés';
+  return '<section class="sp-overview" aria-label="Vue d’ensemble">'+
+    '<div class="sp-overview-hero"><div class="sp-eyebrow">Votre espace football</div><h2>Le jeu se lit mieux avec les bonnes données.</h2><p>Matchs, modèles et résultats réunis pour vous aider à analyser — sans promesse de résultat.</p>'+
+    '<div class="sp-overview-actions"><button type="button" data-action="view" data-view="today">Explorer les matchs →</button><button type="button" data-action="view" data-view="analyse">Découvrir les analyses</button></div></div>'+
+    '<div class="sp-insight-grid"><div class="sp-insight"><span class="sp-insight-label">Matchs chargés</span><strong>'+state.events.length+'</strong><small>Dans les données disponibles</small></div>'+
+    '<div class="sp-insight"><span class="sp-insight-label">État des données</span><strong>'+esc(dataStatus)+'</strong><small>'+esc(dataDetail)+'</small></div>'+
+    '<div class="sp-insight"><span class="sp-insight-label">Historique vérifié</span><strong>'+history+'</strong><small>'+esc(historyDetail)+'</small></div></div>'+
+    '<div class="sp-insight-note"><span><strong>Un regard plus éclairé.</strong> Vérifiez la fraîcheur des données et la taille de l’historique : les estimations ne sont pas des certitudes.</span><button type="button" data-action="view" data-view="fiab">Voir la fiabilité →</button></div></section>';
+}
 
 const renderers={
   sports:renderMultiSportCalendar,
