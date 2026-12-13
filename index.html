@@ -9936,6 +9936,38 @@ function manualShotsCombo(entries, maxOdds=80){
   }
   return choices.filter(c=>c.picks.length>=2).sort((a,b)=>b.odds-a.odds)[0]||null;
 }
+function eligibleAutomaticShots(data, now=Date.now()){
+  const stamp=Date.parse(data?.checked_at||'');
+  if(data?.status!=='ok'||!Number.isFinite(stamp)||stamp>now+300000||now-stamp>14*3600000||!Array.isArray(data.selections)) return [];
+  const groups=new Map();
+  for(const x of data.selections){
+    const kickoff=Date.parse(x?.kickoff||''), odds=Number(x?.odds), line=Number(x?.line);
+    if(!x?.id||!x.home||!x.away||!x.team||x.kind!=='Tirs cadrés'||!['Plus de','Moins de'].includes(x.direction)||!Number.isFinite(kickoff)||kickoff<=now||!Number.isFinite(odds)||odds<1.01||odds>80||!Number.isFinite(line)||line<0||line>40||line%1!==.5)continue;
+    const key=String(x.id), group=groups.get(key)||[];
+    if(group.length<8)group.push({...x,odds,line});
+    groups.set(key,group);
+    if(groups.size>=25)break;
+  }
+  return [...groups.values()].flat();
+}
+function renderAutomaticShotsCoupon(){
+  const data=state.autoShotsData, entries=eligibleAutomaticShots(data), combo=manualShotsCombo(entries);
+  const checked=data?.checked_at?new Date(data.checked_at):null;
+  const when=checked&&!isNaN(checked.getTime())?checked.toLocaleString('fr-FR'):'—';
+  const status=state.autoShotsLoading?'Chargement des données…':state.autoShotsError?'Données indisponibles. Réessayez plus tard.':!data?'Chargement des données…':data.status!=='ok'?'Source indisponible. Aucune cote n’est utilisée.':!entries.length?'Aucune cote récente exploitable de tirs cadrés par équipe.':'Relevé PulseScore : '+entries.length+' sélection(s) disponibles.';
+  const result=combo?'<div class="manual-shot-result"><b>Combiné indicatif · cote '+fmtOdds(combo.odds)+'</b><p>Une sélection par match. Choix automatique visant une cote proche de 80, pas une prévision de réussite.</p>'+combo.picks.map(x=>'<div>'+esc(x.home)+' – '+esc(x.away)+' · '+esc(x.team)+' · tirs cadrés '+esc(x.direction)+' '+esc(String(x.line).replace('.',','))+' @ '+fmtOdds(x.odds)+'</div>').join('')+'</div>':'<p class="note">Aucun combiné possible : il faut au moins deux matchs distincts et des cotes disponibles sous le plafond de 80.</p>';
+  return '<section class="card manual-shots"><div class="card-head"><div><h2>🎯 Combiné automatique · tirs cadrés</h2><p>Cotes 1xBet relevées par PulseScore · plafond 80</p></div><button type="button" class="btn btn-sm" data-action="automatic-shots-refresh">Actualiser</button></div><p role="status">'+esc(status)+'</p><p class="note">Dernier relevé : '+esc(when)+' (heure de votre appareil). L’actualisation du relevé est prévue deux fois par jour ; le bouton recharge le dernier relevé, pas les cotes en direct. Les relevés de plus de 14 h et les matchs commencés sont écartés.</p>'+result+'<p class="note">Tirs cadrés par équipe uniquement, pas tous les tirs ni les tirs de joueurs. Cotes susceptibles d’avoir changé ou d’être indisponibles selon votre région ; vérifiez chaque ligne chez 1xBet. La cote finale peut différer. Cote élevée = risque élevé, aucun gain garanti. 18+ · Jouez avec modération.</p></section>';
+}
+async function loadAutomaticShots(){
+  if(state.autoShotsLoading)return;
+  state.autoShotsLoading=true; state.autoShotsError=false;
+  try{
+    const res=await fetch('data/pulsescore-shots.json',{cache:'no-store'});
+    if(!res.ok)throw new Error('unavailable');
+    state.autoShotsData=await res.json();
+  }catch{state.autoShotsData=null;state.autoShotsError=true;}
+  finally{state.autoShotsLoading=false;if(state.activeView==='couponia')rerenderImmediate();}
+}
 function renderManualShotsCoupon(){
   const entries=state.manualShotsEntries||[], combo=manualShotsCombo(entries);
   const row=(x,i)=>'<div class="manual-shot-row"><span><b>'+esc(x.home)+' – '+esc(x.away)+'</b><br>'+esc(x.team)+' · '+esc(x.kind)+' · '+esc(x.direction)+' '+esc(String(x.line).replace('.',','))+' · cote '+fmtOdds(x.odds)+'</span><button type="button" class="btn btn-sm" data-action="manual-shot-delete" data-index="'+i+'" aria-label="Supprimer la sélection '+(i+1)+'">✕</button></div>';
@@ -9961,7 +9993,7 @@ function manualShotAdd(){
   rerenderImmediate();
 }
 function renderCouponIA(){
-  return renderManualShotsCoupon()+renderTicketiaView();
+  return renderAutomaticShotsCoupon()+renderManualShotsCoupon()+renderTicketiaView();
 }
 function renderAnalyseHub(){
   const list=superAnalysisMatchList();
@@ -13174,6 +13206,7 @@ function renderBgBannerSlot(){
 }
 async function prepareView(name){
   try{
+    if(name==='couponia') await loadAutomaticShots();
     if(name==='sports'){ await loadMultiSportCalendar(); return; }
     if(Object.hasOwn(SPORT_CFG,name)){ await ensureSportData(name); scheduleSportRefresh(name); return; }
     if(state.quickStart) return;
@@ -15948,6 +15981,7 @@ async function handleClick(e){
         if(!Object.hasOwn(TICKETIA_PERIODS,period)) break;
         state.settings.generatorPeriod=period; state.ticketiaShotCandidates=[]; saveSettings(); composeTicketiaCoupon(false); rerenderImmediate(); break;
       }
+      case 'automatic-shots-refresh': loadAutomaticShots(); rerenderImmediate(); break;
       case 'manual-shot-add': manualShotAdd(); break;
       case 'manual-shot-delete': { const i=Number(el.dataset.index); if(Number.isInteger(i)&&i>=0&&i<(state.manualShotsEntries||[]).length){state.manualShotsEntries.splice(i,1);rerenderImmediate();} break; }
       case 'generate-ai-coupon': {
