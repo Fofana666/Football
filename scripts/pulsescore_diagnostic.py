@@ -39,7 +39,8 @@ def inspect(payload, secret):
             labels = [text(x.get('rawName'), secret) for x in selections if isinstance(x, dict)][:4]
             found.append({'market': name, 'canonical': canonical,
                           'period': text(market.get('period'), secret), 'selections': labels})
-    return {'events': len(events), 'shot_markets': len(found), 'examples': found[:8]}
+    team_candidates = [m for m in found if not re.search(r'player|joueur', m['market'] + ' ' + m['canonical'], re.I)]
+    return {'events': len(events), 'shot_markets': len(found), 'team_candidates': len(team_candidates), 'examples': team_candidates[:12]}
 
 def main():
     key = os.environ.get('PULSESCORE_API_KEY', '').strip()
@@ -50,7 +51,7 @@ def main():
         status['status'] = 'missing_secret'
     else:
         try:
-            total_events, total_markets, examples, pages = 0, 0, [], 0
+            total_events, total_markets, total_team_candidates, examples, pages = 0, 0, 0, [], 0
             for page in range(1, MAX_PAGES + 1):
                 req = Request(URL.format(page=page), headers={'X-Secret': key, 'Accept': 'application/json', 'User-Agent': 'SafePick/1.0'})
                 with build_opener(NoRedirect).open(req, timeout=25) as response:
@@ -58,12 +59,13 @@ def main():
                 report = inspect(payload, key)
                 total_events += report['events']
                 total_markets += report['shot_markets']
+                total_team_candidates += report['team_candidates']
                 examples.extend(report['examples'])
                 pages += 1
                 if not payload.get('hasNextPage'):
                     break
             status.update({'status': 'checked', 'events_checked': total_events, 'pages_checked': pages,
-                           'shot_markets_found': total_markets, 'market_examples': examples[:8]})
+                           'shot_markets_found': total_markets, 'possible_team_markets': total_team_candidates, 'market_examples': examples[:12]})
             print('PulseScore :', total_events, 'match(s),', total_markets, 'marché(s) mentionnant les tirs.')
             # Descriptive diagnostic only; never publish these examples as verified prices.
         except HTTPError as exc:
