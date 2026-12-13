@@ -10026,7 +10026,7 @@ function manualShotAdd(){
   rerenderImmediate();
 }
 function renderCouponIA(){
-  return '<section class="card"><p class="note">Les cotes automatiques de tirs par équipe sont indisponibles actuellement. Le flux PulseScore reste suspendu en attendant une autorisation de publication.</p></section>'+renderTicketiaView();
+  return '<section class="card"><div class="card-head"><div><h2>🎯 Combiné quotidien · tirs totaux par équipe</h2><p>Objectif : cote totale d’au moins 6 · cotes réelles uniquement</p></div></div><div class="alert info">Indisponible : aucune source autorisée de cotes réelles pour ce marché n’est actuellement connectée. Aucun combiné n’est généré avec des cotes estimées.</div><p class="note">Les tirs totaux ne sont pas les tirs cadrés, les tirs de joueurs ou les buts. Un combiné à cote 6 comporte un risque de perte élevé ; il peut être impossible à composer certains jours. Vérifiez les règles et les cotes chez le bookmaker. 18+ · aucun gain garanti.</p></section>'+renderTicketiaView();
 }
 function renderAnalyseHub(){
   const list=superAnalysisMatchList();
