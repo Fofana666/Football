@@ -2888,7 +2888,6 @@ function renderDailyCard(inModal=false){
       (inModal?'':'<button class="btn btn-sm" data-action="daily-open">🔍 Détails</button>')+
       '<button class="btn btn-sm" data-action="daily-enable-notifications">'+esc(status)+'</button>'+
       '<button class="btn btn-sm" data-action="daily-test-reminder">🧪 Tester</button>'+
-      '<button class="btn btn-sm" data-action="view" data-view="settings">⚙️ Réglages</button>'+
     '</div>'+
     '<p class="note">Rappel quotidien à <b>'+esc(s.dailyTime||'07:00')+'</b> (heure d’Abidjan) vers '+
       '<b>'+esc(s.dailyWhatsappNumber||'WhatsApp')+'</b>. WhatsApp impose une action finale : la notification ou le bouton '+
@@ -7706,8 +7705,7 @@ function renderFofana(){
       '<button class="ultra-big-btn diamant" data-action="strategy" data-strategy="diamant">💎 Diamant · modèle <span>→</span><small>Générer → Combinés</small></button>'+
       '<div style="height:10px"></div>'+
       '<button class="ultra-big-btn treshaute" data-action="strategy" data-strategy="treshaute">💎 Très haute · modèle <span>→</span><small>Filtre extrême</small></button>'+
-      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><label class="check" style="flex:1;background:#fff;border:1px solid #38bdf8;border-radius:10px;padding:8px 10px"><input type="checkbox" data-setting="ultraStrict" '+(state.settings.ultraStrict?'checked':'')+'> Mode ultra-strict (masque tout &lt;90%)</label><button class="btn btn-sm" data-action="view" data-view="live" style="flex:1">🔴 Voir le Live Diamant</button></div>'+
-      '<div class="help" style="margin-top:8px">Après clic : descends en bas → ton coupon Diamant apparaît dans <b>Combinés</b>. En Live, seuls les 💎 restent.</div>'+
+      '<div class="help" style="margin-top:8px">Après clic : ton coupon filtré apparaît dans Combinés. Les scores restent des estimations, pas des certitudes.</div>'+
     '</section><section class="hero" style="min-height:auto;padding:14px 16px">'+
       '<div class="hero-brand" style="margin-bottom:8px"><div class="hero-avatar" role="img" aria-label="Photo Fofana"></div><div class="hero-brand-name">FOFANAAI</div><span style="margin-left:auto;background:#0ea5e9;color:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900">v10.3 Vert stable</span></div>'+
       '<div class="hero-actions"><button class="hero-btn primary" data-action="hero-analyses" style="flex:1">⚡ Analyses</button><button class="hero-btn secondary" data-action="hero-alerts" style="flex:1">🚨 Alertes</button></div></section>'+
@@ -7718,10 +7716,7 @@ function renderFofana(){
         '<div class="hero-stat"><div class="hs-ico">🚨</div><div><div class="hs-value">'+alertCount+'</div><div class="hs-label">Alertes live</div></div></div>'+
       '</div>'+
       '<div class="live-pill">✅ ACTUALISATION ACTIVE · '+esc(providerLabel())+(state.lastUpdate?' · '+fmtClock(state.lastUpdate):'')+'</div>'+
-      renderCouponQuickAccess()+
       renderPredictionReliabilitySummary()+
-      renderQuickStartCard()+
-      renderDailyCard()+
       '<div class="card daily-card"><div class="card-head"><div><h2>📅 Coupon combiné avant match — '+esc(todayLabel())+'</h2>'+
         '<p>Uniquement les matchs qui se jouent <b>aujourd’hui</b> (heure d’Abidjan), sans match commun. Ce sont les matchs <b>avant match</b> (coup d’envoi non commencé).</p></div>'+
         '<span class="badge">'+state.coupon.length+' / '+s.maxPicks+' max</span></div>'+
@@ -9871,17 +9866,6 @@ function renderAppChrome(){
   }
 }
 
-function renderCouponQuickAccess(){
-  const cc=(state.customCombine||[]).length;
-  return '<div class="coupon-shortcuts"><div class="coupon-shortcuts-title"><b>Accès rapide — Prédictions IA, Modèles & Coupons</b><span>ELO · Poisson · Dixon-Coles · Monte-Carlo · Kelly · Black-Scholes</span></div>'+
-    '<button class="coupon-shortcut" style="grid-column:1/-1;border-color:rgba(2,132,199,.6)" data-action="view" data-view="prolifick"><span class="cs-urgent" style="background:linear-gradient(135deg,#0284c7,#059669)">PROLIFICK IA</span><span class="cs-icon">🎯</span><span><b>Prédictions Multi-Sports & Modèles Quantitatifs</b><small>Estimations de modèle 92%+ · Football, NBA, NFL, NHL · Courbe Poisson, Black-Scholes & Kelly</small></span><span class="cs-arrow">›</span></button>'+
-    '<button class="coupon-shortcut" style="border-color:rgba(59,130,246,.5)" data-action="calendar-tab" data-tab="day"><span class="cs-urgent" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)">NOUVEAU</span><span class="cs-icon">🎫</span><span><b>Analyser un match avant coup d’envoi</b><small>Cartes d’équipes, fiabilité & choix les plus probables</small></span><span class="cs-arrow">›</span></button>'+
-    '<button class="coupon-shortcut" style="border-color:rgba(99,102,241,.55)" data-action="view" data-view="couponia"><span class="cs-urgent" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">IA 1-CLIC</span><span class="cs-icon">✦</span><span><b>Ton coupon IA sur mesure</b><small>Générateur en un clic · confiance IA par match</small></span><span class="cs-arrow">›</span></button>'+
-    '<button class="coupon-shortcut day" data-action="daily-open"><span class="cs-urgent amber">URGENT</span><span class="cs-icon">🎯</span><span><b>Coupon combiné avant match</b><small>Combiné du jour — matchs d’aujourd’hui avant le coup d’envoi</small></span><span class="cs-arrow">›</span></button>'+
-    '<button class="coupon-shortcut live" data-action="live-tab" data-tab="coupons"><span class="cs-urgent red">LIVE '+liveCouponAvailableCount()+'</span><span class="cs-icon">🔴</span><span><b>Coupons combinés en direct</b><small>Matchs en direct — '+liveCouponAvailableCount()+' coupon(s) disponible(s)</small></span><span class="cs-arrow">›</span></button>'+
-    (cc?'<button class="coupon-shortcut" style="grid-column:1/-1;border-color:rgba(14,165,233,.5)" data-action="calendar-tab" data-tab="combine"><span class="cs-icon">🧾</span><span><b>Mon Combiné sur mesure ('+cc+' sélection'+(cc>1?'s':'')+')</b><small>Voir, copier ou archiver les choix probables que tu as sélectionnés</small></span><span class="cs-arrow">›</span></button>':'')+
-    '</div>';
-}
 function renderCouponIA(){
   return renderTicketiaView();
 }
@@ -9890,7 +9874,7 @@ function renderAnalyseHub(){
   return '<div class="card"><div class="card-head"><div><h2>📊 Analyse</h2><p>Les outils d’analyse sont regroupés ici pour garder la navigation simple.</p></div><span class="badge blue">'+list.length+' match(s)</span></div>'+  '<div class="ai-grid"><button class="ai-link" data-action="view" data-view="superanalyse"><span>🧠</span><span><b>Super Analyse</b><small>Synthèse du match, signaux et scénarios</small></span></button><button class="ai-link" data-action="view" data-view="fiab"><span>🎯</span><span><b>Fiabilité</b><small>Résultats et calibration des pronostics</small></span></button><button class="ai-link" data-action="view" data-view="jumeau"><span>🛰️</span><span><b>Jumeau numérique</b><small>Projection et scénarios minute par minute</small></span></button><button class="ai-link" data-action="view" data-view="modeles"><span>🔬</span><span><b>Modèles</b><small>Voir les modèles réellement utilisés</small></span></button></div></div>';
 }
 function renderPlus(){
-  const links=[['dashboard','📊','Tableau de bord','Retrouver les accès et statistiques de l’accueil précédent'],['sports','📅','Calendrier multisport','Jour, ligue et état des matchs'],['coachia','🧠','Coach IA & Value EV+','Audit /100 de vos coupons, pièges & opportunités Shin'],['github','💾','Sauvegarde & installation','Exporter/importer les données et installer l’application'],['prolifick','🎯','Prédictions IA & Risk','Multi-sports, jauges, Poisson, Black-Scholes & Kelly'],['nfl','🏈','Football Américain','Coupons & analyses NFL · NCAAF'],['mlb','⚾','Baseball MLB','Coupons & analyses MLB'],['analyse','🧠','Analyse','Super analyse, fiabilité et modèles'],['durees','⏳','Coupons par durée','Jour, semaine et mois'],['cotes','💹','Cotes','Génération selon la cote cible'],['tables','📊','Classements','Tableaux des compétitions'],['glace','🏒','Hockey sur glace','Coupons & analyses NHL'],['basket','🏀','Basket-ball','Coupons & analyses NBA'],['vision','📷','Vision','Lire un coupon depuis une image'],['horsapp','🔔','Alertes hors application','Notifications et suivi'],['settings','⚙️','Réglages','Sources, thème et préférences']];
+  const links=[['sports','📅','Calendrier multisport','Jour, ligue et état des matchs'],['analyse','🧠','Analyse','Super analyse, fiabilité et modèles'],['durees','⏳','Coupons par durée','Jour, semaine et mois'],['cotes','💹','Cotes','Génération selon la cote cible'],['tables','📊','Classements','Tableaux des compétitions'],['glace','🏒','Hockey sur glace','Coupons & analyses NHL'],['basket','🏀','Basket-ball','Coupons & analyses NBA'],['nfl','🏈','Football Américain','Coupons & analyses NFL · NCAAF'],['mlb','⚾','Baseball MLB','Coupons & analyses MLB'],['vision','📷','Vision','Lire un coupon depuis une image'],['horsapp','🔔','Alertes hors application','Notifications et suivi']];
   return '<div class="card"><div class="card-head"><div><h2>☰ Plus</h2><p>Autres fonctions, sans encombrer la navigation principale.</p></div></div><div class="ai-grid">'+links.map(([id,ico,title,desc])=>'<button class="ai-link" data-action="view" data-view="'+id+'"><span>'+ico+'</span><span><b>'+title+'</b><small>'+desc+'</small></span></button>').join('')+'</div></div>';
 }
 
@@ -11176,6 +11160,7 @@ function composeTicketiaCoupon(incrementSeed){
   if(!pool.length){ state.aiCoupon=[]; return []; }
 
   const band = style==='prudent'   ? {min:0.80, ideal:0.89, max:0.965}
+             : style==='value'     ? {min:0.65, ideal:0.75, max:0.96}
              : style==='audacieux' ? {min:0.46, ideal:0.62, max:0.76}
              :                       {min:0.68, ideal:0.82, max:0.93};
 
@@ -11184,8 +11169,13 @@ function composeTicketiaCoupon(incrementSeed){
     const id=String(c.event?.id||'');
     if(!id) continue;
     if(style==='prudent'&&c.p<band.min)continue;
+    // Le profil value ne retient que des cotes vérifiées et une EV indicative positive (p × cote − 1).
+    // La qualité de p n'étant pas calibrée empiriquement, ce filtre ne prouve pas une valeur réelle.
+    if(style==='value'&&(c.estimated||c.p<band.min||c.odds<1.35||c.odds>4||c.ev<0.02))continue;
     const inBand=(c.p>=band.min&&c.p<=band.max);
-    const dist=style==='prudent'?(-c.p+(c.estimated?0.02:0)):Math.abs(c.p-band.ideal)+(inBand?0:0.35)+(c.estimated?0.02:0);
+    const dist=style==='prudent'?(-c.p+(c.estimated?0.02:0))
+      :style==='value'?(-Math.min(c.ev,0.35)+Math.abs(c.p-band.ideal)*0.08)
+      :Math.abs(c.p-band.ideal)+(inBand?0:0.35)+(c.estimated?0.02:0);
     const prev=byMatch.get(id);
     if(!prev||dist<prev.dist){
       byMatch.set(id,{cand:c,dist});
@@ -11203,7 +11193,7 @@ function composeTicketiaCoupon(incrementSeed){
   let jointProbability=1;
 
   for(let step=0; step<topPool.length && picks.length<count; step++){
-    const idx=style==='prudent'?step:(step + seed*count) % topPool.length;
+    const idx=(style==='prudent'||style==='value')?step:(step + seed*count) % topPool.length;
     const cand=topPool[idx];
     if(style==='prudent'&&picks.length>=2&&jointProbability*cand.p<0.50)break;
     const mid=String(cand.event.id);
@@ -11230,13 +11220,14 @@ function swapTicketiaPick(index){
   if(index<0||index>=cur.length) return;
   const used=new Set(cur.map(c=>String(c.event?.id||'')));
   const style=state.settings.generatorStyle||'equilibre';
-  const ideal=style==='prudent'?0.88:style==='audacieux'?0.60:0.81;
+  const ideal=style==='prudent'?0.88:style==='audacieux'?0.60:style==='value'?0.75:0.81;
   const pool=buildTicketiaCandidatePool()
     .filter(c=>!used.has(String(c.event?.id||''))&&(style!=='prudent'||c.p>=0.80))
-    .sort((a,b)=>style==='prudent'?b.p-a.p:Math.abs(a.p-ideal)-Math.abs(b.p-ideal));
-  if(!pool.length){ toast(style==='prudent'?'Aucun autre match disponible avec une probabilité modèle ≥ 80 %.':'Aucun autre match disponible pour remplacer cette sélection.'); return; }
+    .filter(c=>style!=='value'||(!c.estimated&&c.p>=0.65&&c.odds>=1.35&&c.odds<=4&&c.ev>=0.02))
+    .sort((a,b)=>style==='prudent'?b.p-a.p:style==='value'?b.ev-a.ev:Math.abs(a.p-ideal)-Math.abs(b.p-ideal));
+  if(!pool.length){ toast(style==='prudent'?'Aucun autre match disponible avec une probabilité modèle ≥ 80 %.':style==='value'?'Aucune autre sélection vérifiée ne passe les filtres value (≥65 %, cote 1,35–4,00, EV indicative ≥2 %).':'Aucun autre match disponible pour remplacer cette sélection.'); return; }
   state.aiCouponSeed=(Number(state.aiCouponSeed)||0)+1;
-  const pick=style==='prudent'?pool[0]:pool[(state.aiCouponSeed)%Math.min(pool.length,8)];
+  const pick=(style==='prudent'||style==='value')?pool[0]:pool[(state.aiCouponSeed)%Math.min(pool.length,8)];
   cur[index]=pick;
   toast('🔄 Match remplacé : '+pick.event.home+' – '+pick.event.away);
 }
@@ -11245,7 +11236,7 @@ function ticketiaCouponText(){
   const picks=state.aiCoupon||[];
   if(!picks.length) return 'Aucun coupon IA généré.';
   const style=state.settings.generatorStyle||'equilibre';
-  const styleLabel={prudent:'Haute confiance ≥ 80 % par sélection',equilibre:'Équilibré',audacieux:'Audacieux'}[style]||'Équilibré';
+  const styleLabel={prudent:'Haute confiance ≥ 80 % par sélection',equilibre:'Équilibré',value:'Cote & value indicative',audacieux:'Audacieux'}[style]||'Équilibré';
   const st=computeStats(picks);
   const lines=['✦ SafePick — Ton coupon IA sur mesure ('+picks.length+' matchs · style '+styleLabel+')',''];
   picks.forEach((c,i)=>{
@@ -11336,7 +11327,7 @@ function renderTicketiaView(){
   const style=state.settings.generatorStyle||'equilibre';
   const sport=state.settings.generatorSport||'foot';
   const ext=state.settings.generatorExtendedMarkets!==false;
-  const styleLabel={prudent:'Haute confiance ≥ 80 % par sélection',equilibre:'Équilibré',audacieux:'Audacieux'}[style]||'Équilibré';
+  const styleLabel={prudent:'Haute confiance ≥ 80 % par sélection',equilibre:'Équilibré',value:'Cote & value indicative',audacieux:'Audacieux'}[style]||'Équilibré';
 
   if((!state.aiCoupon||!state.aiCoupon.length)&&(state.candidates.length||state.events.length)){
     try{ composeTicketiaCoupon(false); }catch{}
@@ -11361,13 +11352,13 @@ function renderTicketiaView(){
         '<button type="button" class="tk-swap-btn" data-action="swap-ai-pick" data-idx="'+i+'" title="Remplacer ce match">🔄</button>'+
       '</div>'+
     '</div>';
-  }).join(''):'<div style="padding:26px 12px;text-align:center;color:#64748b;font-size:13px">'+(state.ticketiaPeriodLoading?'Chargement des matchs en cours…':'Aucune sélection disponible avec ces filtres. En mode haute confiance, l’IA ne retient que les choix à au moins 80 % ; élargis la période ou choisis Équilibré si aucun match ne passe le seuil.')+'</div>';
+  }).join(''):'<div style="padding:26px 12px;text-align:center;color:#64748b;font-size:13px">'+(state.ticketiaPeriodLoading?'Chargement des matchs en cours…':style==='value'?'Aucune sélection ne passe les filtres value (cote vérifiée 1,35–4,00, probabilité ≥65 %, EV indicative ≥2 %). Élargis la période ou choisis un autre style.':'Aucune sélection disponible avec ces filtres. En mode haute confiance, l’IA ne retient que les choix à au moins 80 % ; élargis la période ou choisis Équilibré si aucun match ne passe le seuil.')+'</div>';
 
   return '<section class="tk-showcase">'+
       '<div class="tk-head-center">'+
         '<div class="tk-eyebrow">GÉNÉRATEUR DE COUPON IA</div>'+
         '<h2 class="tk-main-title">Ton coupon en un clic</h2>'+
-        '<p class="tk-sub-desc">L’IA compare les cotes disponibles, la forme et les probabilités de ses modèles. En mode Haute confiance, elle garde uniquement des sélections ≥80% et évite de gonfler le coupon si la probabilité combinée estimée passe sous 50%.</p>'+
+        '<p class="tk-sub-desc">L’IA compare cotes disponibles, forme et probabilités estimées. Haute confiance filtre à ≥80% par sélection. Cote & value filtre les cotes vérifiées à 1,35–4,00, probabilité ≥65% et EV indicative ≥2% (probabilité estimée × cote − 1). Ce filtre ne prouve pas une valeur réelle; la probabilité combinée reste indicative.</p>'+
       '</div>'+
       '<div class="tk-controls-bar">'+
         '<div class="tk-ctrl-group"><span class="tk-ctrl-lbl">Période · Abidjan</span><div class="tk-pill-row">'+Object.entries(TICKETIA_PERIODS).map(([k,d])=>'<button type="button" class="tk-opt-pill'+(ticketiaPeriod()===k?' active':'')+'" data-action="generator-period" data-period="'+k+'">'+d.label+'</button>').join('')+'</div><small class="muted">'+(ticketiaPeriod()==='day'?'Aujourd’hui':ticketiaPeriod()==='week'?'7 jours, aujourd’hui inclus':'30 jours, aujourd’hui inclus')+' · selon les matchs et cotes disponibles.</small></div>'+
@@ -11382,7 +11373,7 @@ function renderTicketiaView(){
           ).join('')+
         '</div></div>'+
         '<div class="tk-ctrl-group"><span class="tk-ctrl-lbl">Style</span><div class="tk-pill-row">'+
-          [['prudent','🛡️ Haute confiance ≥80%'],['equilibre','⚖️ Équilibré'],['audacieux','🚀 Audacieux']].map(([id,lbl])=>
+          [['prudent','🛡️ Haute confiance ≥80%'],['equilibre','⚖️ Équilibré'],['value','📈 Cote & value'],['audacieux','🚀 Audacieux']].map(([id,lbl])=>
             '<button type="button" class="tk-opt-pill'+(style===id?' active':'')+'" data-action="generator-style" data-style="'+id+'">'+lbl+'</button>'
           ).join('')+
         '</div></div>'+
@@ -11410,8 +11401,7 @@ function renderTicketiaView(){
         '<button class="btn btn-sm" data-action="ai-coupon-whatsapp">💬 WhatsApp</button>'+
         '<button class="btn btn-sm" data-action="ai-coupon-to-combine">🎫 Modifier dans Mon Combiné</button>'+
         '<button class="btn btn-sm" data-action="ai-coupon-archive">📥 Archiver & suivre</button>'+
-      '</div></div>':'')+
-    renderCouponQuickAccess();
+      '</div></div>':'');
 }
 
 
@@ -12141,6 +12131,8 @@ function getProlifickAllPredictions(){
   if(_pfPoolCache.sig === sig && _pfPoolCache.items.length) return _pfPoolCache;
 
   const items = [];
+  const seenPredictionKeys=new Set();
+  const predictionKey=it=>[it?.sportKey||'',String(it?.matchId||it?.event?.id||it?.id||''),it?.market||it?.cat||'',it?.key||it?.label||''].join('|');
   const bySport = { foot:[], basket:[], nfl:[], glace:[], mlb:[], hand:[] };
 
   for(const m of footMatches){
@@ -12173,6 +12165,9 @@ function getProlifickAllPredictions(){
         verified: !!c.verified,
         ev
       };
+      const itemKey=predictionKey(item);
+      if(seenPredictionKeys.has(itemKey)) continue;
+      seenPredictionKeys.add(itemKey);
       items.push(item);
       bySport.foot.push(item);
     }
@@ -12180,8 +12175,13 @@ function getProlifickAllPredictions(){
 
   for(const sk of ['basket','nfl','glace','mlb','hand']){
     const spItems = buildProlifickSportDerivedCands(sk);
-    bySport[sk] = spItems;
-    for(const it of spItems) items.push(it);
+    bySport[sk] = [];
+    for(const it of spItems){
+      const itemKey=predictionKey(it);
+      if(seenPredictionKeys.has(itemKey)) continue;
+      seenPredictionKeys.add(itemKey);
+      bySport[sk].push(it); items.push(it);
+    }
   }
 
   items.sort((a, b) => (b.verified === a.verified ? 0 : (b.verified ? 0.015 : -0.015)) + (b.p - a.p));
@@ -13025,82 +13025,10 @@ function renderCleanAccueil(){
   if(state.showAdvancedFofana){
     return '<div style="margin-bottom:10px"><button type="button" class="btn btn-primary btn-sm" data-action="toggle-adv-accueil">← Revenir à l’Accueil simplifié</button></div>' + renderFofana();
   }
-  const guideHidden = !!state.hideQuickGuide;
-  const poolObj = getProlifickAllPredictions();
-  const qcCount = filterProlifickByTier(poolObj.items, 'quasi_certain').length;
-  const tpCount = filterProlifickByTier(poolObj.items, 'tres_probable').length;
-  const combineCount = (state.customCombine || []).length;
-  const picks = (state.coupon && state.coupon.length) ? state.coupon : (state.aiCoupon || []).slice(0, 3);
-
-  const guideCard = guideHidden ? '' :
-    '<div class="card" style="border-color:rgba(37,99,235,.45);margin-bottom:12px">'+
-      '<div class="card-head" style="margin-bottom:8px">'+
-        '<div><h2>🧭 Comment utiliser SafePick ? (3 étapes simples)</h2><p>Tout est classé simplement pour vous aider à choisir sans vous perdre.</p></div>'+
-        '<button type="button" class="btn btn-sm" data-action="toggle-quick-guide">Masquer ✕</button>'+
-      '</div>'+
-      '<div class="grid three">'+
-        '<div class="stat" style="text-align:left"><span>ÉTAPE 1 · CHOISIR</span><strong style="font-size:14px">🎯 Onglet Pronostics</strong><small>Choisissez un sport et un niveau d’estimation (ex : <b>92%+ selon le modèle</b>).</small></div>'+
-        '<div class="stat" style="text-align:left"><span>ÉTAPE 2 · COMPOSER</span><strong style="font-size:14px">➕ Bouton vert +</strong><small>Appuyez sur <b style="color:#0284c7">+</b> pour ajouter un pronostic à votre ticket, ou utilisez <b>🎟️ Coupon IA</b> en 1 clic.</small></div>'+
-        '<div class="stat" style="text-align:left"><span>ÉTAPE 3 · COMPRENDRE</span><strong style="font-size:14px">📊 Ouvrir un match</strong><small>Chaque match est rangé en 3 onglets clairs : <b>Pronostics</b>, <b>Graphiques</b> et <b>Forme</b>.</small></div>'+
-      '</div>'+
-    '</div>';
-
-  const mobileQuick =
-    '<section class="sp9-home" aria-label="Accès rapide"><button type="button" data-action="sp9-open-coupons"><span>🎯</span><b>Combinés cote 2,00</b><small>Générer et comparer</small></button><button type="button" data-action="view" data-view="sports"><span>📅</span><b>Autres sports</b><small>Calendrier à Abidjan</small></button></section>';
-  const actionMenu =
-    '<div class="card" style="padding:15px;margin-bottom:12px">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px">'+
-        '<div><h2 style="margin:0;font-size:16px">👋 Que voulez-vous faire aujourd’hui ?</h2><span class="small muted">Touchez une option ci-dessous pour commencer</span></div>'+
-        (guideHidden ? '<button type="button" class="btn btn-sm" data-action="toggle-quick-guide">🧭 Aide 3 étapes</button>' : '')+
-      '</div>'+
-      '<div class="pf-action-list">'+
-        '<button type="button" class="pf-action-card" style="border-color:rgba(2,132,199,.5)" data-action="prolifick-quick-top">'+
-          '<span class="pf-action-ico" style="background:rgba(2,132,199,.14)">🎯</span>'+
-          '<span class="pf-action-txt"><b>Voir les pronostics les plus sûrs (92%+ & Très Probables)</b><small>'+(qcCount+tpCount)+' choix haute confiance disponibles · Football, NBA, NFL, Hockey</small></span>'+
-          '<span class="pf-action-arr">›</span>'+
-        '</button>'+
-        '<button type="button" class="pf-action-card" data-action="calendar-tab" data-tab="day">'+
-          '<span class="pf-action-ico" style="background:rgba(37,99,235,.14)">📅</span>'+
-          '<span class="pf-action-txt"><b>Choisir un match dans le calendrier du jour</b><small>Parcourir les affiches par championnat et voir les choix probables</small></span>'+
-          '<span class="pf-action-arr">›</span>'+
-        '</button>'+
-        '<button type="button" class="pf-action-card" style="border-color:rgba(124,58,237,.45)" data-action="view" data-view="couponia">'+
-          '<span class="pf-action-ico" style="background:rgba(124,58,237,.14)">🎟️</span>'+
-          '<span class="pf-action-txt"><b>Générer mon Coupon IA en 1 clic</b><small>Crée automatiquement un combiné équilibré, prudent ou audacieux</small></span>'+
-          '<span class="pf-action-arr">›</span>'+
-        '</button>'+
-        (combineCount ? '<button type="button" class="pf-action-card" style="border-color:#0284c7" data-action="calendar-tab" data-tab="combine">'+
-          '<span class="pf-action-ico" style="background:rgba(2,132,199,.18)">🎫</span>'+
-          '<span class="pf-action-txt"><b>Ouvrir Mon Combiné en cours ('+combineCount+' sélection'+(combineCount>1?'s':'')+')</b><small>Voir la cote totale, copier ou enregistrer votre ticket</small></span>'+
-          '<span class="pf-action-arr">›</span>'+
-        '</button>' : '')+
-        '<button type="button" class="pf-action-card" data-action="view" data-view="live">'+
-          '<span class="pf-action-ico" style="background:rgba(239,68,68,.14)">🔴</span>'+
-          '<span class="pf-action-txt"><b>Suivre les matchs en Direct</b><small>Scores en temps réel et opportunités pendant les matchs</small></span>'+
-          '<span class="pf-action-arr">›</span>'+
-        '</button>'+
-        '<button type="button" class="pf-action-card" data-action="prolifick-open-risk">'+
-          '<span class="pf-action-ico" style="background:rgba(8,145,178,.14)">🛡️</span>'+
-          '<span class="pf-action-txt"><b>Calculer ma mise conseillée & Couverture (Cashout)</b><small>Critère de Kelly en FCFA et protection d’un combiné</small></span>'+
-          '<span class="pf-action-arr">›</span>'+
-        '</button>'+
-        '<button type="button" class="pf-action-card" style="border-color:rgba(14,165,233,.45)" data-action="view" data-view="coachia">'+
-          '<span class="pf-action-ico" style="background:rgba(14,165,233,.15)">🧠</span>'+
-          '<span class="pf-action-txt"><b>Coach IA &amp; Opportunités Value (EV+)</b><small>Audit santé de votre coupon sur /100, détection des pièges &amp; top cotes dé-vigées</small></span>'+
-          '<span class="pf-action-arr">›</span>'+
-        '</button>'+
-        '<button type="button" class="pf-action-card" style="border-color:rgba(14,165,233,.45)" data-action="view" data-view="github">'+
-          '<span class="pf-action-ico" style="background:rgba(14,165,233,.15)">💾</span>'+
-          '<span class="pf-action-txt"><b>Sauvegarde &amp; installation PWA</b><small>Sauvegarde locale et synchronisation facultative par Gist privé</small></span>'+
-          '<span class="pf-action-arr">›</span>'+
-        '</button>'+
-      '</div>'+
-    '</div>';
-
-  const dailyCouponCard = picks.length ? renderMiniCoupon(picks, '⭐ Sélection automatique du jour (prête à consulter)') : '';
-  const advToggle = '<div style="text-align:center;margin:12px 0"><button type="button" class="btn btn-sm" data-action="toggle-adv-accueil">📊 Afficher le tableau de bord statistique complet</button></div>';
-
-  return mobileQuick + guideCard + actionMenu + dailyCouponCard + advToggle;
+  const picks=(state.coupon&&state.coupon.length)?state.coupon:(state.aiCoupon||[]).slice(0,3);
+  return picks.length
+    ? renderMiniCoupon(picks,'⭐ Analyse et sélections du jour')
+    : '<div class="card"><div class="card-head"><div><h2>📊 Analyse du jour</h2><p>Les probabilités et appréciations s’afficheront ici avec les prochaines données disponibles.</p></div></div><div class="empty">Aucune sélection fiable disponible pour le moment. Consulte les onglets Matchs ou Pronostics pour explorer les analyses.</div></div>';
 }
 
 
