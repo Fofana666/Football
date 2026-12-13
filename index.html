@@ -1124,20 +1124,8 @@ button:active,.pf-action-card:active,.coupon-shortcut:active{transform:scale(.98
 .sp-coach-banner{border:1px solid rgba(56,189,248,.42);background:linear-gradient(145deg,rgba(14,165,233,.10),rgba(14,165,233,.07));border-radius:16px;padding:14px 15px;margin:12px 0;box-shadow:var(--shadow)}
 [data-theme="light"] .sp-coach-banner,[data-theme="sky"] .sp-coach-banner{background:linear-gradient(145deg,rgba(240,253,244,.95),rgba(224,242,254,.9));border-color:rgba(2,132,199,.3)}
 .sp-coach-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:9px}
-.sp-score-ring{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:18px;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--border2)}
 .sp-coach-list{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;padding:0;list-style:none;font-size:12px}
 .sp-coach-list li{display:flex;align-items:flex-start;gap:7px;padding:6px 9px;border-radius:9px;background:var(--card2);border:1px solid var(--border)}
-.sp-gh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px}
-.sp-gh-step{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:13px}
-.sp-gh-step b{display:block;font-size:13px;margin-bottom:4px}
-.sp-kbd{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--border2);background:var(--card3);font-size:10px;font-family:ui-monospace,monospace;color:var(--dim)}
-.sp-autopilot-hero{border:1.5px solid rgba(56,189,248,.55);background:radial-gradient(550px 220px at 90% 0%,rgba(14,165,233,.20),transparent 65%),linear-gradient(145deg,rgba(14,165,233,.13),rgba(14,165,233,.08));border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
-[data-theme="light"] .sp-autopilot-hero,[data-theme="sky"] .sp-autopilot-hero{background:radial-gradient(550px 220px at 90% 0%,rgba(14,165,233,.18),transparent 65%),linear-gradient(145deg,rgba(240,253,244,.97),rgba(224,242,254,.94));border-color:rgba(2,132,199,.38)}
-.sp-cta-auto{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff !important;border:none;border-radius:12px;padding:11px 16px;font-weight:900;font-size:13.5px;box-shadow:0 8px 24px rgba(2,132,199,.28);display:inline-flex;align-items:center;gap:8px}
-.sp-cta-auto:hover{filter:brightness(1.07);transform:translateY(-1px)}
-.sp-auto-log{display:flex;flex-direction:column;gap:6px;margin-top:11px}
-.sp-auto-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:12px}
-.sp-qr-box{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:13px;border-radius:14px;background:var(--card2);border:1px solid rgba(56,189,248,.4);margin-top:12px}
 .sp-switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:11px;background:var(--card2);border:1px solid var(--border);margin-top:8px;font-size:12.5px}
 
 
@@ -1479,8 +1467,8 @@ input[type="range"]{accent-color:#0ea5e9}
 .ultra-banner b{color:var(--sky3)}
 .daily-card{border-color:rgba(14,165,233,.3)!important; background:linear-gradient(180deg,rgba(56,189,248,.12),transparent 45%),#fff!important}
 [data-theme="dark"] .daily-card{background:linear-gradient(180deg,rgba(14,165,233,.14),transparent 45%),var(--card)!important}
-.sp-autopilot-hero, .sp-coach-banner{border-color:rgba(14,165,233,.4)!important; background:radial-gradient(550px 220px at 90% 0%,rgba(56,189,248,.25),transparent 65%),linear-gradient(145deg,#ffffff,#eaf6ff)!important}
-[data-theme="dark"] .sp-autopilot-hero, [data-theme="dark"] .sp-coach-banner{background:linear-gradient(145deg,var(--card),var(--card3))!important}
+.sp-coach-banner{border-color:rgba(14,165,233,.4)!important; background:radial-gradient(550px 220px at 90% 0%,rgba(56,189,248,.25),transparent 65%),linear-gradient(145deg,#ffffff,#eaf6ff)!important}
+[data-theme="dark"] .sp-coach-banner{background:linear-gradient(145deg,var(--card),var(--card3))!important}
 .ai-gen-hero{background:radial-gradient(circle at 90% 5%,rgba(125,211,252,.6),transparent 36%),linear-gradient(145deg,#38bdf8,#0284c7 55%,#1e3a8a)!important}
 .kt-detail-hero{border-color:rgba(14,165,233,.25); background:#fff}
 [data-theme="dark"] .kt-detail-hero{background:var(--card)}
@@ -2081,7 +2069,7 @@ const VIEWS = [
   ['fiab','🎯 Fiabilité'], ['durees','⏳ Durées'], ['cotes','💹 Cotes'],
   ['tables','📊 Class.'], ['modeles','🔬 Modèles'], ['superanalyse','🧠 Super analyse'],
   ['jumeau','🛰️ Jumeau'], ['vision','📷 Vision'], ['horsapp','🔔 Hors app'], ['settings','⚙️ Réglages'],
-  ['sports','📅 Autres sports'], ['prolifick','🎯 Prédictions'], ['coachia','🧠 Coach IA'], ['github','🐙 GitHub Cloud'], ['glace','🏒 Hockey'], ['basket','🏀 Basket'], ['nfl','🏈 NFL'], ['mlb','⚾ Baseball']
+  ['sports','📅 Autres sports'], ['prolifick','🎯 Prédictions'], ['coachia','🧠 Coach IA'], ['github','💾 Sauvegarde'], ['glace','🏒 Hockey'], ['basket','🏀 Basket'], ['nfl','🏈 NFL'], ['mlb','⚾ Baseball']
 ];
 const STRATEGIES = [
   ['diamant','💎 Diamant · modèle'], ['treshaute','💎 Très haute · modèle'], ['auto','Automatique'], ['ultrasur','🔒 Ultra sûr'], ['blocs','🧱 Sûrs / Moins sûrs'],
@@ -2128,9 +2116,16 @@ const DEFAULT_SETTINGS = {
   dureesWeekDays:7, dureesMonthTarget:80, dureesMonthDays:30, modelesShowAll:false,
   generatorCount:3, generatorPeriod:'day', generatorStyle:'equilibre', generatorSport:'foot', generatorExtendedMarkets:true,
   resultsTickerEnabled:true, resultsTickerFlash:true, resultsTickerBirth:'',
-  matchViewMode:'katika', matchFilterLeague:'all', katikaCategory:'all', katikaShowAllChoices:false, prolifickSubtab:'generer', prolifickSport:'all', prolifickTier:'best_mix', prolifickCautious:true, prolifickBankroll:25000, resultsTab:'all', ghToken:'', ghGistId:'', ghOwner:'', ghRepo:'safepick', ghPagesUrl:'', ghLastSync:'', ghAutoSync:true, ghAutoOptimize:true, _combineUpdatedAt:0
+  matchViewMode:'katika', matchFilterLeague:'all', katikaCategory:'all', katikaShowAllChoices:false, prolifickSubtab:'generer', prolifickSport:'all', prolifickTier:'best_mix', prolifickCautious:true, prolifickBankroll:25000, resultsTab:'all', ghToken:'', ghGistId:'', ghLastSync:'', ghAutoSync:true, _combineUpdatedAt:0
 };
 const THEME_ORDER = ['dark','light'];
+function removeLegacyDeploySettings(settings){
+  let changed=false;
+  for(const key of ['ghOwner','ghRepo','ghPagesUrl','ghAutoOptimize']){
+    if(Object.prototype.hasOwnProperty.call(settings,key)){ delete settings[key]; changed=true; }
+  }
+  return changed;
+}
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const state = {
@@ -2673,6 +2668,7 @@ function loadSettings(){
     state.settings={...clone(DEFAULT_SETTINGS),...saved,
       keys:{...DEFAULT_SETTINGS.keys,...(saved.keys||{})}};
     if(saved.referenceUiVersion!==1){ state.settings.theme='dark'; state.settings.referenceUiVersion=1; }
+    if(removeLegacyDeploySettings(state.settings)){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state.settings)); }catch{} }
     if(state.settings.fofanaTab==='coupons'||state.settings.fofanaTab==='alertes'){
       state.settings.liveTab='alerts';
       state.settings.fofanaTab='accueil';
@@ -3270,51 +3266,7 @@ function proxyUrl(url,provider='auto',key=''){
   }
   return url;
 }
-const NET_RELAY_TIMEOUT_MS=Math.round(NET_TIMEOUT_MS*1.6);
-const NET_RELAYS=[
-  {id:'codetabs',  label:'CodeTabs',   make:u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)},
-  {id:'allorigins',label:'AllOrigins', make:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)},
-  {id:'corsproxy', label:'corsproxy.io',make:u=>'https://corsproxy.io/?url='+encodeURIComponent(u)}
-];
-let relayPref=0;
-const relayFail=new Map();
-function relayBlocked(i){ const f=relayFail.get(i); return !!(f&&f.until>Date.now()); }
-function relayNote(i,ok){
-  const f=relayFail.get(i)||{count:0,until:0};
-  if(ok){ f.count=0; f.until=0; }
-  else { f.count++; if(f.count>=NET_FAIL_LIMIT) f.until=Date.now()+NET_PAUSE_MS; }
-  relayFail.set(i,f);
-}
-async function fetchJsonViaRelays(url){
-  const errs=[]; let anyTried=false;
-  for(let k=0;k<NET_RELAYS.length;k++){
-    const i=(relayPref+k)%NET_RELAYS.length, relay=NET_RELAYS[i];
-    if(relayBlocked(i)){ errs.push(relay.id+' (en pause)'); continue; }
-    anyTried=true;
-    const ctrl=new AbortController();
-    const t=setTimeout(()=>ctrl.abort(),NET_RELAY_TIMEOUT_MS);
-    try{
-      const r=await fetch(relay.make(url),{headers:{Accept:'application/json'},cache:'no-store',signal:ctrl.signal});
-      if(!r.ok){
-        let d=''; try{ d=(await r.text()).slice(0,120); }catch{}
-        relayNote(i,false);
-        errs.push(relay.id+' HTTP '+r.status+(d?' · '+d.replace(/<[^>]+>/g,''):''));
-        continue;
-      }
-      const txt=await r.text();
-      const first=txt.replace(/^\s+/,'').charAt(0);
-      if(first!=='{'&&first!=='['){ relayNote(i,false); errs.push(relay.id+' : réponse non JSON'); continue; }
-      let j=null; try{ j=JSON.parse(txt); }catch{ relayNote(i,false); errs.push(relay.id+' : JSON invalide'); continue; }
-      relayNote(i,true); relayPref=i; state._relayUsed=relay.label; state._netVia='relais '+relay.label;
-      return j;
-    }catch(e){
-      relayNote(i,false);
-      errs.push(relay.id+' : '+((e&&e.name==='AbortError')?'délai dépassé':String((e&&e.message)||'bloqué').slice(0,80)));
-    }finally{ clearTimeout(t); }
-  }
-  throw new Error(anyTried?'relais CORS en échec ('+errs.join('; ').slice(0,200)+')':'relais CORS en pause ('+errs.join('; ').slice(0,160)+')');
-}
-
+const JSONP_TIMEOUT_MS=Math.round(NET_TIMEOUT_MS*1.6);
 const JSONP_ESPN_RE=/^(https?:)?\/\/(site\.api|site\.web\.api)\.espn\.com\//i;
 let _jsonpN=0;
 function fetchJsonViaJsonp(url,timeoutMs){
@@ -3323,7 +3275,7 @@ function fetchJsonViaJsonp(url,timeoutMs){
     const cb='__spJsonp'+(++_jsonpN)+Date.now().toString(36);
     let done=false;
     const scr=document.createElement('script');
-    const tm=setTimeout(()=>{ if(done)return; done=true; kill(); reject(new Error('JSONP délai dépassé')); },timeoutMs||NET_RELAY_TIMEOUT_MS);
+    const tm=setTimeout(()=>{ if(done)return; done=true; kill(); reject(new Error('JSONP délai dépassé')); },timeoutMs||JSONP_TIMEOUT_MS);
     function kill(){ clearTimeout(tm); try{ delete window[cb]; }catch{ window[cb]=undefined; } setTimeout(()=>{ try{scr.remove();}catch{} },120); }
     window[cb]=(data)=>{ if(done)return; done=true; kill();
       if(data&&typeof data==='object'&&!data.error){ state._netVia='JSONP (sans CORS)'; resolve(data); }
@@ -3334,10 +3286,8 @@ function fetchJsonViaJsonp(url,timeoutMs){
   });
 }
 async function networkFallback(url){
-  let last=null;
-  if(JSONP_ESPN_RE.test(url)){ try{ return await fetchJsonViaJsonp(url); }catch(e){ last=e; } }
-  try{ return await fetchJsonViaRelays(url); }catch(e){ last=e; }
-  throw last||new Error('secours indisponible');
+  if(JSONP_ESPN_RE.test(url)) return fetchJsonViaJsonp(url,JSONP_TIMEOUT_MS);
+  throw new Error('Aucun relais tiers autorisé ; vérifiez la connexion ou réessayez plus tard.');
 }
 async function getJSON(url,provider='auto',key='',opts={}){
   const host=netHost(url), ck=url+'|'+provider+'|'+key;
@@ -3359,14 +3309,18 @@ async function getJSON(url,provider='auto',key='',opts={}){
   }
   const job=(async()=>{
     const cached=(value)=>netStoreResult(ck,value);
-    if(netBlocked(host)&&!state.useProxy&&!opts.noRelay){
+    if(netBlocked(host)&&!state.useProxy&&!opts.noFallback){
       try{ return cached(await networkFallback(url)); }
       finally{ netInflight.delete(ck); }
     }
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),opts.timeout||NET_TIMEOUT_MS);
     const headers={Accept:'application/json'};
-    if(state.useProxy && key) headers['x-api-key']=key;
+    if(key){
+      if(state.useProxy) headers['x-api-key']=key;
+      else if(provider==='football-data') headers['X-Auth-Token']=key;
+      else if(provider==='apisports') headers['x-apisports-key']=key;
+    }
     try{
       const r=await fetch(proxyUrl(url,provider,key),{headers,cache:'no-store',signal:controller.signal});
       if(!r.ok){
@@ -3375,13 +3329,13 @@ async function getJSON(url,provider='auto',key='',opts={}){
       }
       const j=await r.json();
       if(!opts.noBreaker) netNote(host,true);
-      state._relayUsed=''; state._netVia='';
+      state._netVia='';
       return cached(j);
     }catch(e){
       if(!opts.noBreaker) netNote(host,false);
       const old=useStale();
       if(old!==null) return old;
-      if(!state.useProxy&&!opts.noRelay){
+      if(!state.useProxy&&!opts.noFallback){
         try{ return cached(await networkFallback(url)); }
         catch(e2){ e.message=String(e.message||'blocage navigateur')+' → '+e2.message; }
       }
@@ -3686,7 +3640,7 @@ function apiKeyFor(provider){
 function providerLabel(){
   const s=state.settings.source;
   const base=s==='espn'?'ESPN':s==='football-data'?'FootballData.io':s==='apisports'?'API-Football':s==='allsports'?'AllSportsAPI':'ESPN';
-  const via=state._netVia||(state._relayUsed?'relais '+state._relayUsed:'');
+  const via=state._netVia||'';
   return via?base+' · via '+via:base;
 }
 function hasKey(){ return state.settings.source==='espn' || !!apiKeyFor(state.settings.source); }
@@ -3701,7 +3655,7 @@ async function getCoreOdds(e,opts){
   for(let a=0;a<2;a++){
     if(a&&deadline&&Date.now()>deadline) return null;
     try{
-      const j=await getJSON(url,'espn','',{timeout:9000,noRelay:true,noBreaker:true,fresh:a>0});
+      const j=await getJSON(url,'espn','',{timeout:9000,noFallback:true,noBreaker:true,fresh:a>0});
       const parsed=(j.items||[]).map(parseCoreProvider).filter(Boolean);
       cacheSet(coreCache,e.id,parsed); return parsed;
     }catch(err){
@@ -3881,7 +3835,7 @@ function normalizeExternalFixtures(source,payload,days){
       id:o.id,source,league:o.league||'Compétition non précisée',slug:o.slug||'',fdCode:o.fdCode||'',apiLeagueId:o.apiLeagueId||null,
       country:o.country||o.countryName||o.country_name||'',countryCode:o.countryCode||o.country_code||'',
       kickoff:o.kickoff,home:o.home,away:o.away,status,
-      score:o.score||null,minute:o.minute||null,
+      score:status==='scheduled'?null:(o.score||null),minute:o.minute||null,
       site:[],providers:o.providers||[],maxRaw:o.maxRaw||0.5
     });
   };
@@ -3917,8 +3871,8 @@ async function loadExternalFixtures(source,days){
   let url='';
   if(source==='football-data') url='https://api.football-data.org/v4/matches?dateFrom='+from+'&dateTo='+to;
   else if(source==='apisports') url='https://v3.football.api-sports.io/fixtures?from='+from+'&to='+to;
-  else if(source==='allsports') url='https://apiv2.allsportsapi.com/football/?met=Fixtures&from='+from+'&to='+to;
-  const j=await getJSON(url,source,key);
+  else if(source==='allsports') url='https://apiv2.allsportsapi.com/football/?met=Fixtures&from='+from+'&to='+to+'&APIkey='+encodeURIComponent(key);
+  const j=await getJSON(url,source,source==='allsports'?'':key);
   return normalizeExternalFixtures(source,j,days);
 }
 const ESPN_LIVE_NAMES=new Set(['STATUS_IN_PROGRESS','STATUS_FIRST_HALF','STATUS_SECOND_HALF','STATUS_HALFTIME','STATUS_OVERTIME','STATUS_EXTRA_TIME','STATUS_SHOOTOUT','STATUS_PENALTIES','STATUS_DELAYED','STATUS_SUSPENDED']);
@@ -6088,8 +6042,8 @@ async function loadLiveMatches(){
   let url='';
   if(src==='football-data') url='https://api.football-data.org/v4/matches?status=LIVE';
   else if(src==='apisports') url='https://v3.football.api-sports.io/fixtures?live=all';
-  else if(src==='allsports') url='https://apiv2.allsportsapi.com/football/?met=Livescore';
-  const j=await getJSON(url,src,key);
+  else if(src==='allsports') url='https://apiv2.allsportsapi.com/football/?met=Livescore&APIkey='+encodeURIComponent(key);
+  const j=await getJSON(url,src,src==='allsports'?'':key);
   return normalizeExternalFixtures(src,{...j,matches:j.matches||j.response||j.result||[]},1).filter(x=>x.status==='live');
 }
 async function loadStandings(leagueSlug){
@@ -6110,8 +6064,8 @@ async function loadStandings(leagueSlug){
   let url='';
   if(src==='football-data') url='https://api.football-data.org/v4/competitions/'+(cfg?.[2]||'PL')+'/standings';
   else if(src==='apisports') url='https://v3.football.api-sports.io/standings?league='+(cfg?.[3]||39)+'&season='+new Date().getUTCFullYear();
-  else if(src==='allsports') url='https://apiv2.allsportsapi.com/football/?met=Standings&leagueId='+(cfg?.[3]||148);
-  const j=await getJSON(url,src,key);
+  else if(src==='allsports') url='https://apiv2.allsportsapi.com/football/?met=Standings&leagueId='+(cfg?.[3]||148)+'&APIkey='+encodeURIComponent(key);
+  const j=await getJSON(url,src,src==='allsports'?'':key);
   let table=[];
   if(src==='football-data') table=j.standings?.find(s=>s.type==='TOTAL')?.table||[];
   else if(src==='apisports'){ const first=j.response?.[0]?.league?.standings?.[0]||[]; table=first; }
@@ -6153,18 +6107,23 @@ async function loadDayMatches(offset){
   }
   const cached=cacheGet(dayCache,key); if(cached) return cached;
   const src=state.settings.source;
-  let events=[];
-  if(src==='espn'){
+  let espnEvents=[],external=[];
+  try{
     const j=await getJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates='+ymdCompact(iso)+'&limit=1000','espn');
-    events=(j.events||[]).map(espnEventToMatch).filter(Boolean);
-  } else {
-    const key2=apiKeyFor(src); if(!key2) throw new Error('Clé API manquante pour '+providerLabel());
-    const j=await getJSON((src==='football-data'?'https://api.football-data.org/v4/matches?dateFrom='+iso+'&dateTo='+iso:
-      src==='apisports'?'https://v3.football.api-sports.io/fixtures?date='+iso:
-      'https://apiv2.allsportsapi.com/football/?met=Fixtures&from='+iso+'&to='+iso),src,key2);
-    const payload={...j,matches:j.matches||j.response||j.result||[]};
-    events=normalizeExternalFixtures(src,payload,1);
+    espnEvents=(j.events||[]).map(espnEventToMatch).filter(Boolean);
+  }catch{}
+  const key2=apiKeyFor(src);
+  if(src!=='espn'&&key2){
+    try{
+      const url=src==='football-data'?'https://api.football-data.org/v4/matches?dateFrom='+iso+'&dateTo='+iso:
+        src==='apisports'?'https://v3.football.api-sports.io/fixtures?date='+iso:
+        'https://apiv2.allsportsapi.com/football/?met=Fixtures&from='+iso+'&to='+iso+'&APIkey='+encodeURIComponent(key2);
+      const j=await getJSON(url,src,src==='allsports'?'':key2);
+      const payload={...j,matches:j.matches||j.response||j.result||[]};
+      external=normalizeExternalFixtures(src,payload,1);
+    }catch{}
   }
+  const events=dedupeCalendarMatches(espnEvents,external);
   cacheSet(dayCache,key,events);
   if(offset<0) dayLSSet(iso,events);
   return events;
@@ -8560,7 +8519,7 @@ function renderSettings(){
       keyRow('apiFootball','API-Football','apisports')+
       keyRow('allSports','AllSportsAPI','allsports')+
     '</div>'+
-    '<p class="help">Les clés sont conservées dans ce navigateur (localStorage) et transmises au proxy local uniquement. ESPN reste utilisé pour les cotes de probabilité afin de garder des comparaisons cohérentes.</p>'+
+    '<p class="help">ESPN est interrogé sans clé ; sa couverture et ses statistiques détaillées varient selon les ligues. Football-Data.io et API-Football acceptent une clé personnelle et peuvent proposer un quota gratuit limité — vérifiez les limites et conditions actuelles sur <a href="https://www.football-data.org/" target="_blank" rel="noopener">football-data.org</a> et <a href="https://www.api-football.com/" target="_blank" rel="noopener">api-football.com</a>. Ne réutilisez jamais une clé trouvée dans un dépôt GitHub public. Les clés saisies restent dans ce navigateur et sont envoyées au fournisseur concerné ; AllSportsAPI utilise sa clé dans l’URL, donc évitez les appareils ou réseaux partagés.</p>'+
     '<div class="btn-row" style="margin-top:12px"><button class="btn btn-sm" data-action="reset-data">🗑️ Effacer historique / archives</button><button class="btn btn-sm" data-action="reset-settings">↺ Réglages par défaut</button><button class="btn btn-primary btn-sm" data-action="refresh">🔄 Recharger les données</button></div></div>';
   return '<div class="settings-page">'+quickNav+
     '<section class="settings-section settings-core" id="sp-settings-general" aria-label="Paramètres généraux">'+generalCard+'</section>'+
@@ -9931,7 +9890,7 @@ function renderAnalyseHub(){
   return '<div class="card"><div class="card-head"><div><h2>📊 Analyse</h2><p>Les outils d’analyse sont regroupés ici pour garder la navigation simple.</p></div><span class="badge blue">'+list.length+' match(s)</span></div>'+  '<div class="ai-grid"><button class="ai-link" data-action="view" data-view="superanalyse"><span>🧠</span><span><b>Super Analyse</b><small>Synthèse du match, signaux et scénarios</small></span></button><button class="ai-link" data-action="view" data-view="fiab"><span>🎯</span><span><b>Fiabilité</b><small>Résultats et calibration des pronostics</small></span></button><button class="ai-link" data-action="view" data-view="jumeau"><span>🛰️</span><span><b>Jumeau numérique</b><small>Projection et scénarios minute par minute</small></span></button><button class="ai-link" data-action="view" data-view="modeles"><span>🔬</span><span><b>Modèles</b><small>Voir les modèles réellement utilisés</small></span></button></div></div>';
 }
 function renderPlus(){
-  const links=[['dashboard','📊','Tableau de bord','Retrouver les accès et statistiques de l’accueil précédent'],['sports','📅','Calendrier multisport','Jour, ligue et état des matchs'],['coachia','🧠','Coach IA & Value EV+','Audit /100 de vos coupons, pièges & opportunités Shin'],['github','🐙','GitHub Cloud & Sync','Déploiement HTTPS PWA, Snapshot auto & sauvegarde Gist'],['prolifick','🎯','Prédictions IA & Risk','Multi-sports, jauges, Poisson, Black-Scholes & Kelly'],['nfl','🏈','Football Américain','Coupons & analyses NFL · NCAAF'],['mlb','⚾','Baseball MLB','Coupons & analyses MLB'],['analyse','🧠','Analyse','Super analyse, fiabilité et modèles'],['durees','⏳','Coupons par durée','Jour, semaine et mois'],['cotes','💹','Cotes','Génération selon la cote cible'],['tables','📊','Classements','Tableaux des compétitions'],['glace','🏒','Hockey sur glace','Coupons & analyses NHL'],['basket','🏀','Basket-ball','Coupons & analyses NBA'],['vision','📷','Vision','Lire un coupon depuis une image'],['horsapp','🔔','Alertes hors application','Notifications et suivi'],['settings','⚙️','Réglages','Sources, thème et préférences']];
+  const links=[['dashboard','📊','Tableau de bord','Retrouver les accès et statistiques de l’accueil précédent'],['sports','📅','Calendrier multisport','Jour, ligue et état des matchs'],['coachia','🧠','Coach IA & Value EV+','Audit /100 de vos coupons, pièges & opportunités Shin'],['github','💾','Sauvegarde & installation','Exporter/importer les données et installer l’application'],['prolifick','🎯','Prédictions IA & Risk','Multi-sports, jauges, Poisson, Black-Scholes & Kelly'],['nfl','🏈','Football Américain','Coupons & analyses NFL · NCAAF'],['mlb','⚾','Baseball MLB','Coupons & analyses MLB'],['analyse','🧠','Analyse','Super analyse, fiabilité et modèles'],['durees','⏳','Coupons par durée','Jour, semaine et mois'],['cotes','💹','Cotes','Génération selon la cote cible'],['tables','📊','Classements','Tableaux des compétitions'],['glace','🏒','Hockey sur glace','Coupons & analyses NHL'],['basket','🏀','Basket-ball','Coupons & analyses NBA'],['vision','📷','Vision','Lire un coupon depuis une image'],['horsapp','🔔','Alertes hors application','Notifications et suivi'],['settings','⚙️','Réglages','Sources, thème et préférences']];
   return '<div class="card"><div class="card-head"><div><h2>☰ Plus</h2><p>Autres fonctions, sans encombrer la navigation principale.</p></div></div><div class="ai-grid">'+links.map(([id,ico,title,desc])=>'<button class="ai-link" data-action="view" data-view="'+id+'"><span>'+ico+'</span><span><b>'+title+'</b><small>'+desc+'</small></span></button>').join('')+'</div></div>';
 }
 
@@ -10866,6 +10825,7 @@ function renderKatikaMatchAnalysisTop(m, model, st, score, followBtn, badge, bes
           '<button type="button" class="pf-subtab'+(mTab==='pronostics'?' active':'')+'" data-action="match-detail-tab" data-tab="pronostics">🎯 1. Pronostics conseillés</button>'+
           '<button type="button" class="pf-subtab'+(mTab==='graphiques'?' active':'')+'" data-action="match-detail-tab" data-tab="graphiques">📊 2. Graphiques & Modèles</button>'+
           '<button type="button" class="pf-subtab'+(mTab==='expert'?' active':'')+'" data-action="match-detail-tab" data-tab="expert">🔬 3. Forme & 14 Modèles</button>'+
+          '<button type="button" class="pf-subtab'+(mTab==='shots'?' active':'')+'" data-action="match-detail-tab" data-tab="shots">🎯 4. Tirs vers le but</button>'+
         '</div>';
       const probSec = '<section class="kt-probable-section">'+
         '<div class="kt-probable-heading"><h2>LES CHOIX LES PLUS PROBABLES</h2></div>'+
@@ -12785,158 +12745,6 @@ function renderCoachIAView(){
     '</div>';
 }
 
-async function loadCloudSnapshotFast(){
-  const urls = [];
-  if(location.protocol !== 'file:') urls.push('./data/snapshot.json');
-  const owner = String(state.settings?.ghOwner || '').trim();
-  const repo = String(state.settings?.ghRepo || 'safepick').trim();
-  if(owner && repo){
-    urls.push('https://raw.githubusercontent.com/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/main/data/snapshot.json');
-    urls.push('https://' + encodeURIComponent(owner) + '.github.io/' + encodeURIComponent(repo) + '/data/snapshot.json');
-  }
-  for(const u of urls){
-    const ctrl = new AbortController();
-    const tm = setTimeout(()=>ctrl.abort(), 2400);
-    try{
-      const r = await fetch(u, { cache:'no-cache', signal:ctrl.signal });
-      if(!r.ok) continue;
-      const snap = await r.json();
-      if(!snap || !Array.isArray(snap.events) || !snap.events.length) continue;
-      const now = Date.now() - 10*60000;
-      const freshEvs = snap.events.filter(e => new Date(e.kickoff).getTime() >= now);
-      if(freshEvs.length){
-        state.events = freshEvs;
-        state.candidates = buildCandidates(state.events);
-        state.coupon = buildCoupon(state.settings.strategy).picks;
-      }
-      if(Array.isArray(snap.dayMatches) && snap.dayMatches.length){
-        state.dayMatches = snap.dayMatches;
-        state.dayLoadedOffset = 0;
-      }
-      if(Array.isArray(snap.results) && snap.results.length && (!state.results || snap.results.length >= state.results.length)){
-        state.results = snap.results;
-      }
-      const spMap = snap.sports || {};
-      for(const k of ['basket','nfl','glace']){
-        const sb = sportState(k);
-        if(Array.isArray(spMap[k]) && spMap[k].length && (!sb.events || !sb.events.length)){
-          sb.events = spMap[k];
-          sb.cands = buildSportCandidates(k, sb.events, null);
-          sb.loadedAt = Date.now();
-        }
-      }
-      state._cloudSnapshotAt = snap.capturedLabel || snap.capturedAt || 'actif';
-      state._cloudSnapshotVia = u.startsWith('./') ? 'Serveur / GitHub Pages local' : 'GitHub Cloud distant';
-      state.isOfflineSnapshot = false;
-      _pfPoolCache = { sig:'', items:[], bySport:{} };
-      try{ composeTicketiaCoupon(false); }catch{}
-      ensureDailyPicks();
-      ensureDurationCoupons();
-      return true;
-    }catch{}
-    finally{ clearTimeout(tm); }
-  }
-  return false;
-}
-
-function qrCodeSvg(text, pixelSize){
-  pixelSize = pixelSize || 136;
-  try{
-    const bytes = Array.from(new TextEncoder().encode(String(text || '')));
-    const CAPS = [
-      null,
-      { v:1, total:26, ec:7, align:[] },
-      { v:2, total:44, ec:10, align:[6,18] },
-      { v:3, total:70, ec:15, align:[6,22] },
-      { v:4, total:100, ec:20, align:[6,26] },
-      { v:5, total:134, ec:26, align:[6,30] }
-    ];
-    let cfg = CAPS.find(c => c && bytes.length + 2 <= c.total - c.ec) || CAPS[5];
-    const dataCap = cfg.total - cfg.ec;
-    const trimmed = bytes.slice(0, dataCap - 2);
-    const bits = [];
-    const pushBits = (val, len) => { for(let i=len-1;i>=0;i--) bits.push((val>>>i)&1); };
-    pushBits(0b0100, 4);
-    pushBits(trimmed.length, 8);
-    for(const b of trimmed) pushBits(b, 8);
-    pushBits(0, Math.min(4, dataCap*8 - bits.length));
-    while(bits.length % 8 !== 0) bits.push(0);
-    const data = [];
-    for(let i=0;i<bits.length;i+=8){ let v=0; for(let j=0;j<8;j++) v=(v<<1)|bits[i+j]; data.push(v); }
-    let padIdx=0;
-    while(data.length < dataCap) data.push((padIdx++ % 2 === 0) ? 0xEC : 0x11);
-
-    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
-    let x = 1;
-    for(let i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&0x100) x^=0x11D; }
-    for(let i=255;i<512;i++) EXP[i]=EXP[i-255];
-    const gfMul = (a,b) => (a===0||b===0)?0:EXP[LOG[a]+LOG[b]];
-    let gen = [1];
-    for(let i=0;i<cfg.ec;i++){
-      const next = new Array(gen.length+1).fill(0);
-      for(let j=0;j<gen.length;j++){ next[j]^=gen[j]; next[j+1]^=gfMul(gen[j],EXP[i]); }
-      gen = next;
-    }
-    const rem = new Uint8Array(cfg.ec);
-    for(const d of data){
-      const factor = d ^ rem[0];
-      rem.copyWithin(0,1); rem[cfg.ec-1]=0;
-      for(let j=0;j<cfg.ec;j++) rem[j]^=gfMul(gen[j+1],factor);
-    }
-    const allCw = [...data, ...rem];
-    const N = 17 + 4*cfg.v;
-    const mat = Array.from({length:N},()=>new Int8Array(N));
-    const res = Array.from({length:N},()=>new Uint8Array(N));
-    const setMod = (r,c,dk) => { if(r>=0&&r<N&&c>=0&&c<N){ mat[r][c]=dk?1:-1; res[r][c]=1; } };
-    const finder = (r0,c0) => {
-      for(let dr=-1;dr<=7;dr++) for(let dc=-1;dc<=7;dc++){
-        const inO = dr>=0&&dr<=6&&dc>=0&&dc<=6;
-        const brd = dr===0||dr===6||dc===0||dc===6;
-        const cor = dr>=2&&dr<=4&&dc>=2&&dc<=4;
-        setMod(r0+dr,c0+dc,inO&&(brd||cor));
-      }
-    };
-    finder(0,0); finder(0,N-7); finder(N-7,0);
-    for(const r of cfg.align) for(const c of cfg.align){
-      if(res[r][c]) continue;
-      for(let dr=-2;dr<=2;dr++) for(let dc=-2;dc<=2;dc++) setMod(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1);
-    }
-    for(let i=8;i<N-8;i++){ if(!res[6][i]) setMod(6,i,i%2===0); if(!res[i][6]) setMod(i,6,i%2===0); }
-    setMod(4*cfg.v+9,8,true);
-    for(let i=0;i<9;i++){ if(!res[8][i]) res[8][i]=1; if(!res[i][8]) res[i][8]=1; }
-    for(let i=0;i<8;i++){ res[8][N-1-i]=1; res[N-1-i][8]=1; }
-
-    const fullBits = [];
-    for(const cw of allCw) for(let b=7;b>=0;b--) fullBits.push((cw>>>b)&1);
-    let bitIdx=0, up=true;
-    for(let col=N-1;col>=1;col-=2){
-      if(col===6) col--;
-      for(let step=0;step<N;step++){
-        const r = up?(N-1-step):step;
-        for(const c of [col,col-1]){
-          if(!res[r][c]){
-            const bit = bitIdx<fullBits.length?fullBits[bitIdx++]:0;
-            mat[r][c] = (bit ^ (((r+c)%2===0)?1:0)) ? 1 : -1;
-          }
-        }
-      }
-      up=!up;
-    }
-    const fmt = 0x77C4; /* ISO 18004 : ECC-L (01) + Mask 0 (000) */
-    const fCoords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
-    for(let i=0;i<15;i++){
-      const dk = ((fmt >>> (14 - i)) & 1) === 1;
-      const [r1,c1] = fCoords1[i];
-      mat[r1][c1] = dk?1:-1;
-      if(i<7) mat[N-1-i][8] = dk?1:-1;
-      else mat[8][N-15+i] = dk?1:-1;
-    }
-    let path='';
-    for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(mat[r][c]===1) path+='M'+(c+3)+','+(r+3)+'h1v1h-1z';
-    return '<svg viewBox="0 0 '+(N+6)+' '+(N+6)+'" width="'+pixelSize+'" height="'+pixelSize+'" shape-rendering="crispEdges" style="border-radius:11px;background:#fff;padding:4px;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.22)"><rect width="100%" height="100%" fill="#fff"/><path d="'+path+'" fill="#07110e"/></svg>';
-  }catch{ return ''; }
-}
-
 function buildUserBackupPayload(){
   return {
     app: 'SafePick ULTRA v8.5',
@@ -12972,8 +12780,6 @@ function smartMergeBackupPayload(data, overwriteAll){
   try{
     const keepToken = state.settings.ghToken || '';
     const keepGist = state.settings.ghGistId || '';
-    const keepOwner = state.settings.ghOwner || '';
-    const keepPages = state.settings.ghPagesUrl || '';
     const remoteCombineAt = Number(data.combineUpdatedAt || data.settings?._combineUpdatedAt || 0);
     const localCombineAt = Number(state.settings?._combineUpdatedAt || 0);
 
@@ -12983,11 +12789,10 @@ function smartMergeBackupPayload(data, overwriteAll){
           ...clone(DEFAULT_SETTINGS),
           ...data.settings,
           ghToken: keepToken,
-          ghGistId: data.settings.ghGistId || keepGist,
-          ghOwner: data.settings.ghOwner || keepOwner,
-          ghPagesUrl: data.settings.ghPagesUrl || keepPages
+          ghGistId: data.settings.ghGistId || keepGist
         };
-        setTheme(state.settings.theme || 'sky');
+        removeLegacyDeploySettings(state.settings);
+        setTheme(state.settings.theme || 'dark');
       }
       if(Array.isArray(data.customCombine)) state.customCombine = data.customCombine;
     } else if((!state.customCombine || !state.customCombine.length) && Array.isArray(data.customCombine) && data.customCombine.length){
@@ -13032,7 +12837,7 @@ async function githubGistPush(opts){
   if(_autoGistInflight) return false;
   const token = String(state.settings.ghToken || '').trim();
   if(!token){
-    if(!silent) toast('⚠️ Collez votre Token GitHub ci-dessous (ou utilisez le bouton « Générer ma clé en 1 clic »).');
+    if(!silent) toast('⚠️ Ajoutez un jeton GitHub autorisé pour accéder au Gist privé.');
     return false;
   }
   _autoGistInflight = true;
@@ -13138,553 +12943,43 @@ async function githubGistPull(opts){
   }
 }
 
-/* --- Génération automatique des icônes PNG, du snapshot et déploiement 1-clic GitHub Pages via API --- */
-function generatePwaIconBase64(sz){
-  try{
-    const c = document.createElement('canvas');
-    c.width = sz; c.height = sz;
-    const ctx = c.getContext('2d');
-    if(!ctx) return '';
-    const g = ctx.createLinearGradient(0, 0, sz, sz);
-    g.addColorStop(0, '#38bdf8');
-    g.addColorStop(1, '#0ea5e9');
-    const r = sz * 0.22;
-    ctx.beginPath();
-    ctx.moveTo(r, 0); ctx.lineTo(sz-r, 0); ctx.quadraticCurveTo(sz, 0, sz, r);
-    ctx.lineTo(sz, sz-r); ctx.quadraticCurveTo(sz, sz, sz-r, sz);
-    ctx.lineTo(r, sz); ctx.quadraticCurveTo(0, sz, 0, sz-r);
-    ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
-    ctx.closePath();
-    ctx.fillStyle = g;
-    ctx.fill();
-    const s = sz / 24;
-    ctx.lineWidth = Math.max(3, sz * 0.085);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#04150e';
-    ctx.fillStyle = 'rgba(4,21,14,0.16)';
-    ctx.beginPath();
-    ctx.moveTo(12*s, 3*s); ctx.lineTo(19.2*s, 6*s); ctx.lineTo(19.2*s, 11.6*s);
-    ctx.quadraticCurveTo(18.5*s, 17.5*s, 12*s, 20.6*s);
-    ctx.quadraticCurveTo(5.5*s, 17.5*s, 4.8*s, 11.6*s);
-    ctx.lineTo(4.8*s, 6*s); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(8.6*s, 12.1*s); ctx.lineTo(11*s, 14.5*s); ctx.lineTo(15.8*s, 9.6*s);
-    ctx.stroke();
-    return c.toDataURL('image/png').split(',')[1] || '';
-  }catch{ return ''; }
-}
-
-function buildCleanIndexHtml(){
-  const cloneDoc = document.documentElement.cloneNode(true);
-  cloneDoc.querySelectorAll('script[src*="__spJsonp"]').forEach(s => s.remove());
-  cloneDoc.querySelectorAll('input[type="password"]').forEach(inp => { inp.removeAttribute('value'); inp.value = ''; });
-  const v = cloneDoc.querySelector('#view');
-  if(v) v.innerHTML = '<noscript><div style="padding:20px;font-family:system-ui">Activez JavaScript dans Chrome ou Safari pour utiliser SafePick ULTRA.</div></noscript>';
-  ['#topSubtabs','#bottomTabsInner','#modal','#searchResults','#customCombineBar'].forEach(sel => {
-    const el = cloneDoc.querySelector(sel); if(el) el.innerHTML = '';
-  });
-  ['#modalBg','#searchOverlay','#shareSheet','#customCombineBar','#alert','#progress'].forEach(sel => {
-    const el = cloneDoc.querySelector(sel); if(el) el.classList.add('hidden');
-  });
-  return '<!doctype html>\n' + cloneDoc.outerHTML;
-}
-
-function buildLiveSnapshotJson(){
-  const sp = {};
-  for(const k of ['basket','nfl','glace']){
-    sp[k] = (sportState(k).events || []).slice(0, 20);
-  }
-  return JSON.stringify({
-    version: 8,
-    capturedAt: new Date().toISOString(),
-    capturedLabel: fmtClock(new Date()) + ' GMT',
-    events: (state.events || []).slice(0, 120),
-    dayMatches: (state.dayMatches || []).slice(0, 100),
-    results: (state.results || []).slice(0, 140),
-    sports: sp
-  });
-}
-
-function githubUpdateScriptMjs(){
-  return [
-    "import fs from 'node:fs/promises';",
-    "import path from 'node:path';",
-    "import dns from 'node:dns';",
-    "import { fileURLToPath } from 'node:url';",
-    "dns.setDefaultResultOrder('ipv4first');",
-    "const __dirname = path.dirname(fileURLToPath(import.meta.url));",
-    "const OUT = path.resolve(__dirname, '../data/snapshot.json');",
-    "const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36', 'Accept': 'application/json' };",
-    "const ymd = off => new Date(Date.now() + off*86400000).toISOString().slice(0,10).replace(/-/g,'');",
-    "const us2d = v => { if(v==null||v==='') return null; const s=String(v).trim().toUpperCase(); if(s==='EVEN'||s==='EV') return 2; const n=Number(s); if(!Number.isFinite(n)||n===0) return null; const d=Math.abs(n)<100&&n>1.01?n:(n>0?1+n/100:1+100/Math.abs(n)); return Math.round(d*10000)/10000; };",
-    "const fj = async u => { const r = await fetch(u, { headers: UA }); if(!r.ok) throw new Error(r.status); return r.json(); };",
-    "async function main(){",
-    "  const now = Date.now()-300000;",
-    "  const up = await Promise.all([0,1,2,3,4].map(k=>fj('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates='+ymd(k)+'&limit=600').catch(()=>({events:[]}))));",
-    "  const pa = await Promise.all([-1,-2,-3,-4].map(k=>fj('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates='+ymd(k)+'&limit=600').catch(()=>({events:[]}))));",
-    "  const evMap=new Map(), day=[], resMap=new Map();",
-    "  const norm = e => {",
-    "    const c=e?.competitions?.[0]; if(!c) return null;",
-    "    const h=c.competitors?.find(x=>x.homeAway==='home'), a=c.competitors?.find(x=>x.homeAway==='away'); if(!h||!a) return null;",
-    "    const st=e.status||c.status||{}, t=st.type||{};",
-    "    const fin=t.completed===true||/FULL_TIME|FINAL|AET|PEN/i.test(t.name||'');",
-    "    const live=!fin&&(t.state==='in'||/HALF|IN_PROGRESS/i.test(t.name||''));",
-    "    const status=fin?'finished':(live?'live':'scheduled');",
-    "    let slug=''; for(const l of (e.links||[])){ const m=String(l.href||'').match(/\\/league\\/([a-z0-9._-]+)/i); if(m){slug=m[1];break;} }",
-    "    const league=String(c.altGameNote||'').split(',')[0].trim()||slug||'Football';",
-    "    const site=[]; for(const o of (c.odds||[])){ const ml=o?.moneyline||{}; const one={home:us2d(ml.home?.close?.odds??ml.home?.open?.odds),draw:us2d(o?.drawOdds?.moneyLine??ml.draw?.close?.odds),away:us2d(ml.away?.close?.odds??ml.away?.open?.odds)}; if(one.home&&one.draw&&one.away){ const ov=us2d(o?.total?.over?.close?.odds), un=us2d(o?.total?.under?.close?.odds); site.push({provider:o.provider?.name||'Bookmaker',one,ou:(ov&&un)?{line:Number(o.overUnder)||2.5,over:ov,under:un}:null}); } }",
-    "    const maxRaw=site[0]?Math.round(Math.max(1/site[0].one.home,1/site[0].one.draw,1/site[0].one.away)*10000)/10000:0;",
-    "    return {id:String(e.id),source:'espn',league,slug,home:h.team?.displayName||'?',away:a.team?.displayName||'?',homeId:String(h.team?.id||''),awayId:String(a.team?.id||''),homeAbbr:h.team?.abbreviation||'',awayAbbr:a.team?.abbreviation||'',kickoff:e.date,status,statusName:t.name||'',statusDetail:t.shortDetail||'',score:status==='scheduled'?null:{home:Number(h.score||0),away:Number(a.score||0)},minute:st.displayClock||null,site,providers:site.map(s=>({provider:s.provider,one:s.one,dc:null,ou:s.ou})),maxRaw};",
-    "  };",
-    "  up.forEach((b,i)=>{ for(const r of (b.events||[])){ const m=norm(r); if(!m) continue; if(i===0) day.push({...m,score:m.score||{home:0,away:0}}); if(m.status==='finished'&&m.score) resMap.set(m.id,m); else if(m.status==='scheduled'&&m.site.length&&new Date(m.kickoff).getTime()>=now) evMap.set(m.id,m); } });",
-    "  pa.forEach(b=>{ for(const r of (b.events||[])){ const m=norm(r); if(m&&m.status==='finished'&&m.score) resMap.set(m.id,m); } });",
-    "  await fs.mkdir(path.dirname(OUT),{recursive:true});",
-    "  await fs.writeFile(OUT,JSON.stringify({version:8,capturedAt:new Date().toISOString(),capturedLabel:new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',events:[...evMap.values()].sort((a,b)=>b.maxRaw-a.maxRaw).slice(0,140),dayMatches:day.slice(0,110),results:[...resMap.values()].slice(0,160),sports:{}}));",
-    "}",
-    "main().catch(e=>{console.error(e);process.exit(1);});"
-  ].join('\n');
-}
-
-function githubWorkflowYaml(){
-  return [
-    'name: SafePick Pages & Live Snapshot',
-    'on:',
-    '  push:',
-    '    branches: ["main"]',
-    '  schedule:',
-    '    - cron: "*/30 * * * *"',
-    '  workflow_dispatch:',
-    'permissions:',
-    '  contents: write',
-    '  pages: write',
-    '  id-token: write',
-    'jobs:',
-    '  refresh-and-deploy:',
-    '    runs-on: ubuntu-latest',
-    '    steps:',
-    '      - uses: actions/checkout@v4',
-    '      - uses: actions/setup-node@v4',
-    '        with:',
-    '          node-version: "20"',
-    '      - name: Actualiser data/snapshot.json (ESPN multi-sports)',
-    '        run: node scripts/update-snapshot.mjs',
-    '      - name: Commit snapshot si mis a jour',
-    '        run: |',
-    '          git config user.name "github-actions[bot]"',
-    '          git config user.email "github-actions[bot]@users.noreply.github.com"',
-    '          git add data/snapshot.json',
-    '          if ! git diff --staged --quiet; then',
-    '            git commit -m "chore(data): auto-refresh ESPN snapshot [skip ci]"',
-    '            git push || true',
-    '          fi',
-    '      - uses: actions/configure-pages@v5',
-    '      - uses: actions/upload-pages-artifact@v3',
-    '        with:',
-    '          path: "."',
-    '      - uses: actions/deploy-pages@v4'
-  ].join('\n');
-}
-
-async function deployToGitHubPagesAuto(){
-  const token = String(state.settings.ghToken || '').trim();
-  if(!token){
-    toast('⚠️ Cliquez d’abord sur « 🔑 Générer mon Token GitHub en 1 clic », collez-le, puis relancez !');
-    return;
-  }
-  const repoName = String(state.settings.ghRepo || 'safepick').trim().replace(/[^a-zA-Z0-9._-]/g, '-') || 'safepick';
-  state._ghDeploying = true;
-  state._ghDeployLogs = [{ ico:'⏳', txt:'Connexion sécurisée à l’API GitHub…' }];
-  rerenderImmediate();
-
-  const addLog = (ico, txt) => {
-    state._ghDeployLogs.push({ ico, txt });
-    if(state.activeView === 'github') rerenderImmediate();
-  };
-  const ghFetch = async (pathUrl, method, bodyObj) => {
-    const r = await fetch('https://api.github.com' + pathUrl, {
-      method: method || 'GET',
-      headers: {
-        'Accept': 'application/vnd.github+json',
-        'Authorization': 'Bearer ' + token,
-        ...(bodyObj ? { 'Content-Type': 'application/json' } : {})
-      },
-      body: bodyObj ? JSON.stringify(bodyObj) : undefined
-    });
-    let j = null;
-    try{ j = await r.json(); }catch{}
-    return { ok: r.ok, status: r.status, data: j };
-  };
-
-  try{
-    /* 1. Identité GitHub */
-    const me = await ghFetch('/user');
-    if(!me.ok || !me.data?.login) throw new Error('Token GitHub invalide ou expiré (HTTP ' + me.status + ').');
-    const owner = me.data.login;
-    state._suppressAutoGist = true;
-    state.settings.ghOwner = owner;
-    state.settings.ghRepo = repoName;
-    saveSettings();
-    state._suppressAutoGist = false;
-    addLog('✅', 'Compte GitHub vérifié : @' + owner);
-
-    /* 2. Vérifier / Créer automatiquement le dépôt */
-    let repoRes = await ghFetch('/repos/' + owner + '/' + repoName);
-    if(repoRes.status === 404){
-      addLog('📦', 'Création automatique du dépôt public « ' + repoName + ' »…');
-      repoRes = await ghFetch('/user/repos', 'POST', {
-        name: repoName,
-        description: 'SafePick ULTRA — Application PWA Pronostics IA & Direct',
-        homepage: 'https://' + owner + '.github.io/' + repoName + '/',
-        private: false,
-        auto_init: true
-      });
-      if(!repoRes.ok) throw new Error('Impossible de créer le dépôt (vérifiez la permission « repo » du token).');
-      await new Promise(r => setTimeout(r, 1100));
-    } else if(!repoRes.ok){
-      throw new Error('Erreur accès dépôt : HTTP ' + repoRes.status);
-    }
-    const branch = repoRes.data?.default_branch || 'main';
-
-    /* 3. Préparer les fichiers PWA + Snapshot + GitHub Actions */
-    addLog('⚙️', 'Génération automatique de la PWA (index.html, sw.js, icônes PNG, snapshot.json, GitHub Actions)…');
-    let refRes = await ghFetch('/repos/' + owner + '/' + repoName + '/git/ref/heads/' + branch);
-    if(refRes.status === 409 || refRes.status === 404){
-      await ghFetch('/repos/' + owner + '/' + repoName + '/contents/.nojekyll', 'PUT', {
-        message: 'chore: init SafePick repository',
-        content: ''
-      });
-      await new Promise(r => setTimeout(r, 700));
-      refRes = await ghFetch('/repos/' + owner + '/' + repoName + '/git/ref/heads/' + branch);
-    }
-    if(!refRes.ok) throw new Error('Branche ' + branch + ' introuvable (HTTP ' + refRes.status + ').');
-    const baseCommitSha = refRes.data.object.sha;
-    const commitInfo = await ghFetch('/repos/' + owner + '/' + repoName + '/git/commits/' + baseCommitSha);
-    const baseTreeSha = commitInfo.data.tree.sha;
-
-    const filesToUpload = [
-      { path: 'index.html', content: buildCleanIndexHtml(), encoding: 'utf-8' },
-      { path: 'sw.js', content: swSource(), encoding: 'utf-8' },
-      { path: 'manifest.webmanifest', content: manifestJson(), encoding: 'utf-8' },
-      { path: '.nojekyll', content: '', encoding: 'utf-8' },
-      { path: 'data/snapshot.json', content: buildLiveSnapshotJson(), encoding: 'utf-8' },
-      { path: 'scripts/update-snapshot.mjs', content: githubUpdateScriptMjs(), encoding: 'utf-8' },
-      { path: '.github/workflows/deploy-pages.yml', content: githubWorkflowYaml(), encoding: 'utf-8', optionalWorkflow: true }
-    ];
-    for(const sz of [128, 192, 512]){
-      const b64 = generatePwaIconBase64(sz);
-      if(b64) filesToUpload.push({ path: 'icon-' + sz + '.png', content: b64, encoding: 'base64' });
-    }
-
-    const treeEntries = [];
-    for(const f of filesToUpload){
-      const blob = await ghFetch('/repos/' + owner + '/' + repoName + '/git/blobs', 'POST', {
-        content: f.content,
-        encoding: f.encoding
-      });
-      if(blob.ok && blob.data?.sha){
-        treeEntries.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.data.sha, optionalWorkflow: !!f.optionalWorkflow });
-      }
-    }
-
-    let workflowUploaded = true;
-    let treeRes = await ghFetch('/repos/' + owner + '/' + repoName + '/git/trees', 'POST', {
-      base_tree: baseTreeSha,
-      tree: treeEntries.map(({path,mode,type,sha})=>({path,mode,type,sha}))
-    });
-    let newCommit = treeRes.ok ? await ghFetch('/repos/' + owner + '/' + repoName + '/git/commits', 'POST', {
-      message: 'feat(pwa): auto-deploy SafePick ULTRA v8.5 + live snapshot',
-      tree: treeRes.data.sha,
-      parents: [baseCommitSha]
-    }) : { ok: false };
-    let updRef = newCommit.ok ? await ghFetch('/repos/' + owner + '/' + repoName + '/git/refs/heads/' + branch, 'PATCH', {
-      sha: newCommit.data.sha,
-      force: true
-    }) : { ok: false };
-
-    /* Fallback intelligent si le token n'a pas la permission "workflow" */
-    if(!updRef.ok){
-      workflowUploaded = false;
-      const coreEntries = treeEntries.filter(e => !e.optionalWorkflow).map(({path,mode,type,sha})=>({path,mode,type,sha}));
-      treeRes = await ghFetch('/repos/' + owner + '/' + repoName + '/git/trees', 'POST', { base_tree: baseTreeSha, tree: coreEntries });
-      if(!treeRes.ok) throw new Error('Échec écriture Git Tree (HTTP ' + treeRes.status + ').');
-      newCommit = await ghFetch('/repos/' + owner + '/' + repoName + '/git/commits', 'POST', {
-        message: 'feat(pwa): auto-deploy SafePick ULTRA v8.5 PWA',
-        tree: treeRes.data.sha,
-        parents: [baseCommitSha]
-      });
-      updRef = await ghFetch('/repos/' + owner + '/' + repoName + '/git/refs/heads/' + branch, 'PATCH', { sha: newCommit.data.sha, force: true });
-      if(!updRef.ok) throw new Error('Échec mise à jour branche ' + branch + '.');
-      addLog('ℹ️', 'PWA publiée (astuce : ajoutez la permission « workflow » au token pour activer le cron 30 min GitHub Actions).');
-    } else {
-      addLog('🤖', 'Workflow GitHub Actions (cron 30 min) + PWA envoyés en 1 commit atomique !');
-    }
-
-    /* 4. Activer automatiquement GitHub Pages en HTTPS */
-    const pagesMode = workflowUploaded ? { build_type: 'workflow', source: { branch, path: '/' } } : { source: { branch, path: '/' } };
-    const pagesCheck = await ghFetch('/repos/' + owner + '/' + repoName + '/pages');
-    if(pagesCheck.status === 404){
-      const pCreate = await ghFetch('/repos/' + owner + '/' + repoName + '/pages', 'POST', pagesMode);
-      if(!pCreate.ok) await ghFetch('/repos/' + owner + '/' + repoName + '/pages', 'POST', { source: { branch, path: '/' } });
-    } else {
-      await ghFetch('/repos/' + owner + '/' + repoName + '/pages', 'PUT', pagesMode);
-    }
-    if(workflowUploaded){
-      await ghFetch('/repos/' + owner + '/' + repoName + '/actions/workflows/deploy-pages.yml/dispatches', 'POST', { ref: branch }).catch(()=>{});
-    }
-
-    const pagesUrl = 'https://' + owner + '.github.io/' + repoName + '/';
-    state._suppressAutoGist = true;
-    state.settings.ghPagesUrl = pagesUrl;
-    state.settings.ghAutoSync = true;
-    saveSettings();
-    state._suppressAutoGist = false;
-    addLog('🔒', 'GitHub Pages HTTPS activé : ' + pagesUrl);
-
-    /* 5. Créer / synchroniser automatiquement le Gist privé */
-    await githubGistPush({ silent: true, reason: 'deploy' });
-    addLog('☁️', 'Auto-Sync GitHub Gist activé en arrière-plan !');
-
-    toast('🎉 SafePick ULTRA est déployé automatiquement sur ' + pagesUrl + ' !');
-  }catch(err){
-    addLog('❌', 'Erreur : ' + (err.message || 'échec déploiement'));
-    toast('❌ ' + (err.message || 'Erreur déploiement GitHub'));
-  }finally{
-    state._ghDeploying = false;
-    rerenderImmediate();
-  }
-}
-
-/* --- Moteur Maître « ⚡ Améliorer Automatiquement » (6 étapes automatiques, avec ou sans token) --- */
-function computeCloudHealthScore(){
-  let pts = 42;
-  if(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') pts += 14;
-  if(state._bgReg || ('serviceWorker' in navigator && location.protocol === 'https:')) pts += 12;
-  if((state.events || []).length >= 15) pts += 12;
-  if((state.results || []).length >= 20) pts += 8;
-  if(state.settings?.ghAutoOptimize !== false) pts += 6;
-  if(state.settings?.ghGistId || state._cloudSnapshotAt || state.settings?.ghPagesUrl) pts += 6;
-  return clamp(Math.round(pts), 35, 100);
-}
-
-async function runAutoImprovementPass(opts){
-  opts = opts || {};
-  const silent = !!opts.silent;
-  if(state._autoImproveRunning) return;
-  state._autoImproveRunning = true;
-  const steps = [];
-  const pushStep = (ico, title, detail) => {
-    steps.push({ ico, title, detail });
-    state._autoImproveSteps = steps.slice();
-    if(!silent && state.activeView === 'github') rerenderImmediate();
-  };
-  if(!silent) toast('⚡ Auto-amélioration complète en cours…');
-
-  try{
-    /* Étape 1 : Adaptation automatique au réseau & processeur */
-    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
-    const eff = String(conn?.effectiveType || '4g').toLowerCase();
-    const saveData = !!conn?.saveData;
-    const cores = Number(navigator.hardwareConcurrency) || 4;
-    if(saveData || eff.includes('2g') || eff === 'slow-2g'){
-      state.settings.refreshInterval = Math.max(Number(state.settings.refreshInterval) || 5, 10);
-      pushStep('📶', 'Mode Réseau Éco-3G activé automatiquement', 'Connexion ' + eff.toUpperCase() + ' détectée → requêtes groupées & cache étendu');
-    } else {
-      pushStep('🚀', 'Profil Matériel & Réseau Turbo calibré', 'Réseau ' + eff.toUpperCase() + ' · ' + cores + ' cœurs CPU → rendu mémoïsé 60/120 FPS');
-    }
-
-    /* Étape 2 : Auto-réparation PWA & Service Worker */
-    let swOk = !!state._bgReg;
-    if(!swOk && typeof bgEnsureServiceWorker === 'function' && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
-      try{ swOk = !!(await bgEnsureServiceWorker(true)); }catch{}
-    }
-    if(swOk && state._bgReg && typeof state._bgReg.update === 'function'){
-      try{ await state._bgReg.update(); }catch{}
-    }
-    pushStep(swOk ? '📲' : '🛡️', 'PWA & Service Worker hors-ligne vérifiés', swOk ? 'Service Worker actif + cache instantané prêt' : 'Mode autonome actif (passez sur GitHub Pages HTTPS pour débloquer l’arrière-plan)');
-
-    /* Étape 3 : Nettoyage & compactage intelligent du stockage local */
-    let cleaned = 0;
-    try{
-      dayLS(); /* purge automatiquement les jours > 14j */
-      const beforeLed = (state.couponLedger || []).length;
-      state.couponLedger = _mergeUniqueByKey(state.couponLedger, [], x => String(x.id || x.sig || ''), 300);
-      cleaned = Math.max(0, beforeLed - state.couponLedger.length);
-      saveLocalArrays(true);
-    }catch{}
-    pushStep('🧹', 'Cache local & Historique optimisés', 'Indexation O(1) active' + (cleaned ? ' · ' + cleaned + ' doublon(s) purgés' : ' · stockage sain'));
-
-    /* Étape 4 : Synchronisation Cloud Snapshot + Flux Live */
-    const cloudOk = opts.skipCloudReload ? !!state._cloudSnapshotAt : await loadCloudSnapshotFast();
-    if(!cloudOk && !silent){
-      try{ await refresh(false); }catch{}
-    }
-    pushStep('⚡', 'Données Multi-Sports & Cotes synchronisées', (state.events || []).length + ' matchs à venir · ' + (state.results || []).length + ' résultats vérifiés (' + (state._cloudSnapshotVia || 'ESPN Turbo') + ')');
-
-    /* Étape 5 : Recalibrage IA Shin/Dixon-Coles & Auto-Optimisation des Coupons */
-    _modelMemoSig = ''; _formMemoSig = ''; _katikaMemoSig = ''; _pfPoolCache = { sig:'', items:[], bySport:{} };
-    if(!state.aiCoupon || !state.aiCoupon.length){
-      try{ composeTicketiaCoupon(false); }catch{}
-    }
-    const beforeAudit = evaluateCouponAuditIA(state.aiCoupon || []);
-    if((state.aiCoupon || []).length){
-      optimizeCouponWeakestLeg('ai');
-    }
-    if((state.customCombine || []).length && !silent){
-      optimizeCouponWeakestLeg('combine');
-    }
-    const afterAudit = evaluateCouponAuditIA(state.aiCoupon || []);
-    pushStep('🧠', 'Moteur IA Shin/Dixon-Coles & Coupons optimisés', 'Score Santé Coupon IA : ' + beforeAudit.score + ' → ' + afterAudit.score + '/100 (' + afterAudit.grade + ')');
-
-    /* Étape 6 : Auto-Sync Bidirectionnel GitHub Gist */
-    if(state.settings.ghToken || state.settings.ghGistId){
-      const pulled = await githubGistPull({ silent: true });
-      if(state.settings.ghToken) await githubGistPush({ silent: true, reason: 'auto-improve' });
-      pushStep('☁️', 'Synchronisation Cloud GitHub Gist effectuée', pulled ? 'Fusion multi-appareils Smart Merge réussie' : 'Sauvegarde Cloud à jour');
-    } else {
-      pushStep('🐙', 'Prêt pour la Synchronisation Cloud GitHub', 'Ajoutez un Token GitHub ci-dessous pour activer la sauvegarde multi-appareils & GitHub Pages en 1 clic');
-    }
-
-    state._lastAutoImproveAt = fmtClock(new Date()) + ' GMT';
-    if(!silent){
-      toast('✅ Application améliorée & optimisée automatiquement (' + computeCloudHealthScore() + '/100) !');
-      rerenderImmediate();
-    }
-  }finally{
-    state._autoImproveRunning = false;
-  }
-}
-
 function setupCloudAutoPilotLoop(){
   if(state._cloudAutoTimer) clearInterval(state._cloudAutoTimer);
-  /* Toutes les 15 minutes : recharge silencieusement le snapshot Cloud GitHub + synchronise Gist */
-  state._cloudAutoTimer = setInterval(async () => {
-    if(document.hidden) return;
-    if(state.settings?.ghAutoOptimize !== false){
-      const ok = await loadCloudSnapshotFast();
-      if(ok) rerenderLight();
+  state._cloudAutoTimer=setInterval(()=>{
+    if(!document.hidden&&state.settings?.ghAutoSync!==false&&(state.settings?.ghToken||state.settings?.ghGistId)){
+      githubGistPull({silent:true}).then(ok=>{if(ok)rerenderLight();});
     }
-    if(state.settings?.ghAutoSync !== false && (state.settings?.ghToken || state.settings?.ghGistId)){
-      await githubGistPull({ silent: true });
-    }
-  }, 15 * 60 * 1000);
-
+  },15*60*1000);
   if(!state._gistVisBound){
-    state._gistVisBound = true;
-    document.addEventListener('visibilitychange', () => {
-      if(!document.hidden && state.settings?.ghAutoSync !== false && (state.settings?.ghToken || state.settings?.ghGistId)){
-        const now = Date.now();
-        if(!state._lastFocusPullAt || now - state._lastFocusPullAt > 45000){
-          state._lastFocusPullAt = now;
-          githubGistPull({ silent: true }).then(ok => { if(ok) rerenderLight(); });
-        }
+    state._gistVisBound=true;
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden||state.settings?.ghAutoSync===false||!(state.settings?.ghToken||state.settings?.ghGistId))return;
+      const now=Date.now();
+      if(!state._lastFocusPullAt||now-state._lastFocusPullAt>45000){
+        state._lastFocusPullAt=now;
+        githubGistPull({silent:true}).then(ok=>{if(ok)rerenderLight();});
       }
     });
   }
 }
 
 function renderGithubView(){
-  const s = state.settings;
-  const isHttps = location.protocol === 'https:';
-  const isGhPages = /github\.io$/i.test(location.hostname || '');
-  const health = computeCloudHealthScore();
-  const livePagesUrl = s.ghPagesUrl || (isGhPages ? location.origin + location.pathname : (s.ghOwner ? ('https://' + s.ghOwner + '.github.io/' + (s.ghRepo || 'safepick') + '/') : ''));
-  const steps = state._autoImproveSteps || [];
-  const deployLogs = state._ghDeployLogs || [];
-  const autoSyncOn = s.ghAutoSync !== false;
-  const autoOptOn = s.ghAutoOptimize !== false;
-
-  const qrSection = livePagesUrl ? (
-    '<div class="sp-qr-box">'+
-      qrCodeSvg(livePagesUrl, 132)+
-      '<div style="flex:1;min-width:210px">'+
-        '<span class="sp-v8-pill">📱 LIEN HTTPS &amp; QR CODE PWA PRÊT</span>'+
-        '<div style="font-size:15px;font-weight:900;margin:6px 0 4px;word-break:break-all"><a href="'+esc(livePagesUrl)+'" target="_blank" rel="noopener">'+esc(livePagesUrl)+'</a></div>'+
-        '<div class="small muted" style="margin-bottom:9px">Scannez ce QR Code avec l’appareil photo de votre téléphone (Android ou iPhone) pour ouvrir SafePick en HTTPS et l’ajouter à l’écran d’accueil sans blocage !</div>'+
-        '<div class="btn-row">'+
-          '<button type="button" class="btn btn-primary btn-sm" data-action="gh-copy-pages-url">📋 Copier le lien HTTPS</button>'+
-          '<button type="button" class="btn btn-sm" data-action="gh-share-pages-wa">💬 Envoyer sur WhatsApp</button>'+
-          '<button type="button" class="btn btn-sm" data-action="install-app">📲 Installer la PWA</button>'+
-        '</div>'+
-      '</div>'+
-    '</div>'
-  ) : '';
-
-  const stepsHtml = steps.length ? (
-    '<div class="sp-auto-log">'+
-      steps.map(st => '<div class="sp-auto-item"><span><b>'+st.ico+' '+esc(st.title)+'</b><br><span class="small muted">'+esc(st.detail)+'</span></span><span class="badge">OK</span></div>').join('')+
-    '</div>'
-  ) : '';
-
-  const deployLogHtml = deployLogs.length ? (
-    '<div class="sp-auto-log" style="margin-top:10px">'+
-      deployLogs.map(l => '<div class="sp-auto-item"><span>'+l.ico+' '+esc(l.txt)+'</span></div>').join('')+
-    '</div>'
-  ) : '';
-
-  return '<div class="sp-autopilot-hero">'+
-      '<div class="card-head" style="margin-bottom:10px">'+
-        '<div>'+
-          '<span class="sp-v8-pill">🤖 AUTO-PILOTE v8.5 ACTIF</span>'+
-          '<h2 style="margin:6px 0 4px;font-size:19px">🐙 GitHub Cloud, PWA &amp; Synchronisation Automatique</h2>'+
-          '<p style="margin:0;color:var(--dim);font-size:12.5px">Hébergez SafePick gratuitement en HTTPS sur <b>GitHub Pages</b>, actualisez les matchs toutes les 30 min via <b>GitHub Actions</b> et synchronisez automatiquement vos coupons via <b>GitHub Gist</b>.</p>'+
-        '</div>'+
-        '<div class="sp-score-ring" style="color:var(--green)"><span>Santé Cloud</span><strong>'+health+'/100</strong></div>'+
-      '</div>'+
-      '<div class="btn-row" style="margin-top:10px">'+
-        '<button type="button" class="btn sp-cta-auto" data-action="gh-auto-improve"'+(state._autoImproveRunning?' disabled':'')+'>'+(state._autoImproveRunning?'⏳ Optimisation automatique en cours…':'⚡ Améliorer automatiquement maintenant')+'</button>'+
-        '<button type="button" class="btn btn-primary btn-sm" data-action="gh-auto-deploy"'+(state._ghDeploying?' disabled':'')+'>'+(state._ghDeploying?'🚀 Déploiement GitHub en cours…':'🚀 Déployer / Mettre à jour sur GitHub en 1 clic')+'</button>'+
-        '<button type="button" class="btn btn-sm" data-action="install-app">📲 Installer sur l’écran d’accueil</button>'+
-      '</div>'+
-      '<div class="grid three" style="margin-top:12px">'+
-        '<div class="stat"><span>MODE PWA &amp; HTTPS</span><strong class="'+(isHttps?'high':'mid')+'">'+(isHttps?'🔒 HTTPS Actif':esc(location.protocol))+'</strong><small>'+(state._lastAutoImproveAt?'Optimisé à '+esc(state._lastAutoImproveAt):'Prêt à optimiser en 1 clic')+'</small></div>'+
-        '<div class="stat"><span>SNAPSHOT GITHUB CLOUD</span><strong class="high">'+(state._cloudSnapshotAt?'✅ Actif':'⚡ Intégré v8.5')+'</strong><small>'+esc(state._cloudSnapshotVia || 'Auto-refresh toutes les 15–30 min')+'</small></div>'+
-        '<div class="stat"><span>AUTO-SYNC GIST</span><strong id="gh-last-sync-slot">'+esc(s.ghLastSync || (autoSyncOn && s.ghToken ? 'En veille auto' : 'Prêt'))+'</strong><small>'+(autoSyncOn?'🔄 Temps réel bidirectionnel actif':'Manuel')+'</small></div>'+
-      '</div>'+
-      '<div class="sp-switch-row">'+
-        '<span><b>🔄 Auto-amélioration continue au démarrage &amp; toutes les 15 min</b><br><span class="small muted">Ajuste automatiquement le réseau, le cache PWA, le snapshot Cloud et la calibration IA</span></span>'+
-        '<input type="checkbox" data-setting="ghAutoOptimize"'+(autoOptOn?' checked':'')+'>'+
-      '</div>'+
-      '<div class="sp-switch-row">'+
-        '<span><b>☁️ Synchronisation automatique GitHub Gist en arrière-plan (Smart Merge)</b><br><span class="small muted">Sauvegarde automatiquement chaque combiné/coupon modifié et fusionne vos appareils sans perte</span></span>'+
-        '<input type="checkbox" data-setting="ghAutoSync"'+(autoSyncOn?' checked':'')+'>'+
-      '</div>'+
-      stepsHtml+
-      qrSection+
+  return '<div class="card"><div class="card-head"><div><h2>💾 Sauvegarde de SafePick</h2><p>Exportez vos historiques et réglages pour les conserver ou les transférer sur un autre appareil.</p></div></div>'+
+    '<div class="alert info">Les données restent dans ce navigateur. Le jeton reste local et n’est jamais inclus dans la sauvegarde JSON. Exportez régulièrement un fichier pour disposer d’un secours indépendant du Gist.</div>'+
+    '<div class="form-grid">'+
+      '<div class="control"><label>Jeton GitHub (accès Gist privé)</label><input type="password" data-setting="ghToken" value="'+esc(state.settings.ghToken||'')+'" autocomplete="off" placeholder="ghp_…"></div>'+
+      '<div class="control"><label>ID du Gist privé</label><input type="text" data-setting="ghGistId" value="'+esc(state.settings.ghGistId||'')+'" placeholder="Créé à la première sauvegarde"></div>'+
     '</div>'+
-
-    '<div class="card">'+
-      '<div class="card-head">'+
-        '<div><h2>🚀 Déploiement Automatique sur GitHub Pages &amp; Sync Gist (Zéro Manipulation)</h2><p>Collez une seule fois votre Token GitHub : SafePick crée lui-même le dépôt, génère les icônes, active le robot GitHub Actions (30 min), met le site en HTTPS et synchronise votre Gist privé !</p></div>'+
-        '<a class="btn btn-primary btn-sm" href="https://github.com/settings/tokens/new?scopes=repo,workflow,gist&description=SafePick+ULTRA+AutoPilot" target="_blank" rel="noopener" style="text-decoration:none">🔑 1. Générer mon Token pré-coché</a>'+
-      '</div>'+
-      '<div class="form-grid">'+
-        '<div class="control"><label>Token GitHub (scopes : repo, workflow, gist)</label><input type="password" data-setting="ghToken" value="'+esc(s.ghToken||'')+'" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"></div>'+
-        '<div class="control"><label>Nom du dépôt GitHub Pages</label><input type="text" data-setting="ghRepo" value="'+esc(s.ghRepo||'safepick')+'" placeholder="safepick"></div>'+
-        '<div class="control"><label>Pseudo GitHub (auto-détecté au déploiement)</label><input type="text" data-setting="ghOwner" value="'+esc(s.ghOwner||'')+'" placeholder="Auto-détecté via votre token"></div>'+
-        '<div class="control"><label>ID du Gist Cloud (auto-détecté / auto-créé)</label><input type="text" data-setting="ghGistId" value="'+esc(s.ghGistId||'')+'" placeholder="Auto-rempli dès la 1re synchro"></div>'+
-      '</div>'+
-      '<div class="btn-row" style="margin-top:12px">'+
-        '<button type="button" class="btn sp-cta-auto btn-sm" data-action="gh-auto-deploy"'+(state._ghDeploying?' disabled':'')+'>🚀 2. Lancer le Déploiement &amp; la Config Automatique</button>'+
-        '<button type="button" class="btn btn-sm" data-action="gh-gist-push">☁️ Forcer sauvegarde Gist</button>'+
-        '<button type="button" class="btn btn-sm" data-action="gh-gist-pull">🔄 Fusionner depuis Gist</button>'+
-        '<button type="button" class="btn btn-sm" data-action="gh-export-json">💾 Export .json</button>'+
-        '<button type="button" class="btn btn-sm" data-action="gh-import-json">📂 Import .json</button>'+
-        '<input type="file" id="ghImportFileInput" accept=".json,application/json" class="hidden">'+
-      '</div>'+
-      deployLogHtml+
-      '<p class="help">🔒 Sécurité : votre token reste uniquement dans le <code>localStorage</code> de votre navigateur et est automatiquement retiré du fichier <code>index.html</code> publié sur GitHub Pages.</p>'+
-    '</div>'+
-
-    '<div class="card">'+
-      '<div class="card-head"><div><h2>📦 Outils Manuels de Secours (Optionnel)</h2><p>Si vous préférez déposer les fichiers manuellement sans Token API.</p></div></div>'+
-      '<div class="btn-row">'+
-        '<button type="button" class="btn btn-sm" data-action="gh-sync-snapshot">⚡ Tester ./data/snapshot.json</button>'+
-        '<button type="button" class="btn btn-sm" data-action="gh-dl-workflow">⬇ deploy-pages.yml</button>'+
-        '<button type="button" class="btn btn-sm" data-action="host-download-sw">⬇ sw.js</button>'+
-        '<button type="button" class="btn btn-sm" data-action="gh-dl-manifest">⬇ manifest.webmanifest</button>'+
-      '</div>'+
-    '</div>';
+    '<div class="sp-switch-row"><label><input type="checkbox" data-setting="ghAutoSync"'+(state.settings.ghAutoSync!==false?' checked':'')+'> Synchroniser automatiquement les modifications avec le Gist</label></div>'+
+    '<p class="help">Dernière synchronisation : '+esc(state.settings.ghLastSync||'jamais')+'. Le jeton n’est envoyé qu’à l’API officielle GitHub pour l’accès au Gist privé.</p>'+
+    '<div class="btn-row">'+
+      '<button type="button" class="btn" data-action="gh-gist-push">☁️ Sauvegarder dans Gist</button>'+
+      '<button type="button" class="btn" data-action="gh-gist-pull">🔄 Fusionner depuis Gist</button>'+
+      '<button type="button" class="btn btn-primary" data-action="gh-export-json">💾 Exporter mes données</button>'+
+      '<button type="button" class="btn" data-action="gh-import-json">📂 Importer une sauvegarde</button>'+
+      '<input type="file" id="ghImportFileInput" accept=".json,application/json" class="hidden">'+
+      '<button type="button" class="btn" data-action="install-app">📲 Installer l’application</button>'+
+    '</div><p class="help">Le fichier exporté contient les paramètres et archives de pronostics. Gardez-le privé et ne le publiez pas dans un dépôt public.</p></div>';
 }
 
 function renderCleanAccueil(){
@@ -13756,8 +13051,8 @@ function renderCleanAccueil(){
           '<span class="pf-action-arr">›</span>'+
         '</button>'+
         '<button type="button" class="pf-action-card" style="border-color:rgba(14,165,233,.45)" data-action="view" data-view="github">'+
-          '<span class="pf-action-ico" style="background:rgba(14,165,233,.15)">🐙</span>'+
-          '<span class="pf-action-txt"><b>GitHub Cloud, PWA &amp; Auto-Pilote</b><small>⚡ Amélioration automatique · Déploiement GitHub Pages 1-clic &amp; Auto-Sync Gist</small></span>'+
+          '<span class="pf-action-ico" style="background:rgba(14,165,233,.15)">💾</span>'+
+          '<span class="pf-action-txt"><b>Sauvegarde &amp; installation PWA</b><small>Sauvegarde locale et synchronisation facultative par Gist privé</small></span>'+
           '<span class="pf-action-arr">›</span>'+
         '</button>'+
       '</div>'+
@@ -13769,46 +13064,6 @@ function renderCleanAccueil(){
   return mobileQuick + guideCard + actionMenu + dailyCouponCard + advToggle;
 }
 
-
-const REAL_SNAPSHOT_20261108 = {"version":8,"capturedAt":"2026-11-12T06:58:55.510Z","capturedLabel":"12/11/2026 06:58 GMT","events":[{"id":"401929797","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Cayman Islands","away":"Guyana","homeId":"2646","awayId":"2653","homeAbbr":"CAY","awayAbbr":"GUY","kickoff":"2026-11-12T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":21,"draw":13,"away":1.0286},"ou":{"line":4.5,"over":2.1,"under":1.625}}],"providers":[{"provider":"DraftKings","one":{"home":21,"draw":13,"away":1.0286},"dc":null,"ou":{"line":4.5,"over":2.1,"under":1.625}}],"maxRaw":0.9722},{"id":"401927191","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Morocco","away":"Niger","homeId":"2869","awayId":"8937","homeAbbr":"MAR","awayAbbr":"NIG","kickoff":"2026-11-13T20:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.04,"draw":10.5,"away":23},"ou":{"line":3.5,"over":2,"under":1.6897}}],"providers":[{"provider":"DraftKings","one":{"home":1.04,"draw":10.5,"away":23},"dc":null,"ou":{"line":3.5,"over":2,"under":1.6897}}],"maxRaw":0.9615},{"id":"401927214","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Ghana","away":"Somalia","homeId":"4469","awayId":"5776","homeAbbr":"GHA","awayAbbr":"SOM","kickoff":"2026-11-12T15:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.0714,"draw":9,"away":23},"ou":{"line":3.5,"over":2.25,"under":1.5882}}],"providers":[{"provider":"DraftKings","one":{"home":1.0714,"draw":9,"away":23},"dc":null,"ou":{"line":3.5,"over":2.25,"under":1.5882}}],"maxRaw":0.9334},{"id":"401929777","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Bonaire","away":"Cuba","homeId":"19314","awayId":"2647","homeAbbr":"BOE","awayAbbr":"CUB","kickoff":"2026-11-12T20:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":16,"draw":8.5,"away":1.0833},"ou":{"line":3.5,"over":1.7692,"under":1.9091}}],"providers":[{"provider":"DraftKings","one":{"home":16,"draw":8.5,"away":1.0833},"dc":null,"ou":{"line":3.5,"over":1.7692,"under":1.9091}}],"maxRaw":0.9231},{"id":"401927215","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Angola","away":"South Sudan","homeId":"653","awayId":"14075","homeAbbr":"ANG","awayAbbr":"SSD","kickoff":"2026-11-14T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.0833,"draw":8,"away":20},"ou":{"line":2.5,"over":1.6061,"under":2.15}}],"providers":[{"provider":"DraftKings","one":{"home":1.0833,"draw":8,"away":20},"dc":null,"ou":{"line":2.5,"over":1.6061,"under":2.15}}],"maxRaw":0.9231},{"id":"401927202","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Senegal","away":"Sudan","homeId":"654","awayId":"4319","homeAbbr":"SEN","awayAbbr":"SUD","kickoff":"2026-11-12T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.0909,"draw":8,"away":17},"ou":{"line":3.5,"over":2.2,"under":1.5882}}],"providers":[{"provider":"DraftKings","one":{"home":1.0909,"draw":8,"away":17},"dc":null,"ou":{"line":3.5,"over":2.2,"under":1.5882}}],"maxRaw":0.9167},{"id":"401928527","source":"espn","league":"Copa del Rey","slug":"","fdCode":"","apiLeagueId":0,"home":"CD Tarancon","away":"Levante","homeId":"133837","awayId":"1538","homeAbbr":"CDT","awayAbbr":"LEV","kickoff":"2026-11-12T18:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":20,"draw":11,"away":1.1},"ou":{"line":3.5,"over":1.8,"under":1.9524}}],"providers":[{"provider":"DraftKings","one":{"home":20,"draw":11,"away":1.1},"dc":null,"ou":{"line":3.5,"over":1.8,"under":1.9524}}],"maxRaw":0.9091},{"id":"401927190","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Egypt","away":"Malawi","homeId":"2620","awayId":"4325","homeAbbr":"EGY","awayAbbr":"MWI","kickoff":"2026-11-13T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.1,"draw":7.5,"away":18},"ou":{"line":2.5,"over":1.6061,"under":2.15}}],"providers":[{"provider":"DraftKings","one":{"home":1.1,"draw":7.5,"away":18},"dc":null,"ou":{"line":2.5,"over":1.6061,"under":2.15}}],"maxRaw":0.9091},{"id":"401928551","source":"espn","league":"Copa del Rey","slug":"","fdCode":"","apiLeagueId":0,"home":"CD Artistico Navalcarnero","away":"Real Betis","homeId":"19288","awayId":"244","homeAbbr":"NAV","awayAbbr":"BET","kickoff":"2026-11-12T18:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":15,"draw":10.5,"away":1.1333},"ou":{"line":3.5,"over":1.9524,"under":1.8333}}],"providers":[{"provider":"DraftKings","one":{"home":15,"draw":10.5,"away":1.1333},"dc":null,"ou":{"line":3.5,"over":1.9524,"under":1.8333}}],"maxRaw":0.8824},{"id":"401927183","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Nigeria","away":"Tanzania","homeId":"657","awayId":"5778","homeAbbr":"NGA","awayAbbr":"TAN","kickoff":"2026-11-13T16:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.1429,"draw":6.5,"away":14},"ou":{"line":2.5,"over":1.5263,"under":2.3}}],"providers":[{"provider":"DraftKings","one":{"home":1.1429,"draw":6.5,"away":14},"dc":null,"ou":{"line":2.5,"over":1.5263,"under":2.3}}],"maxRaw":0.875},{"id":"401861161","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Scotland","away":"North Macedonia","homeId":"580","awayId":"463","homeAbbr":"SCO","awayAbbr":"MKD","kickoff":"2026-11-13T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.1818,"draw":6.5,"away":13},"ou":{"line":2.5,"over":1.6897,"under":2.15}}],"providers":[{"provider":"DraftKings","one":{"home":1.1818,"draw":6.5,"away":13},"dc":null,"ou":{"line":2.5,"over":1.6897,"under":2.15}}],"maxRaw":0.8462},{"id":"401927204","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Algeria","away":"Togo","homeId":"624","awayId":"4356","homeAbbr":"ALG","awayAbbr":"TOG","kickoff":"2026-11-14T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.1905,"draw":5.5,"away":12},"ou":{"line":2.5,"over":1.6897,"under":2.05}}],"providers":[{"provider":"DraftKings","one":{"home":1.1905,"draw":5.5,"away":12},"dc":null,"ou":{"line":2.5,"over":1.6897,"under":2.05}}],"maxRaw":0.84},{"id":"401861148","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Czechia","away":"Spain","homeId":"450","awayId":"164","homeAbbr":"CZE","awayAbbr":"ESP","kickoff":"2026-11-12T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":10.5,"draw":6.5,"away":1.2},"ou":{"line":3.5,"over":2.1,"under":1.7407}}],"providers":[{"provider":"DraftKings","one":{"home":10.5,"draw":6.5,"away":1.2},"dc":null,"ou":{"line":3.5,"over":2.1,"under":1.7407}}],"maxRaw":0.8333},{"id":"401913235","source":"espn","league":"A-League Women","slug":"","fdCode":"","apiLeagueId":0,"home":"Melbourne City","away":"Newcastle Jets ","homeId":"20280","awayId":"20287","homeAbbr":"MBC","awayAbbr":"NEW","kickoff":"2026-11-14T04:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2,"draw":6,"away":9},"ou":{"line":3.5,"over":2.15,"under":1.5714}}],"providers":[{"provider":"DraftKings","one":{"home":1.2,"draw":6,"away":9},"dc":null,"ou":{"line":3.5,"over":2.15,"under":1.5714}}],"maxRaw":0.8333},{"id":"401927192","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Gabon","away":"Lesotho","homeId":"4231","awayId":"6640","homeAbbr":"GAB","awayAbbr":"LES","kickoff":"2026-11-13T16:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2,"draw":5.5,"away":12},"ou":{"line":2.5,"over":1.8696,"under":1.8333}}],"providers":[{"provider":"DraftKings","one":{"home":1.2,"draw":5.5,"away":12},"dc":null,"ou":{"line":2.5,"over":1.8696,"under":1.8333}}],"maxRaw":0.8333},{"id":"401861165","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Norway","away":"Wales","homeId":"464","awayId":"578","homeAbbr":"NOR","awayAbbr":"WAL","kickoff":"2026-11-14T17:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2,"draw":6.5,"away":10.5},"ou":{"line":3.5,"over":2.05,"under":1.7407}}],"providers":[{"provider":"DraftKings","one":{"home":1.2,"draw":6.5,"away":10.5},"dc":null,"ou":{"line":3.5,"over":2.05,"under":1.7407}}],"maxRaw":0.8333},{"id":"401916986","source":"espn","league":"UEFA Women's Champions League","slug":"","fdCode":"","apiLeagueId":0,"home":"Barcelona","away":"Arsenal","homeId":"20091","awayId":"19973","homeAbbr":"BAR","awayAbbr":"ARS","kickoff":"2026-11-12T17:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2105,"draw":7,"away":10.5},"ou":{"line":3.5,"over":1.6061,"under":2.25}}],"providers":[{"provider":"DraftKings","one":{"home":1.2105,"draw":7,"away":10.5},"dc":null,"ou":{"line":3.5,"over":1.6061,"under":2.25}}],"maxRaw":0.8261},{"id":"401927211","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Congo DR","away":"Sierra Leone","homeId":"2850","awayId":"8600","homeAbbr":"COD","awayAbbr":"SLE","kickoff":"2026-11-12T16:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2105,"draw":5.5,"away":13},"ou":{"line":2.5,"over":1.8333,"under":1.8696}}],"providers":[{"provider":"DraftKings","one":{"home":1.2105,"draw":5.5,"away":13},"dc":null,"ou":{"line":2.5,"over":1.8333,"under":1.8696}}],"maxRaw":0.8261},{"id":"401927213","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Ivory Coast","away":"Gambia","homeId":"4789","awayId":"7368","homeAbbr":"CIV","awayAbbr":"GAM","kickoff":"2026-11-12T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2105,"draw":5.5,"away":11},"ou":{"line":2.5,"over":1.6452,"under":2.1}}],"providers":[{"provider":"DraftKings","one":{"home":1.2105,"draw":5.5,"away":11},"dc":null,"ou":{"line":2.5,"over":1.6452,"under":2.1}}],"maxRaw":0.8261},{"id":"401861150","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"England","away":"Croatia","homeId":"448","awayId":"477","homeAbbr":"ENG","awayAbbr":"CRO","kickoff":"2026-11-12T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2222,"draw":6,"away":10},"ou":{"line":3.5,"over":2.05,"under":1.7407}}],"providers":[{"provider":"DraftKings","one":{"home":1.2222,"draw":6,"away":10},"dc":null,"ou":{"line":3.5,"over":2.05,"under":1.7407}}],"maxRaw":0.8182},{"id":"401933781","source":"espn","league":"Club Friendly","slug":"","fdCode":"","apiLeagueId":0,"home":"Hannover 96","away":"TSV Havelse","homeId":"2428","awayId":"7890","homeAbbr":"H96","awayAbbr":"TSVH","kickoff":"2026-11-12T11:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2222,"draw":6,"away":9},"ou":{"line":3.5,"over":1.6667,"under":2}}],"providers":[{"provider":"DraftKings","one":{"home":1.2222,"draw":6,"away":9},"dc":null,"ou":{"line":3.5,"over":1.6667,"under":2}}],"maxRaw":0.8182},{"id":"401929795","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Puerto Rico","away":"Dominica","homeId":"11766","awayId":"13582","homeAbbr":"PUR","awayAbbr":"DMA","kickoff":"2026-11-13T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2222,"draw":6,"away":8.5},"ou":{"line":3.5,"over":1.8333,"under":1.8696}}],"providers":[{"provider":"DraftKings","one":{"home":1.2222,"draw":6,"away":8.5},"dc":null,"ou":{"line":3.5,"over":1.8333,"under":1.8696}}],"maxRaw":0.8182},{"id":"401927189","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Guinea","away":"Eritrea","homeId":"2847","awayId":"5774","homeAbbr":"GUI","awayAbbr":"ERI","kickoff":"2026-11-12T17:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2353,"draw":5.25,"away":11},"ou":{"line":2.5,"over":1.6897,"under":2.05}}],"providers":[{"provider":"DraftKings","one":{"home":1.2353,"draw":5.25,"away":11},"dc":null,"ou":{"line":2.5,"over":1.6897,"under":2.05}}],"maxRaw":0.8095},{"id":"401927207","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Cameroon","away":"Namibia","homeId":"656","awayId":"6725","homeAbbr":"CMR","awayAbbr":"NAM","kickoff":"2026-11-12T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.25,"draw":4.6,"away":12},"ou":{"line":2.5,"over":2.2,"under":1.5882}}],"providers":[{"provider":"DraftKings","one":{"home":1.25,"draw":4.6,"away":12},"dc":null,"ou":{"line":2.5,"over":2.2,"under":1.5882}}],"maxRaw":0.8},{"id":"401861153","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Liechtenstein","away":"Azerbaijan","homeId":"589","awayId":"581","homeAbbr":"LIE","awayAbbr":"AZE","kickoff":"2026-11-13T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":11,"draw":5,"away":1.2564},"ou":{"line":2.5,"over":2.15,"under":1.6667}}],"providers":[{"provider":"DraftKings","one":{"home":11,"draw":5,"away":1.2564},"dc":null,"ou":{"line":2.5,"over":2.15,"under":1.6667}}],"maxRaw":0.7959},{"id":"401927186","source":"espn","league":"AFCON Qualifying","slug":"","fdCode":"","apiLeagueId":0,"home":"Cape Verde","away":"Liberia","homeId":"2597","awayId":"4205","homeAbbr":"CPV","awayAbbr":"LBR","kickoff":"2026-11-13T16:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":null,"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2564,"draw":4.7,"away":11},"ou":{"line":2.5,"over":2,"under":1.7143}}],"providers":[{"provider":"DraftKings","one":{"home":1.2564,"draw":4.7,"away":11},"dc":null,"ou":{"line":2.5,"over":2,"under":1.7143}}],"maxRaw":0.7959}],"dayMatches":[{"id":"401929778","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Barbados","away":"Guadeloupe","homeId":"2637","awayId":"7657","homeAbbr":"BRB","awayAbbr":"GDL","kickoff":"2026-11-12T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":2.9,"draw":3.5,"away":2.15},"ou":{"line":2.5,"over":1.625,"under":2.15}}],"providers":[{"provider":"DraftKings","one":{"home":2.9,"draw":3.5,"away":2.15},"dc":null,"ou":{"line":2.5,"over":1.625,"under":2.15}}],"maxRaw":0.4651},{"id":"401929797","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Cayman Islands","away":"Guyana","homeId":"2646","awayId":"2653","homeAbbr":"CAY","awayAbbr":"GUY","kickoff":"2026-11-12T19:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":21,"draw":13,"away":1.0286},"ou":{"line":4.5,"over":2.1,"under":1.625}}],"providers":[{"provider":"DraftKings","one":{"home":21,"draw":13,"away":1.0286},"dc":null,"ou":{"line":4.5,"over":2.1,"under":1.625}}],"maxRaw":0.9722},{"id":"401929777","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Bonaire","away":"Cuba","homeId":"19314","awayId":"2647","homeAbbr":"BOE","awayAbbr":"CUB","kickoff":"2026-11-12T20:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":16,"draw":8.5,"away":1.0833},"ou":{"line":3.5,"over":1.7692,"under":1.9091}}],"providers":[{"provider":"DraftKings","one":{"home":16,"draw":8.5,"away":1.0833},"dc":null,"ou":{"line":3.5,"over":1.7692,"under":1.9091}}],"maxRaw":0.9231},{"id":"401929779","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Aruba","away":"Martinique","homeId":"2642","awayId":"2728","homeAbbr":"ARU","awayAbbr":"MTQ","kickoff":"2026-11-12T22:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[],"providers":[],"maxRaw":0},{"id":"401929796","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Antigua and Barbuda","away":"Trinidad and Tobago","homeId":"2638","awayId":"2627","homeAbbr":"ATG","awayAbbr":"TRI","kickoff":"2026-11-12T23:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[],"providers":[],"maxRaw":0},{"id":"401929776","source":"espn","league":"Concacaf Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Curaçao","away":"Panama","homeId":"11678","awayId":"2659","homeAbbr":"CUW","awayAbbr":"PAN","kickoff":"2026-11-13T00:30Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":2.95,"draw":3,"away":2.35},"ou":{"line":2.5,"over":2.15,"under":1.6061}}],"providers":[{"provider":"DraftKings","one":{"home":2.95,"draw":3,"away":2.35},"dc":null,"ou":{"line":2.5,"over":2.15,"under":1.6061}}],"maxRaw":0.4255},{"id":"401861146","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Armenia","away":"Cyprus","homeId":"579","awayId":"445","homeAbbr":"ARM","awayAbbr":"CYP","kickoff":"2026-11-12T17:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":2.6,"draw":3.1,"away":2.65},"ou":{"line":2.5,"over":2,"under":1.7692}}],"providers":[{"provider":"DraftKings","one":{"home":2.6,"draw":3.1,"away":2.65},"dc":null,"ou":{"line":2.5,"over":2,"under":1.7692}}],"maxRaw":0.3846},{"id":"401861145","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Türkiye","away":"Belgium","homeId":"465","awayId":"459","homeAbbr":"TUR","awayAbbr":"BEL","kickoff":"2026-11-12T17:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":3.75,"draw":3.95,"away":1.7692},"ou":{"line":3.5,"over":2.25,"under":1.6452}}],"providers":[{"provider":"DraftKings","one":{"home":3.75,"draw":3.95,"away":1.7692},"dc":null,"ou":{"line":3.5,"over":2.25,"under":1.6452}}],"maxRaw":0.5652},{"id":"401861147","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Albania","away":"Finland","homeId":"585","awayId":"458","homeAbbr":"ALB","awayAbbr":"FIN","kickoff":"2026-11-12T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":2.25,"draw":3,"away":3.3},"ou":{"line":1.5,"over":1.5128,"under":2.5}}],"providers":[{"provider":"DraftKings","one":{"home":2.25,"draw":3,"away":3.3},"dc":null,"ou":{"line":1.5,"over":1.5128,"under":2.5}}],"maxRaw":0.4444},{"id":"401861148","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Czechia","away":"Spain","homeId":"450","awayId":"164","homeAbbr":"CZE","awayAbbr":"ESP","kickoff":"2026-11-12T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":10.5,"draw":6.5,"away":1.2},"ou":{"line":3.5,"over":2.1,"under":1.7407}}],"providers":[{"provider":"DraftKings","one":{"home":10.5,"draw":6.5,"away":1.2},"dc":null,"ou":{"line":3.5,"over":2.1,"under":1.7407}}],"maxRaw":0.8333},{"id":"401861150","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"England","away":"Croatia","homeId":"448","awayId":"477","homeAbbr":"ENG","awayAbbr":"CRO","kickoff":"2026-11-12T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2222,"draw":6,"away":10},"ou":{"line":3.5,"over":2.05,"under":1.7407}}],"providers":[{"provider":"DraftKings","one":{"home":1.2222,"draw":6,"away":10},"dc":null,"ou":{"line":3.5,"over":2.05,"under":1.7407}}],"maxRaw":0.8182},{"id":"401861151","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Italy","away":"France","homeId":"162","awayId":"478","homeAbbr":"ITA","awayAbbr":"FRA","kickoff":"2026-11-12T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":3.8,"draw":3.55,"away":1.8696},"ou":{"line":2.5,"over":1.6667,"under":2.2}}],"providers":[{"provider":"DraftKings","one":{"home":3.8,"draw":3.55,"away":1.8696},"dc":null,"ou":{"line":2.5,"over":1.6667,"under":2.2}}],"maxRaw":0.5349},{"id":"401861152","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"Montenegro","away":"Latvia","homeId":"6775","awayId":"456","homeAbbr":"MNE","awayAbbr":"LVA","kickoff":"2026-11-12T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2778,"draw":5.25,"away":9.5},"ou":{"line":2.5,"over":1.8,"under":2}}],"providers":[{"provider":"DraftKings","one":{"home":1.2778,"draw":5.25,"away":9.5},"dc":null,"ou":{"line":2.5,"over":1.8,"under":2}}],"maxRaw":0.7826},{"id":"401861149","source":"espn","league":"UEFA Nations League","slug":"","fdCode":"","apiLeagueId":0,"home":"San Marino","away":"Belarus","homeId":"588","awayId":"583","homeAbbr":"SMR","awayAbbr":"BLR","kickoff":"2026-11-12T19:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[],"providers":[],"maxRaw":0},{"id":"401906458","source":"espn","league":"Men's International Friendly","slug":"","fdCode":"","apiLeagueId":0,"home":"New Zealand","away":"India","homeId":"2666","awayId":"4385","homeAbbr":"NZL","awayAbbr":"IND","kickoff":"2026-11-12T06:00Z","status":"live","statusName":"STATUS_FIRST_HALF","statusDetail":"39'","score":{"home":2,"away":0},"minute":"39'","minuteNum":39,"clock":2340,"period":1,"scorersHome":["B. Varghese 5'","J. Randall 34'"],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2105,"draw":6.5,"away":12},"ou":{"line":2.5,"over":1.5405,"under":2.4}}],"providers":[{"provider":"DraftKings","one":{"home":1.2105,"draw":6.5,"away":12},"dc":null,"ou":{"line":2.5,"over":1.5405,"under":2.4}}],"maxRaw":0.8261},{"id":"401930962","source":"espn","league":"Men's International Friendly","slug":"","fdCode":"","apiLeagueId":0,"home":"Uzbekistan","away":"Russia","homeId":"2570","awayId":"454","homeAbbr":"UZB","awayAbbr":"RUS","kickoff":"2026-11-12T15:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[],"providers":[],"maxRaw":0},{"id":"401933115","source":"espn","league":"Men's International Friendly","slug":"","fdCode":"","apiLeagueId":0,"home":"Lithuania","away":"Suriname","homeId":"460","awayId":"2664","homeAbbr":"LTU","awayAbbr":"SUR","kickoff":"2026-11-12T17:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":2.8,"draw":3.1,"away":2.65},"ou":{"line":2.5,"over":2.35,"under":1.5714}}],"providers":[{"provider":"DraftKings","one":{"home":2.8,"draw":3.1,"away":2.65},"dc":null,"ou":{"line":2.5,"over":2.35,"under":1.5714}}],"maxRaw":0.3774},{"id":"401931296","source":"espn","league":"Men's International Friendly","slug":"","fdCode":"","apiLeagueId":0,"home":"Malta","away":"Eswatini","homeId":"453","awayId":"6686","homeAbbr":"MLT","awayAbbr":"SWZ","kickoff":"2026-11-12T17:30Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.6061,"draw":3.85,"away":5.75},"ou":{"line":2.5,"over":2.2,"under":1.625}}],"providers":[{"provider":"DraftKings","one":{"home":1.6061,"draw":3.85,"away":5.75},"dc":null,"ou":{"line":2.5,"over":2.2,"under":1.625}}],"maxRaw":0.6226},{"id":"401916986","source":"espn","league":"UEFA Women's Champions League","slug":"","fdCode":"","apiLeagueId":0,"home":"Barcelona","away":"Arsenal","homeId":"20091","awayId":"19973","homeAbbr":"BAR","awayAbbr":"ARS","kickoff":"2026-11-12T17:45Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.2105,"draw":7,"away":10.5},"ou":{"line":3.5,"over":1.6061,"under":2.25}}],"providers":[{"provider":"DraftKings","one":{"home":1.2105,"draw":7,"away":10.5},"dc":null,"ou":{"line":3.5,"over":1.6061,"under":2.25}}],"maxRaw":0.8261},{"id":"401916983","source":"espn","league":"UEFA Women's Champions League","slug":"","fdCode":"","apiLeagueId":0,"home":"Benfica","away":"Austria Vienna","homeId":"20830","awayId":"131643","homeAbbr":"BEN","awayAbbr":"VIE","kickoff":"2026-11-12T20:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":1.625,"draw":4,"away":5},"ou":{"line":2.5,"over":1.6897,"under":2.1}}],"providers":[{"provider":"DraftKings","one":{"home":1.625,"draw":4,"away":5},"dc":null,"ou":{"line":2.5,"over":1.6897,"under":2.1}}],"maxRaw":0.6154},{"id":"401928506","source":"espn","league":"Copa del Rey","slug":"","fdCode":"","apiLeagueId":0,"home":"CS Puertollano","away":"Albacete","homeId":"21291","awayId":"2737","homeAbbr":"CSP","awayAbbr":"ALB","kickoff":"2026-11-12T17:30Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":5.75,"draw":4.4,"away":1.5556},"ou":{"line":2.5,"over":1.7407,"under":2.05}}],"providers":[{"provider":"DraftKings","one":{"home":5.75,"draw":4.4,"away":1.5556},"dc":null,"ou":{"line":2.5,"over":1.7407,"under":2.05}}],"maxRaw":0.6428},{"id":"401928551","source":"espn","league":"Copa del Rey","slug":"","fdCode":"","apiLeagueId":0,"home":"CD Artistico Navalcarnero","away":"Real Betis","homeId":"19288","awayId":"244","homeAbbr":"NAV","awayAbbr":"BET","kickoff":"2026-11-12T18:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":15,"draw":10.5,"away":1.1333},"ou":{"line":3.5,"over":1.9524,"under":1.8333}}],"providers":[{"provider":"DraftKings","one":{"home":15,"draw":10.5,"away":1.1333},"dc":null,"ou":{"line":3.5,"over":1.9524,"under":1.8333}}],"maxRaw":0.8824},{"id":"401928527","source":"espn","league":"Copa del Rey","slug":"","fdCode":"","apiLeagueId":0,"home":"CD Tarancon","away":"Levante","homeId":"133837","awayId":"1538","homeAbbr":"CDT","awayAbbr":"LEV","kickoff":"2026-11-12T18:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[{"provider":"DraftKings","one":{"home":20,"draw":11,"away":1.1},"ou":{"line":3.5,"over":1.8,"under":1.9524}}],"providers":[{"provider":"DraftKings","one":{"home":20,"draw":11,"away":1.1},"dc":null,"ou":{"line":3.5,"over":1.8,"under":1.9524}}],"maxRaw":0.9091},{"id":"401932846","source":"espn","league":"Coupe de France","slug":"","fdCode":"","apiLeagueId":0,"home":"Chambéry Savoie","away":"Grenoble","homeId":"134117","awayId":"6994","homeAbbr":"CHA","awayAbbr":"GRE","kickoff":"2026-11-12T18:00Z","status":"scheduled","statusName":"STATUS_SCHEDULED","statusDetail":"Scheduled","score":{"home":0,"away":0},"minute":"0'","minuteNum":null,"clock":null,"period":null,"scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0,"site":[],"providers":[],"maxRaw":0}],"results":[{"id":"401932066","source":"espn","league":"Liga MX Femenil","slug":"mex.w.1","home":"Pachuca","away":"Monterrey","homeId":"22414","awayId":"21537","homeAbbr":"PAC","awayAbbr":"MON","score":{"home":0,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T03:00Z","scorersHome":[],"scorersAway":["D. García 2'"],"redHome":0,"redAway":0},{"id":"401929858","source":"espn","league":"NCAAM Soccer","slug":"","home":"Portland","away":"San Francisco","homeId":"5614","awayId":"5657","homeAbbr":"PORT","awayAbbr":"SF","score":{"home":2,"away":1},"status":"finished","statusName":"STATUS_FINAL_AGT","statusDetail":"AGT","kickoff":"2026-11-12T03:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401930122","source":"espn","league":"NCAAW Soccer","slug":"","home":"Utah State","away":"Gonzaga","homeId":"20558","awayId":"20311","homeAbbr":"USU","awayAbbr":"GONZ","score":{"home":0,"away":0},"status":"finished","statusName":"STATUS_FINAL_PEN","statusDetail":"FT-Pens","kickoff":"2026-11-12T02:30Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931915","source":"espn","league":"Liga de Expansión MX","slug":"mex.2","home":"Piratas","away":"Club Atlético La Paz","homeId":"131881","awayId":"21533","homeAbbr":"PIR","awayAbbr":"PAZ","score":{"home":1,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T02:00Z","scorersHome":["D. Kuri 48'"],"scorersAway":["M. Barragán 63'"],"redHome":0,"redAway":0},{"id":"401931279","source":"espn","league":"NCAAM Soccer","slug":"","home":"Washington","away":"Rutgers","homeId":"5636","awayId":"5650","homeAbbr":"WASH","awayAbbr":"RUTG","score":{"home":1,"away":1},"status":"finished","statusName":"STATUS_FINAL_PEN","statusDetail":"FT-Pens","kickoff":"2026-11-12T02:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931282","source":"espn","league":"NCAAW Soccer","slug":"","home":"Colorado College","away":"Air Force","homeId":"20507","awayId":"20442","homeAbbr":"COLC","awayAbbr":"AFA","score":{"home":1,"away":2},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T02:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931356","source":"espn","league":"NCAAW Soccer","slug":"","home":"Pepperdine","away":"Seattle U","homeId":"20513","awayId":"20628","homeAbbr":"PEPP","awayAbbr":"SEA","score":{"home":2,"away":3},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T02:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929894","source":"espn","league":"NCAAW Soccer","slug":"","home":"Texas Tech","away":"Baylor","homeId":"20540","awayId":"20522","homeAbbr":"TTU","awayAbbr":"BAY","score":{"home":1,"away":2},"status":"finished","statusName":"STATUS_FINAL_AET","statusDetail":"AET","kickoff":"2026-11-12T01:59Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929897","source":"espn","league":"NCAAW Soccer","slug":"","home":"Villanova","away":"Seton Hall","homeId":"20424","awayId":"20355","homeAbbr":"VILL","awayAbbr":"HALL","score":{"home":3,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T01:46Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931278","source":"espn","league":"NCAAM Soccer","slug":"","home":"Indiana","away":"Maryland","homeId":"5585","awayId":"5617","homeAbbr":"IU","awayAbbr":"MD","score":{"home":1,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T01:15Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401932063","source":"espn","league":"Liga MX Femenil","slug":"mex.w.1","home":"América","away":"Toluca","homeId":"22415","awayId":"133988","homeAbbr":"AME","awayAbbr":"TOL","score":{"home":3,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T01:00Z","scorersHome":["M. Ramírez 6'","J. Gutiérrez 48'","I. Guerrero 59'"],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401899662","source":"espn","league":"Salvadoran Primera","slug":"","home":"CD FAS","away":"Internacional Santa Tecla","homeId":"7229","awayId":"131295","homeAbbr":"FAS","awayAbbr":"IST","score":{"home":2,"away":2},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T01:00Z","scorersHome":["J. Vega 5'","E. Medrano 37'"],"scorersAway":["E. Mauricio 45'+6'","E. Mauricio 68'"],"redHome":0,"redAway":0},{"id":"401929788","source":"espn","league":"NCAAM Soccer","slug":"","home":"Evansville","away":"Western Michigan","homeId":"5682","awayId":"5741","homeAbbr":"EVAN","awayAbbr":"WMU","score":{"home":1,"away":3},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T01:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929819","source":"espn","league":"NCAAM Soccer","slug":"","home":"SIU Edwardsville","away":"Eastern Illinois","homeId":"17412","awayId":"5731","homeAbbr":"SIUE","awayAbbr":"EIU","score":{"home":1,"away":2},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T01:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929715","source":"espn","league":"NCAAM Soccer","slug":"","home":"Tulsa","away":"Memphis","homeId":"5595","awayId":"5670","homeAbbr":"TLSA","awayAbbr":"MEM","score":{"home":1,"away":0},"status":"finished","statusName":"STATUS_FINAL_AET","statusDetail":"AET","kickoff":"2026-11-12T01:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931353","source":"espn","league":"NCAAW Soccer","slug":"","home":"Eastern Kentucky","away":"Tarleton State","homeId":"20607","awayId":"21981","homeAbbr":"EKU","awayAbbr":"TAR","score":{"home":0,"away":0},"status":"finished","statusName":"STATUS_FINAL_PEN","statusDetail":"FT-Pens","kickoff":"2026-11-12T01:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931348","source":"espn","league":"NCAAW Soccer","slug":"","home":"James Madison","away":"South Alabama","homeId":"20556","awayId":"20630","homeAbbr":"JMU","awayAbbr":"USA","score":{"home":1,"away":2},"status":"finished","statusName":"STATUS_FINAL_AGT","statusDetail":"AGT","kickoff":"2026-11-12T01:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929882","source":"espn","league":"NCAAW Soccer","slug":"","home":"Saint Louis","away":"Rhode Island","homeId":"20344","awayId":"20470","homeAbbr":"SLU","awayAbbr":"URI","score":{"home":2,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T01:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401878609","source":"espn","league":"USL Super League","slug":"usa.w.usl.1","home":"DC Power FC","away":"Brooklyn FC","homeId":"131450","awayId":"131452","homeAbbr":"DC","awayAbbr":"BKN","score":{"home":4,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T00:00Z","scorersHome":["E. Jaskaniec 10'","L. Abera 27'","K. Colbert 33'","T. Lussi 69'"],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929787","source":"espn","league":"NCAAM Soccer","slug":"","home":"Bowling Green","away":"UIC","homeId":"5689","awayId":"5724","homeAbbr":"BGSU","awayAbbr":"UIC","score":{"home":2,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929782","source":"espn","league":"NCAAM Soccer","slug":"","home":"Fairfield","away":"Merrimack","homeId":"5715","awayId":"20088","homeAbbr":"FAIR","awayAbbr":"MRMK","score":{"home":0,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929848","source":"espn","league":"NCAAM Soccer","slug":"","home":"Kansas City","away":"St. Thomas","homeId":"5626","awayId":"21705","homeAbbr":"KC","awayAbbr":"STMN","score":{"home":2,"away":2},"status":"finished","statusName":"STATUS_FINAL_PEN","statusDetail":"FT-Pens","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929783","source":"espn","league":"NCAAM Soccer","slug":"","home":"Marist","away":"Sacred Heart","homeId":"5763","awayId":"5709","homeAbbr":"MRST","awayAbbr":"SHU","score":{"home":0,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929855","source":"espn","league":"NCAAM Soccer","slug":"","home":"Marshall","away":"South Carolina","homeId":"6816","awayId":"5644","homeAbbr":"MRSH","awayAbbr":"SC","score":{"home":3,"away":4},"status":"finished","statusName":"STATUS_FINAL_AGT","statusDetail":"AGT","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929691","source":"espn","league":"NCAAM Soccer","slug":"","home":"Vermont","away":"Bryant","homeId":"5638","awayId":"17380","homeAbbr":"UVM","awayAbbr":"BRY","score":{"home":1,"away":1},"status":"finished","statusName":"STATUS_FINAL_PEN","statusDetail":"FT-Pens","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929854","source":"espn","league":"NCAAM Soccer","slug":"","home":"West Virginia","away":"Coastal Carolina","homeId":"5658","awayId":"5743","homeAbbr":"WVU","awayAbbr":"CCU","score":{"home":1,"away":0},"status":"finished","statusName":"STATUS_FINAL_AGT","statusDetail":"AGT","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929881","source":"espn","league":"NCAAW Soccer","slug":"","home":"Dayton","away":"La Salle","homeId":"20414","awayId":"20480","homeAbbr":"DAY","awayAbbr":"LAS","score":{"home":3,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929875","source":"espn","league":"NCAAW Soccer","slug":"","home":"Memphis","away":"Rice","homeId":"20394","awayId":"20508","homeAbbr":"MEM","awayAbbr":"RICE","score":{"home":3,"away":2},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-12T00:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929690","source":"espn","league":"NCAAM Soccer","slug":"","home":"UAlbany","away":"NJIT","homeId":"5693","awayId":"5755","homeAbbr":"UALB","awayAbbr":"NJIT","score":{"home":0,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T23:30Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401930127","source":"espn","league":"NCAAW Soccer","slug":"","home":"Army","away":"Boston University","homeId":"20363","awayId":"20348","homeAbbr":"ARMY","awayAbbr":"BU","score":{"home":2,"away":3},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T23:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401930121","source":"espn","league":"NCAAW Soccer","slug":"","home":"Boise State","away":"San Diego State","homeId":"20531","awayId":"20343","homeAbbr":"BSU","awayAbbr":"SDSU","score":{"home":2,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T23:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931355","source":"espn","league":"NCAAW Soccer","slug":"","home":"Loyola Marymount","away":"Santa Clara","homeId":"20387","awayId":"20312","homeAbbr":"LMU","awayAbbr":"SCU","score":{"home":0,"away":4},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T23:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929893","source":"espn","league":"NCAAW Soccer","slug":"","home":"BYU","away":"Colorado","homeId":"20516","awayId":"20528","homeAbbr":"BYU","awayAbbr":"COLO","score":{"home":1,"away":1},"status":"finished","statusName":"STATUS_FINAL_PEN","statusDetail":"FT-Pens","kickoff":"2026-11-11T22:30Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401860435","source":"espn","league":"Brazil Serie B","slug":"bra.2","home":"Londrina","away":"Náutico","homeId":"17333","awayId":"7633","homeAbbr":"LON","awayAbbr":"NAU","score":{"home":2,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T22:00Z","scorersHome":["Cachoeira 88'","João Coni 90'+1'"],"scorersAway":["Halan 80'"],"redHome":0,"redAway":0},{"id":"401930275","source":"espn","league":"Copa Bolivia","slug":"bol.copa","home":"Independiente Petrolero","away":"Always Ready","homeId":"20889","awayId":"19425","homeAbbr":"CIP","awayAbbr":"CAR","score":{"home":0,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":1,"redAway":0},{"id":"401929818","source":"espn","league":"NCAAM Soccer","slug":"","home":"Lindenwood","away":"Houston Christian","homeId":"21653","awayId":"17392","homeAbbr":"LIN","awayAbbr":"HCU","score":{"home":1,"away":2},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929857","source":"espn","league":"NCAAM Soccer","slug":"","home":"San Diego","away":"Denver","homeId":"5590","awayId":"5732","homeAbbr":"USD","awayAbbr":"DEN","score":{"home":2,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931352","source":"espn","league":"NCAAW Soccer","slug":"","home":"Abilene Christian","away":"North Alabama","homeId":"17590","awayId":"19286","homeAbbr":"ACU","awayAbbr":"UNA","score":{"home":2,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929936","source":"espn","league":"NCAAW Soccer","slug":"","home":"Green Bay","away":"IU Indianapolis","homeId":"20591","awayId":"20444","homeAbbr":"GB","awayAbbr":"IUIN","score":{"home":2,"away":3},"status":"finished","statusName":"STATUS_FINAL_AGT","statusDetail":"AGT","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929935","source":"espn","league":"NCAAW Soccer","slug":"","home":"Milwaukee","away":"Wright State","homeId":"19313","awayId":"20386","homeAbbr":"MILW","awayAbbr":"WRST","score":{"home":2,"away":1},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931347","source":"espn","league":"NCAAW Soccer","slug":"","home":"Old Dominion","away":"App State","homeId":"20383","awayId":"20446","homeAbbr":"ODU","awayAbbr":"APP","score":{"home":1,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401931281","source":"espn","league":"NCAAW Soccer","slug":"","home":"Wyoming","away":"Hawai'i","homeId":"20539","awayId":"20530","homeAbbr":"WYO","awayAbbr":"HAW","score":{"home":2,"away":1},"status":"finished","statusName":"STATUS_FINAL_AET","statusDetail":"AET","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929896","source":"espn","league":"NCAAW Soccer","slug":"","home":"Xavier","away":"Marquette","homeId":"20436","awayId":"20332","homeAbbr":"XAV","awayAbbr":"MARQ","score":{"home":1,"away":1},"status":"finished","statusName":"STATUS_FINAL_PEN","statusDetail":"FT-Pens","kickoff":"2026-11-11T22:00Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401899280","source":"espn","league":"Salvadoran Primera","slug":"","home":"Fuerte San Francisco","away":"Alianza FC","homeId":"21987","awayId":"7225","homeAbbr":"FSF","awayAbbr":"ALI","score":{"home":1,"away":0},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T21:30Z","scorersHome":["J. Gallardo Quinto 73'"],"scorersAway":[],"redHome":0,"redAway":0},{"id":"401929716","source":"espn","league":"NCAAM Soccer","slug":"","home":"Missouri State","away":"Charlotte","homeId":"5651","awayId":"5628","homeAbbr":"MOST","awayAbbr":"CLT","score":{"home":0,"away":3},"status":"finished","statusName":"STATUS_FULL_TIME","statusDetail":"FT","kickoff":"2026-11-11T21:30Z","scorersHome":[],"scorersAway":[],"redHome":0,"redAway":0}],"sports":{"basket":[{"id":"401909976","source":"espn","sport":"basketball","league":"National Basketball Association","home":"Philadelphia 76ers","away":"Toronto Raptors","homeId":"20","awayId":"28","homeAbbr":"PHI","awayAbbr":"TOR","kickoff":"2026-11-13T00:00Z","status":"scheduled","score":null,"minute":"11/12 - 7:00 PM EST","venue":"Xfinity Mobile Arena","odds":{"provider":"Draft Kings","ml":{"home":1.2439,"away":4.22},"spread":{"line":-10.5,"home":1.9709,"away":1.8475},"total":{"line":221.5,"over":1.9259,"under":1.8929}}},{"id":"401909977","source":"espn","sport":"basketball","league":"National Basketball Association","home":"Washington Wizards","away":"Detroit Pistons","homeId":"27","awayId":"8","homeAbbr":"WSH","awayAbbr":"DET","kickoff":"2026-11-13T00:00Z","status":"scheduled","score":null,"minute":"11/12 - 7:00 PM EST","venue":"Capital One Arena","odds":{"provider":"Draft Kings","ml":{"home":4.31,"away":1.2364},"spread":{"line":9.5,"home":1.9524,"away":1.8696},"total":{"line":221.5,"over":1.9524,"under":1.8696}}},{"id":"401909978","source":"espn","sport":"basketball","league":"National Basketball Association","home":"Minnesota Timberwolves","away":"Dallas Mavericks","homeId":"16","awayId":"6","homeAbbr":"MIN","awayAbbr":"DAL","kickoff":"2026-11-13T01:00Z","status":"scheduled","score":null,"minute":"11/12 - 8:00 PM EST","venue":"Target Center","odds":{"provider":"Draft Kings","ml":{"home":1.4505,"away":2.84},"spread":{"line":-5.5,"home":1.8772,"away":1.9434}}},{"id":"401909979","source":"espn","sport":"basketball","league":"National Basketball Association","home":"Phoenix Suns","away":"Charlotte Hornets","homeId":"21","awayId":"30","homeAbbr":"PHX","awayAbbr":"CHA","kickoff":"2026-11-13T02:00Z","status":"scheduled","score":null,"minute":"11/12 - 9:00 PM EST","venue":"Mortgage Matchup Center","odds":{"provider":"Draft Kings","ml":{"home":1.4098,"away":3.01},"spread":{"line":-6.5,"home":1.9259,"away":1.8929},"total":{"line":214.5,"over":1.9346,"under":1.885}}}],"nfl":[{"id":"401873052","source":"espn","sport":"football","league":"National Football League","home":"New York Giants","away":"Washington Commanders","homeId":"19","awayId":"28","homeAbbr":"NYG","awayAbbr":"WSH","kickoff":"2026-11-13T01:15Z","status":"scheduled","score":null,"minute":"11/12 - 8:15 PM EST","venue":"MetLife Stadium","odds":{"provider":"Draft Kings","ml":{"home":1.7042,"away":2.2},"spread":{"line":-2.5,"home":1.9524,"away":1.8696},"total":{"line":40.5,"over":1.8475,"under":1.9804}}}],"glace":[{"id":"401891808","source":"espn","sport":"hockey","league":"National Hockey League","home":"Seattle Kraken","away":"Carolina Hurricanes","homeId":"124292","awayId":"7","homeAbbr":"SEA","awayAbbr":"CAR","kickoff":"2026-11-12T17:00Z","status":"scheduled","score":null,"minute":"11/12 - 12:00 PM EST","venue":"Veikkaus Arena","odds":{"provider":"Draft Kings","ml":{"home":3.45,"away":1.3279},"spread":{"line":1.5,"home":1.9804,"away":1.8475},"total":{"line":6.5,"over":1.8929,"under":1.9259}}},{"id":"401892696","source":"espn","sport":"hockey","league":"National Hockey League","home":"Boston Bruins","away":"Montreal Canadiens","homeId":"1","awayId":"10","homeAbbr":"BOS","awayAbbr":"MTL","kickoff":"2026-11-13T00:00Z","status":"scheduled","score":null,"minute":"11/12 - 7:00 PM EST","venue":"TD Garden","odds":{"provider":"Draft Kings","ml":{"home":1.8,"away":2.05},"spread":{"line":-1.5,"home":2.95,"away":1.4202},"total":{"line":6.5,"over":2.05,"under":1.8}}},{"id":"401892697","source":"espn","sport":"hockey","league":"National Hockey League","home":"Toronto Maple Leafs","away":"Minnesota Wild","homeId":"21","awayId":"30","homeAbbr":"TOR","awayAbbr":"MIN","kickoff":"2026-11-13T00:00Z","status":"scheduled","score":null,"minute":"11/12 - 7:00 PM EST","venue":"Scotiabank Arena","odds":{"provider":"Draft Kings","ml":{"home":2.42,"away":1.5882},"spread":{"line":1.5,"home":1.5714,"away":2.45},"total":{"line":6.5,"over":1.9524,"under":1.8696}}},{"id":"401892698","source":"espn","sport":"hockey","league":"National Hockey League","home":"Ottawa Senators","away":"Colorado Avalanche","homeId":"14","awayId":"17","homeAbbr":"OTT","awayAbbr":"COL","kickoff":"2026-11-13T00:00Z","status":"scheduled","score":null,"minute":"11/12 - 7:00 PM EST","venue":"Canadian Tire Centre","odds":{"provider":"Draft Kings","ml":{"home":2,"away":1.8333},"spread":{"line":1.5,"home":1.3876,"away":3.1},"total":{"line":6.5,"over":1.9804,"under":1.8475}}},{"id":"401892700","source":"espn","sport":"hockey","league":"National Hockey League","home":"New Jersey Devils","away":"Washington Capitals","homeId":"11","awayId":"23","homeAbbr":"NJ","awayAbbr":"WSH","kickoff":"2026-11-13T00:00Z","status":"scheduled","score":null,"minute":"11/12 - 7:00 PM EST","venue":"Prudential Center","odds":{"provider":"Draft Kings","ml":{"home":1.6757,"away":2.24},"spread":{"line":-1.5,"home":2.7,"away":1.4878},"total":{"line":6.5,"over":2.1,"under":1.7692}}},{"id":"401892701","source":"espn","sport":"hockey","league":"National Hockey League","home":"Columbus Blue Jackets","away":"Tampa Bay Lightning","homeId":"29","awayId":"20","homeAbbr":"CBJ","awayAbbr":"TB","kickoff":"2026-11-13T00:00Z","status":"scheduled","score":null,"minute":"11/12 - 7:00 PM EST","venue":"Nationwide Arena","odds":{"provider":"Draft Kings","ml":{"home":1.9804,"away":1.8475},"spread":{"line":1.5,"home":1.4202,"away":2.95},"total":{"line":6.5,"over":1.9524,"under":1.8696}}},{"id":"401892699","source":"espn","sport":"hockey","league":"National Hockey League","home":"Florida Panthers","away":"Detroit Red Wings","homeId":"26","awayId":"5","homeAbbr":"FLA","awayAbbr":"DET","kickoff":"2026-11-13T00:30Z","status":"scheduled","score":null,"minute":"11/12 - 7:30 PM EST","venue":"Amerant Bank Arena","odds":{"provider":"Draft Kings","ml":{"home":1.5882,"away":2.42},"spread":{"line":-1.5,"home":2.5,"away":1.5556},"total":{"line":5.5,"over":1.7407,"under":2.14}}},{"id":"401892702","source":"espn","sport":"hockey","league":"National Hockey League","home":"Chicago Blackhawks","away":"Buffalo Sabres","homeId":"4","awayId":"2","homeAbbr":"CHI","awayAbbr":"BUF","kickoff":"2026-11-13T01:00Z","status":"scheduled","score":null,"minute":"11/12 - 8:00 PM EST","venue":"United Center","odds":{"provider":"Draft Kings","ml":{"home":2.3,"away":1.6452},"spread":{"line":1.5,"home":1.4878,"away":2.7},"total":{"line":6.5,"over":1.9804,"under":1.8475}}}]}};
-
-function hydrateRealSnapshotFallback(){
-  try {
-    if (!REAL_SNAPSHOT_20261108) return false;
-    if (state.events && state.events.length > 0) return true;
-    state.events = clone(REAL_SNAPSHOT_20261108.events || []);
-    if (!state.dayMatches || !state.dayMatches.length) {
-      state.dayMatches = clone(REAL_SNAPSHOT_20261108.dayMatches || []);
-      state.dayLoadedOffset = 0;
-    }
-    if ((!state.results || !state.results.length) && Array.isArray(REAL_SNAPSHOT_20261108.results)) {
-      state.results = clone(REAL_SNAPSHOT_20261108.results);
-    }
-    state.candidates = buildCandidates(state.events);
-    state.coupon = buildCoupon(state.settings.strategy).picks;
-    const spMap = REAL_SNAPSHOT_20261108.sports || {};
-    for (const k of ['basket', 'nfl', 'glace']) {
-      const sb = sportState(k);
-      if ((!sb.events || !sb.events.length) && Array.isArray(spMap[k]) && spMap[k].length) {
-        sb.events = JSON.parse(JSON.stringify(spMap[k]));
-        sb.cands = buildSportCandidates(k, sb.events, null);
-        sb.loadedAt = Date.now();
-        sb.loading = false;
-      }
-    }
-    _pfPoolCache = { sig:'', items:[], bySport:{} };
-    try { composeTicketiaCoupon(false); } catch {}
-    ensureDailyPicks();
-    ensureDurationCoupons();
-    state.isOfflineSnapshot = true;
-    state.status = '⚡ Mode instantané v8 (snapshot ESPN ' + (REAL_SNAPSHOT_20261108.capturedLabel || '12/11/2026') + ') · Synchronisation live en tâche de fond';
-    renderStatus();
-    renderView(state.activeView, { preserveScroll: true });
-    return true;
-  } catch (err) {
-    return false;
-  }
-}
 
 const renderers={
   sports:renderMultiSportCalendar,
@@ -14228,7 +13483,7 @@ async function refresh(force=false){
   try{
     const base=await loadESPN(Number(state.settings.days)||5);
     if(token!==state.refreshToken) return;
-    if(!base.events||!base.events.length){ if(hydrateRealSnapshotFallback()){ setLoading(false); hideProgress(); return; } }
+    if(!Array.isArray(base.events)||!base.events.length) throw new Error('ESPN n’a renvoyé aucun match. Réessayez ou vérifiez la source de données.');
     state.isOfflineSnapshot=false; _pfPoolCache={sig:'',items:[],bySport:{}};
     state.events=base.events;
     state.candidates=buildCandidates(state.events);
@@ -14243,6 +13498,16 @@ async function refresh(force=false){
       try{ state.externalEvents=await loadExternalFixtures(state.settings.source,Number(state.settings.days)||5); }
       catch(e){ state.externalEvents=[]; state.warnings.push('Source externe : '+e.message); }
     } else state.externalEvents=[];
+    if(state.externalEvents.length){
+      const previousCount=state.events.length;
+      state.events=dedupeCalendarMatches(state.events,state.externalEvents);
+      if(state.events.length!==previousCount){
+        state.candidates=buildCandidates(state.events);
+        state.coupon=buildCoupon(state.settings.strategy).picks;
+        if(!state.aiCoupon||!state.aiCoupon.length){try{composeTicketiaCoupon(false);}catch{}}
+        ensureDailyPicks(); ensureDurationCoupons(); runAutoValidation();
+      }
+    }
     await refreshLive();
     if(!state.results||state.results.length<10){ try{ state.results=await loadResults(7); }catch{} }
     checkCombiResults();
@@ -14253,7 +13518,7 @@ async function refresh(force=false){
     rerenderLight();
   }catch(e){
     if(token!==state.refreshToken) return;
-    if(!hydrateRealSnapshotFallback()){ state.error=e.message||'Erreur inconnue'; } else { state.error=null; }
+    state.error=e.message||'Erreur inconnue';
     setProgress('Terminé',100); hideProgress();
     rerenderLight();
   }finally{
@@ -14357,7 +13622,7 @@ async function resolveTeam(slug,name){
   teamIdsCache.set(key,out);
   return out;
 }
-function parseScheduleEvents(events,teamName){
+function parseScheduleEvents(events,teamName,slug){
   const out=[];
   for(const e of (events||[])){
     const c=(e.competitions||[])[0]; if(!c) continue;
@@ -14375,7 +13640,7 @@ function parseScheduleEvents(events,teamName){
     const gf=isHome?hs:as, ga=isHome?as:hs;
     out.push({id:e.id,date:e.date||c.date||new Date().toISOString(),
       opponent:isHome?aName:hName, venue:isHome?'D':'E',gf,ga,
-      points:gf>ga?3:gf===ga?1:0,status:'finished',source:'espn-team'});
+      points:gf>ga?3:gf===ga?1:0,status:'finished',source:'espn-team',slug});
   }
   return out.sort((a,b)=>new Date(b.date)-new Date(a.date));
 }
@@ -14385,7 +13650,7 @@ async function fetchTeamSchedule(slug,teamId,teamName){
   try{
     const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/teams/'+teamId+'/schedule';
     const j=await getJSON(url,'espn');
-    const rows=parseScheduleEvents(j.events||[],teamName);
+    const rows=parseScheduleEvents(j.events||[],teamName,slug);
     teamScheduleCache.set(key,rows);
     return rows;
   }catch(e){
@@ -15826,6 +15091,202 @@ function tickMatchClocks(){
     if(el.textContent!==value) el.textContent=value;
   });
 }
+const shotStatsCache=new Map();
+const shotStatsInflight=new Map();
+function shotStatNumber(value){
+  if(value===null||value===undefined||String(value).trim()==='')return null;
+  const n=Number(String(value).replace(',','.').replace(/[^0-9.-]/g,''));
+  return Number.isFinite(n)?n:null;
+}
+function readShotMetric(team,kind){
+  const stats=Array.isArray(team?.statistics)?team.statistics:[];
+  const aliases=kind==='shots'?new Set(['totalshots','shots','shotattempts']):new Set(['shotsontarget','shotsongoal','shotsontarget']);
+  const row=stats.find(x=>aliases.has(String(x?.name||x?.label||x?.displayName||x?.abbreviation||'').toLowerCase().replace(/[^a-z]/g,'')));
+  return row?shotStatNumber(row.displayValue??row.value??row.rawValue):null;
+}
+function parseESPNShotStats(summary){
+  const teams=summary?.boxscore?.teams||[];
+  const home=teams.find(x=>x.homeAway==='home'),away=teams.find(x=>x.homeAway==='away');
+  if(!home||!away) return null;
+  const side=t=>({id:String(t.team?.id||''),name:t.team?.displayName||t.team?.name||'',shots:readShotMetric(t,'shots'),onTarget:readShotMetric(t,'target')});
+  const result={home:side(home),away:side(away)};
+  return (result.home.shots!==null||result.home.onTarget!==null||result.away.shots!==null||result.away.onTarget!==null)?result:null;
+}
+async function fetchESPNShotStats(eventId,slug,ttlMs=60*60*1000){
+  const key='espn:'+String(eventId)+'|'+String(slug||'');
+  const cached=shotStatsCache.get(key);
+  if(cached&&cached.expires>Date.now()) return cached.value;
+  if(shotStatsInflight.has(key)) return shotStatsInflight.get(key);
+  const job=(async()=>{
+    try{
+      if(!eventId||!slug) return null;
+      const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(slug)+'/summary?event='+encodeURIComponent(eventId);
+      const result=parseESPNShotStats(await getJSON(url,'espn','',{timeout:8000}));
+      shotStatsCache.set(key,{value:result,expires:Date.now()+(result?ttlMs:Math.min(ttlMs,5*60*1000))});
+      if(shotStatsCache.size>120) shotStatsCache.delete(shotStatsCache.keys().next().value);
+      return result;
+    }catch{shotStatsCache.set(key,{value:null,expires:Date.now()+5*60*1000});return null;}
+    finally{shotStatsInflight.delete(key);}
+  })();
+  shotStatsInflight.set(key,job);return job;
+}
+async function fetchApiFootballShotStats(match){
+  const id=String(match?.id||'').replace(/^ap-/,'');
+  const key=String(state.settings?.keys?.apiFootball||'').trim();
+  if(!/^\d+$/.test(id)||!key) return null;
+  try{
+    const url='https://v3.football.api-sports.io/fixtures/statistics?fixture='+encodeURIComponent(id);
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),NET_TIMEOUT_MS);
+    const headers={Accept:'application/json'};
+    if(state.useProxy)headers['x-api-key']=key;else headers['x-apisports-key']=key;
+    let response;
+    try{response=await fetch(proxyUrl(url,'apisports',key),{headers,cache:'no-store',signal:controller.signal});}
+    finally{clearTimeout(timer);}
+    if(!response.ok) return null;
+    const data=await response.json();
+    const rows=data.response||[];
+    const sideFor=name=>{
+      const team=rows.find(r=>normTeamName(r.team?.name)===normTeamName(name));
+      const stats=team?.statistics||[];
+      const find=labels=>stats.find(x=>labels.includes(String(x.type||'').toLowerCase()));
+      return {name,shots:shotStatNumber(find(['total shots'])?.value),onTarget:shotStatNumber(find(['shots on goal','shots on target'])?.value)};
+    };
+    const result={home:sideFor(match.home),away:sideFor(match.away)};
+    return result.home.shots!==null||result.home.onTarget!==null||result.away.shots!==null||result.away.onTarget!==null?result:null;
+  }catch{return null;}
+}
+async function fetchMatchShotStats(match){
+  if(String(match?.id||'').startsWith('ap-')) return fetchApiFootballShotStats(match);
+  if(match?.source!=='espn') return null;
+  return fetchESPNShotStats(match.id,match.slug||guessSlugFromLeague(match.league),match.status==='live'?25*1000:60*60*1000);
+}
+function poissonShotCdf(max,lambda){
+  if(max<0)return 0;
+  let term=Math.exp(-lambda),sum=term;
+  for(let i=1;i<=Math.floor(max);i++){term*=lambda/i;sum+=term;}
+  return clamp(sum,0,1);
+}
+function shotPrediction(lambda,maxLine){
+  if(!(lambda>0))return null;
+  let best=null;
+  for(let n=0.5;n<=maxLine;n+=1){
+    const over=1-poissonShotCdf(Math.floor(n),lambda);
+    for(const pick of [{side:'Plus',p:over},{side:'Moins',p:1-over}]){
+      if(pick.p<0.60||pick.p>0.86)continue;
+      const score=Math.abs(pick.p-0.69);
+      if(!best||score<best.score)best={side:pick.side,line:n,p:pick.p,score};
+    }
+  }
+  return best;
+}
+function shotExpectedRange(lambda){
+  let low=0,high=40;
+  while(low<high){const mid=(low+high)>>1;if(poissonShotCdf(mid,lambda)>=0.10)high=mid;else low=mid+1;}
+  const lo=low;low=0;high=40;
+  while(low<high){const mid=(low+high)>>1;if(poissonShotCdf(mid,lambda)>=0.90)high=mid;else low=mid+1;}
+  return [lo,low];
+}
+function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
+  const teamKey=normTeamName(teamName),cutoff=Date.parse(match.kickoff||'');
+  const forRows=[],againstRows=[];
+  for(const row of records){
+    const when=Date.parse(row.row.date||'');
+    if(row.row.id===String(match.id)||Number.isFinite(cutoff)&&Number.isFinite(when)&&when>=cutoff)continue;
+    if(!row.stats)continue;
+    const isHome=String(row.stats.home.id)===String(teamId)&&teamId||normTeamName(row.stats.home.name)===teamKey;
+    const isAway=String(row.stats.away.id)===String(teamId)&&teamId||normTeamName(row.stats.away.name)===teamKey;
+    const ours=isHome?row.stats.home:isAway?row.stats.away:null;
+    const opp=isHome?row.stats.away:isAway?row.stats.home:null;
+    if(!ours)continue;
+    if(ours.shots!==null)forRows.push(ours.shots);
+    if(opp?.shots!==null)againstRows.push(opp.shots);
+  }
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const baseFor=avg(forRows),baseAgainst=avg(againstRows);
+  if(baseFor===null)return {available:false,samples:forRows.length,actual:actual?.[side]||null};
+  let total=clamp(baseAgainst===null?baseFor:baseFor*0.58+baseAgainst*0.42,2,32);
+  const targetRows=[];
+  for(const row of records){
+    const when=Date.parse(row.row.date||'');
+    if(row.row.id===String(match.id)||Number.isFinite(cutoff)&&Number.isFinite(when)&&when>=cutoff||!row.stats)continue;
+    const isHome=(String(row.stats.home.id)===String(teamId)&&!!teamId)||normTeamName(row.stats.home.name)===teamKey;
+    const isAway=(String(row.stats.away.id)===String(teamId)&&!!teamId)||normTeamName(row.stats.away.name)===teamKey;
+    const ours=isHome?row.stats.home:isAway?row.stats.away:null;
+    if(ours?.onTarget!==null&&ours?.onTarget!==undefined)targetRows.push(ours.onTarget);
+  }
+  const targetFor=avg(targetRows);
+  let target=targetFor===null?null:clamp(targetFor,0.5,12);
+  const live=match.status==='live'&&actual?.[side];
+  if(live){
+    const elapsed=String(match.statusName||'')==='STATUS_HALFTIME'?45:clamp(Number(match.minuteNum)||parseInt(String(match.minute||'').match(/\d+/)?.[0]||'0',10),1,90);
+    const pace=(current,base)=>current!==null&&elapsed>=8?clamp((current/elapsed*90)*0.55+base*0.45,current,35):base;
+    if(actual[side].shots!==null)total=pace(actual[side].shots,total);
+    if(target!==null&&actual[side].onTarget!==null)target=pace(actual[side].onTarget,target);
+  }
+  return {available:true,samples:forRows.length,avgFor:baseFor,avgAgainst:baseAgainst,total,target,actual:actual?.[side]||null,
+    totalPick:shotPrediction(total,25),targetPick:target===null?null:shotPrediction(target,12),range:shotExpectedRange(total)};
+}
+async function buildShotAnalysis(match){
+  let actual=null;
+  if(match.status==='live'||match.status==='finished') actual=await fetchMatchShotStats(match);
+  const slug=match.slug||guessSlugFromLeague(match.league)||'';
+  try{await ensureTeamForm(match);}catch{}
+  const cutoff=Date.parse(match.kickoff||'');
+  const collect=name=>(state.teamForm?.[normTeamName(name)]||[]).filter(x=>x.status==='finished'&&(!Number.isFinite(cutoff)||Date.parse(x.date||'')<cutoff)).slice(0,4);
+  const homeRows=collect(match.home),awayRows=collect(match.away);
+  const events=new Map();
+  for(const row of [...homeRows,...awayRows])if(row.id)events.set(String(row.id),{row,slug:row.slug||slug});
+  const items=await mapLimit([...events.values()],3,async item=>({row:item.row,stats:await fetchESPNShotStats(item.row.id,item.slug)}));
+  const actualStats=actual||null;
+  return {
+    home:shotTeamModel(match.home,match.homeId,match.away,match,items,actualStats,'home'),
+    away:shotTeamModel(match.away,match.awayId,match.home,match,items,actualStats,'away'),
+    actualAvailable:!!actualStats,source:actualStats?'ESPN / API-Football':'Historique ESPN',
+    historyEvents:events.size
+  };
+}
+const shotAnalysisInflight=new Map();
+function ensureShotAnalysis(match,force=false){
+  if(!match)return Promise.resolve(null);
+  const id=String(match.id||'');
+  if(!id)return Promise.resolve(null);
+  state.shotAnalysis=state.shotAnalysis||{};
+  state.shotAnalysisLoading=state.shotAnalysisLoading||{};
+  if(force)delete state.shotAnalysis[id];
+  if(state.shotAnalysis[id])return Promise.resolve(state.shotAnalysis[id]);
+  if(shotAnalysisInflight.has(id))return shotAnalysisInflight.get(id);
+  state.shotAnalysisLoading[id]=true;
+  const job=buildShotAnalysis(match).then(result=>{
+    state.shotAnalysis[id]=result;
+    return result;
+  }).catch(error=>{
+    state.shotAnalysis[id]={error:'Impossible de calculer les tirs pour le moment : '+String(error?.message||error)};
+    return state.shotAnalysis[id];
+  }).finally(()=>{
+    delete state.shotAnalysisLoading[id];
+    shotAnalysisInflight.delete(id);
+    if(state.activeView==='match'&&String(state.matchId)===id)rerenderImmediate();
+  });
+  shotAnalysisInflight.set(id,job);
+  return job;
+}
+function renderShotPick(pick){
+  return pick?'<b>'+pick.side+' de '+pick.line.toFixed(1)+' tirs</b> · '+Math.round(pick.p*100)+' % modèle':'Pas de ligne assez robuste à proposer';
+}
+function renderShotsTab(match){
+  const id=String(match.id),result=state.shotAnalysis?.[id];
+  if(state.shotAnalysisLoading?.[id])return '<div class="card"><div class="empty">🔄 Analyse des tirs : récupération des statistiques ESPN et des derniers matchs des deux équipes…</div></div>';
+  if(!result)return '<div class="card"><div class="card-head"><div><h2>🎯 Tirs vers le but · analyse IA</h2><p>Prévision des tirs cadrés pour chaque équipe et probabilité estimée pour une ligne Plus/Moins.</p></div></div><div class="alert info">Calcul lancé à l’ouverture de cet onglet. Aucune statistique n’est inventée : s’il manque des données de tirs, l’application l’indiquera.</div></div>';
+  if(result.error)return '<div class="card"><div class="alert info">'+esc(result.error)+'</div><button class="btn btn-sm" data-action="shots-retry">Réessayer</button></div>';
+  const sideCard=(name,data)=>'<div class="card"><h3>'+esc(name)+'</h3>'+(data.available?
+    (data.target!==null?'<p><b>🎯 Tirs vers le but prévus :</b> '+data.target.toFixed(1)+' tirs cadrés en moyenne</p>':'<p class="muted">Prévision des tirs cadrés indisponible : historique insuffisant.</p>')+
+    (data.targetPick?'<p><b>Pronostic tirs cadrés :</b> '+data.targetPick.side+' de '+data.targetPick.line.toFixed(1)+' · <b>probabilité estimée '+Math.round(data.targetPick.p*100)+' %</b></p>':'<p class="muted">Pas de ligne de tirs cadrés assez robuste à proposer.</p>')+
+    '<details><summary>Voir aussi les tirs totaux</summary><p><b>Tirs totaux prévus :</b> '+data.total.toFixed(1)+' · fourchette habituelle '+data.range[0]+'–'+data.range[1]+'</p><p><b>Pronostic tirs totaux :</b> '+renderShotPick(data.totalPick)+'</p></details>'+
+    '<small>Basé sur '+data.samples+' match(s) récent(s) exploitables.</small>' : '<p class="muted">Historique de tirs insuffisant pour établir une prévision fiable.</p>')+
+    (data.actual?'<div class="alert info" style="margin-top:8px">Observé'+(match.status==='live'?' en direct':' sur ce match')+' : '+(data.actual.shots===null?'—':data.actual.shots)+' tirs, '+(data.actual.onTarget===null?'—':data.actual.onTarget)+' cadrés.</div>':'')+'</div>';
+  return '<div class="card"><div class="card-head"><div><h2>🎯 Tirs vers le but · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévision recalée sur le rythme du direct.':'')+'</p></div></div><div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives d’un modèle de Poisson appliqué aux moyennes récentes disponibles, pas des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
+}
+
 function renderMatchDetail(){
   const base=findMatchAny(state.matchId);
   const latest=base&&(state.liveMatches||[]).find(x=>String(x.id)===String(base.id)||sameMatchLoose(x,base));
@@ -15886,7 +15347,8 @@ function renderMatchDetail(){
     renderAnalysisModels(analysisCtx)+
     '<div class="card"><div class="card-head"><div><h2>🌐 Sites fiables pour vérifier</h2><p>Ouvre des sites externes indépendants pour comparer l’analyse. L’application ne copie pas leurs données.</p></div></div>'+
       renderExternalSites(m)+
-      '<p class="note">Aucun de ces sites n’est affilié à SafePick et aucun ne garantit un résultat. Comparez toujours plusieurs sources avant de décider.</p></div>') : '');
+      '<p class="note">Aucun de ces sites n’est affilié à SafePick et aucun ne garantit un résultat. Comparez toujours plusieurs sources avant de décider.</p></div>') : '')
+    +((state.matchDetailTab||'pronostics')==='shots' ? renderShotsTab(m) : '');
 }
 function openMatchDetail(id){
   if(!id) return;
@@ -15956,7 +15418,7 @@ function diagnostic(){
   const d=state.diagnostic||{};
   const rows=Object.entries(d).map(([k,v])=>'<div class="row"><div class="row-main"><b>'+esc(k)+'</b><span>'+esc(v.message)+'</span></div><div class="row-side"><span class="'+(v.ok?'positive':'negative')+'">'+(v.ok?'OK':'ÉCHEC')+'</span></div></div>').join('');
   openModal('<h3>🩺 Diagnostic des sources</h3><p class="muted small">État des sources, du proxy local et tests des fournisseurs.</p>'+
-    '<dl class="kv" style="margin-top:10px"><dt>Proxy</dt><dd>'+(state.useProxy?'Actif':'Direct')+'</dd><dt>Relais CORS</dt><dd>'+esc(state._relayUsed?('Secours actif : '+state._relayUsed):'Non utilisé (connexion directe OK)')+'</dd><dt>Cotes détaillées</dt><dd>'+(state.softCoreOddsFails?esc(state.softCoreOddsFails+' requête(s) en retard — réessai automatique, cotes du site actives'):'0 incident')+'</dd><dt>Flux secondaire</dt><dd>'+esc((state.liveSources&&(state.liveSources.secondary||(state.liveSources.fotmobOk?'FotMob':'—'))))+(state.liveSources&&state.liveSources.fotmobError?' (FotMob: '+esc(String(state.liveSources.fotmobError).slice(0,90))+')':'')+'</dd><dt>Source</dt><dd>'+esc(providerLabel())+'</dd><dt>Matchs</dt><dd>'+state.events.length+'</dd><dt>Marchés</dt><dd>'+state.candidates.length+'</dd><dt>Live</dt><dd>'+state.liveMatches.length+'</dd></dl>'+
+    '<dl class="kv" style="margin-top:10px"><dt>Proxy</dt><dd>'+(state.useProxy?'Actif':'Direct')+'</dd><dt>Repli ESPN</dt><dd>'+esc(state._netVia==='JSONP (sans CORS)'?'JSONP direct ESPN':'Non utilisé')+'</dd><dt>Cotes détaillées</dt><dd>'+(state.softCoreOddsFails?esc(state.softCoreOddsFails+' requête(s) en retard — réessai automatique, cotes du site actives'):'0 incident')+'</dd><dt>Flux secondaire</dt><dd>'+esc((state.liveSources&&(state.liveSources.secondary||(state.liveSources.fotmobOk?'FotMob':'—'))))+(state.liveSources&&state.liveSources.fotmobError?' (FotMob: '+esc(String(state.liveSources.fotmobError).slice(0,90))+')':'')+'</dd><dt>Source</dt><dd>'+esc(providerLabel())+'</dd><dt>Matchs</dt><dd>'+state.events.length+'</dd><dt>Marchés</dt><dd>'+state.candidates.length+'</dd><dt>Live</dt><dd>'+state.liveMatches.length+'</dd></dl>'+
     '<div class="btn-row" style="margin-top:11px">'+
       '<button class="btn btn-sm" data-action="test-key" data-provider="espn">Tester ESPN</button>'+
       '<button class="btn btn-sm" data-action="test-key" data-provider="football-data">Tester FootballData.io</button>'+
@@ -16102,7 +15564,7 @@ async function testProvider(provider){
   if(provider==='espn') url='https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates='+ymdCompact(today);
   else if(provider==='football-data') url='https://api.football-data.org/v4/competitions/PL/standings';
   else if(provider==='apisports') url='https://v3.football.api-sports.io/status';
-  else if(provider==='allsports') url='https://apiv2.allsportsapi.com/football/?met=Countries';
+  else if(provider==='allsports') url='https://apiv2.allsportsapi.com/football/?met=Countries&APIkey='+encodeURIComponent(apiKeyFor(provider));
   try{
     await getJSON(url,provider,key);
     state.diagnostic[provider]={ok:true,message:'Réponse reçue · '+fmtClock(new Date())};
@@ -16166,32 +15628,6 @@ async function handleClick(e){
       case 'results-ticker-refresh': if(resultsTickerSettle(true)) { renderResultsTicker(); toast('📜 Résultats des coupons actualisés.'); } else { toast('📜 Aucune archive de coupon à vérifier pour l’instant.'); } break;
       case 'coach-optimize-ai': optimizeCouponWeakestLeg('ai'); break;
       case 'coach-optimize-combine': optimizeCouponWeakestLeg('combine'); break;
-      case 'gh-auto-improve': await runAutoImprovementPass({ silent: false }); break;
-      case 'gh-auto-deploy': await deployToGitHubPagesAuto(); break;
-      case 'gh-copy-pages-url': {
-        const u = state.settings.ghPagesUrl || (state.settings.ghOwner ? ('https://' + state.settings.ghOwner + '.github.io/' + (state.settings.ghRepo || 'safepick') + '/') : location.href);
-        try{ await navigator.clipboard.writeText(u); toast('📋 Lien HTTPS copié : ' + u); }catch{ toast('ℹ️ Lien : ' + u); }
-        break;
-      }
-      case 'gh-share-pages-wa': {
-        const u = state.settings.ghPagesUrl || (state.settings.ghOwner ? ('https://' + state.settings.ghOwner + '.github.io/' + (state.settings.ghRepo || 'safepick') + '/') : location.href);
-        const msg = '🚀 Ouvre SafePick ULTRA (Application PWA IA & Direct sans blocage) :\n' + u + '\n📲 Puis touche « Ajouter à l’écran d’accueil » !';
-        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-        break;
-      }
-      case 'gh-sync-snapshot': {
-        toast('⚡ Lecture du snapshot Cloud…');
-        const ok = await loadCloudSnapshotFast();
-        if(ok){ toast('✅ Snapshot GitHub Cloud chargé ('+state.events.length+' matchs via '+(state._cloudSnapshotVia||'Cloud')+') !'); rerenderImmediate(); }
-        else { toast('ℹ️ Aucun fichier ./data/snapshot.json détecté : actualisation directe ESPN…'); refresh(true); }
-        break;
-      }
-      case 'gh-dl-workflow':
-        downloadText('deploy-pages.yml', githubWorkflowYaml(), 'text/yaml;charset=utf-8');
-        toast('⬇ Workflow GitHub Actions téléchargé (à placer dans .github/workflows/deploy-pages.yml).'); break;
-      case 'gh-dl-manifest':
-        downloadText('manifest.webmanifest', manifestJson(), 'application/manifest+json');
-        toast('⬇ manifest.webmanifest téléchargé.'); break;
       case 'gh-gist-push': await githubGistPush({ silent: false }); break;
       case 'gh-gist-pull': await githubGistPull({ silent: false }); break;
       case 'gh-export-json':
@@ -16202,8 +15638,17 @@ async function handleClick(e){
         if(inp) inp.click();
         break;
       }
-      case 'match-detail-tab':
-        state.matchDetailTab=el.dataset.tab||'pronostics'; rerenderImmediate(); break;
+      case 'match-detail-tab': {
+        state.matchDetailTab=el.dataset.tab||'pronostics';
+        rerenderImmediate();
+        if(state.matchDetailTab==='shots') ensureShotAnalysis(findMatchAny(state.matchId));
+        break;
+      }
+      case 'shots-retry': {
+        const current=findMatchAny(state.matchId);
+        if(current)ensureShotAnalysis(current,true);
+        break;
+      }
       case 'toggle-quick-guide':
         state.hideQuickGuide=!state.hideQuickGuide; rerenderImmediate(); break;
       case 'toggle-adv-accueil':
@@ -16836,24 +16281,6 @@ function bindStatic(){
   document.addEventListener('pointerdown',()=>{ unlockGoalAudio(); unlockLiveCouponAudio(); try{ Voice.unlock(); }catch{} },{passive:true});
 }
 
-function scheduleStartupBackgroundWork(){
-  const run=()=>{
-    if(document.hidden) return;
-    if(state.settings?.ghAutoOptimize !== false){
-      runAutoImprovementPass({ silent:true, skipCloudReload:!!state._cloudSnapshotAt }).catch(()=>{});
-    } else if(state.settings?.ghAutoSync !== false && (state.settings?.ghToken || state.settings?.ghGistId)){
-      githubGistPull({ silent:true }).catch(()=>{});
-    }
-  };
-  try{
-    if(typeof window.requestIdleCallback==='function'){
-      window.requestIdleCallback(run,{timeout:12000});
-      return;
-    }
-  }catch{}
-  setTimeout(run,8000);
-}
-
 (async function init(){
   loadSettings(); loadDaily(); loadLocalArrays();
   setTheme(state.settings.theme||'dark');
@@ -16862,7 +16289,6 @@ function scheduleStartupBackgroundWork(){
   { const _h=(location.hash||'').replace('#',''); if(_h==='combi'||_h==='alerts'){ state.settings.liveTab='alerts'; state.activeView='live'; } else if(_h==='cpl'){ state.settings.liveTab='coupons'; state.activeView='live'; } else if(_h==='upcoming'||_h==='mopt'){ state.settings.calendarTab=_h==='mopt'?'options':'upcoming'; state.activeView='today'; } else if(_h&&VIEWS.some(v=>v[0]===_h)) state.activeView=_h; }
 
   state.quickStart=true;
-  hydrateRealSnapshotFallback();
   try{
     if(typeof window.requestIdleCallback==='function') window.requestIdleCallback(()=>{try{runAutoValidation();}catch{}},{timeout:2500});
     else setTimeout(()=>{try{runAutoValidation();}catch{}},1000);
@@ -16872,11 +16298,12 @@ function scheduleStartupBackgroundWork(){
   setupVoiceEngine();
   loadHostedConfig();
   setupInstallPrompt();
+  setupCloudAutoPilotLoop();
+  if(state.settings?.ghAutoSync!==false&&(state.settings?.ghToken||state.settings?.ghGistId)) githubGistPull({silent:true}).then(ok=>{if(ok)rerenderLight();});
   setupBackgroundAlerts();
   state.quickStart=false;
 
   const _inSandboxIframe=(()=>{ try{ return window.parent!==window && (window.origin==='null'||location.protocol==='about:'||location.protocol==='data:'); }catch{ return true; } })();
-  setupCloudAutoPilotLoop();
   setInterval(tickMatchClocks,5000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tickMatchClocks(); });
   // Bandeau des résultats : première peinture immédiate puis vérification toutes les 30 s.
@@ -16886,14 +16313,10 @@ function scheduleStartupBackgroundWork(){
   setInterval(()=>{ try{ resultsTickerScan(); }catch{} },30000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ try{ resultsTickerScan(); }catch{} } });
   if(!_inSandboxIframe){
-    const [cloudOk, proxyOk] = await Promise.all([loadCloudSnapshotFast(), detectProxy()]);
-    state.useProxy = !!proxyOk;
-    if(cloudOk) rerenderLight();
+    state.useProxy = !!(await detectProxy());
     setupLiveAutoRefresh();
     setupResultsAutoRefresh();
-    refresh(false).finally(scheduleStartupBackgroundWork);
-  } else {
-    scheduleStartupBackgroundWork();
+    refresh(false);
   }
 })();
 
