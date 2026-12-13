@@ -7900,6 +7900,31 @@ function renderValidationTable(){
         '<td class="num">'+esc(score)+'</td><td>'+badge+'</td><td class="small muted">'+(predictionPhase(v)==='live'?'<span class="badge red">Live</span> ':'<span class="badge blue">Avant-match</span> ')+esc(v.slot||'Auto')+'</td></tr>';
     }).join('')+'</tbody></table></div>';
 }
+// Classement descriptif local : on ne classe jamais un marché sur quelques succès isolés.
+function historicalMarketRanking(entries, minimum=30){
+  const unique=new Map();
+  for(const v of entries||[]){
+    const archived=Date.parse(v?.archivedAt||''), kickoff=Date.parse(v?.kickoff||'');
+    if(!v||predictionPhase(v)!=='prematch'||!['win','loss'].includes(v.result)||!v.market||!v.score||
+       !Number.isFinite(archived)||!Number.isFinite(kickoff)||archived>=kickoff||
+       !(v.eventId||v.matchId)||!(v.key||v.label)) continue;
+    const sig=predictionSig(v),prev=unique.get(sig);
+    if(!prev||archived<Date.parse(prev.archivedAt))unique.set(sig,v);
+  }
+  const groups=new Map();
+  for(const v of unique.values()){
+    const name=String(v.market).trim(); if(!name)continue;
+    const g=groups.get(name)||{market:name,n:0,wins:0};
+    g.n++; if(v.result==='win')g.wins++; groups.set(name,g);
+  }
+  return [...groups.values()].filter(g=>g.n>=minimum).map(g=>({...g,hit:g.wins/g.n,interval:wilsonInterval(g.wins,g.n)}))
+    .sort((a,b)=>b.interval.low-a.interval.low||b.n-a.n);
+}
+function renderHistoricalMarketRanking(){
+  const rows=historicalMarketRanking(state.validation);
+  const body=rows.length?'<div class="table-wrap"><table><thead><tr><th>Marché</th><th>Gagnés / résultats</th><th>Réussite observée</th><th>Intervalle indicatif 95 %</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.market)+'</td><td>'+r.wins+' / '+r.n+'</td><td>'+fmtPct(r.hit)+'</td><td>'+fmtPct(r.interval.low)+' – '+fmtPct(r.interval.high)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Pas encore de classement : il faut au moins 30 pronostics avant-match distincts et évalués pour un même marché.</div>';
+  return '<section class="card"><h2>📊 Marchés : résultats de votre historique</h2><p>Classement indicatif par borne basse de l’intervalle de Wilson, pas une garantie de gain. Il repose uniquement sur les pronostics archivés dans ce navigateur, avant le coup d’envoi, et évalués automatiquement avec un score disponible.</p>'+body+'<p class="note">Les sélections non vérifiables, en attente et en direct sont exclues. Une fréquence élevée ne prouve ni rentabilité ni taux futur : cotes, marge et biais de sélection comptent. Les marchés de tirs ne sont pas évalués sans statistiques de tirs fiables. 18+ · aucun gain garanti.</p></section>';
+}
 function renderFiabAuto(){
   const report=computeFiabReport();
   const q=fiabQuality(report);
@@ -7938,7 +7963,7 @@ function renderFiabAuto(){
         '<td class="num">'+(sl.hit!==null?fmtPct(sl.hit):'—')+'</td></tr>').join('')+
     '</tbody></table></div>'
     :'<div class="empty">Les sources automatiques apparaîtront après le premier chargement.</div>';
-  return renderPredictionReliabilitySummary()+'<div class="card"><div class="card-head"><div><h2>🎯 Fiabilité — validation automatique</h2>'+
+  return renderPredictionReliabilitySummary()+renderHistoricalMarketRanking()+'<div class="card"><div class="card-head"><div><h2>🎯 Fiabilité — validation automatique</h2>'+
       '<p>Les pronostics sont confrontés aux scores finaux afin de mesurer les erreurs et la calibration; cela ne permet pas de connaître avec certitude le prochain résultat.</p></div>'+
       '<span class="badge green">🤖 AUTO</span></div>'+
     '<div class="auto-banner">✅ Aucune saisie manuelle : archivage automatique des coupons du jour, des 2 sûrs du jour, des coupons durée et des meilleures analyses · résolution automatique des scores · recalcul de la calibration à chaque actualisation.</div>'+
