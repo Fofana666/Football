@@ -1992,7 +1992,7 @@ header.topbar{display:flex!important;position:relative;z-index:20;margin:0 0 12p
     <div class="top-actions">
       <span class="pill click" id="statusPill" title="Diagnostic"><span class="dot wait" id="statusDot"></span><span id="statusText">Connexion…</span></span>
       <span class="free-badge" id="authSlot">🔓 Accès libre</span>
-      <button class="icon-btn" id="dailyBtn" title="🎯 2 sûrs du jour — rappel WhatsApp">🎯</button>
+      <button class="icon-btn" id="dailyBtn" title="🎯 Sélections du jour — rappel WhatsApp">🎯</button>
       <button class="icon-btn" id="searchBtn" title="Recherche globale (Ctrl+K)">🔍</button>
       <button class="icon-btn" id="themeBtn" title="Thème clair / sombre">☀️</button>
       <button class="icon-btn" id="shareBtn" title="Partager">📤</button>
@@ -2116,7 +2116,7 @@ const VIEWS = [
   ['sports','📅 Autres sports'], ['prolifick','🎯 Prédictions'], ['coachia','🧠 Coach IA'], ['github','💾 Sauvegarde'], ['glace','🏒 Hockey'], ['basket','🏀 Basket'], ['nfl','🏈 NFL'], ['mlb','⚾ Baseball']
 ];
 const STRATEGIES = [
-  ['diamant','💎 Diamant · modèle'], ['treshaute','💎 Très haute · modèle'], ['auto','Automatique'], ['ultrasur','🔒 Ultra sûr'], ['blocs','🧱 Sûrs / Moins sûrs'],
+  ['diamant','💎 Diamant · modèle'], ['treshaute','💎 Très haute · modèle'], ['auto','Automatique'], ['ultrasur','🔒 Seuil modèle 85 %'], ['blocs','🧱 Sûrs / Moins sûrs'],
   ['proba','📊 Proba 30→90 %'], ['classement','🏆 Classement (40)'], ['direct','🔴 En direct'],
   ['ultra80','💎 80 %+'], ['ultra75','🛡️ 75 %+'], ['jour','📅 Jour'],
   ['cotes234','🎯 Cotes 2 / 3 / 4'], ['taux35','Taux mini 35 %'], ['taux40','Taux mini 40 %'],
@@ -2861,7 +2861,7 @@ function ensureDailyPicks(force=false){
 function dailyMessage(){
   const picks=ensureDailyPicks();
   const lines=[
-    '🎯 *SAFEPICK — 2 SÛRS DU JOUR*',
+    '🎯 *SAFEPICK — SÉLECTIONS DU JOUR*',
     '📅 '+abidjanDateLong()+' (Abidjan)',
     ''
   ];
@@ -2902,8 +2902,8 @@ function renderDailyCard(inModal=false){
   const status=perm==='granted'?'🔔 Notifications activées':perm==='denied'?'🔕 Notifications bloquées':'🔔 Autoriser le rappel';
   const target=Number(s.dailyTargetOdds)||2.00;
   return '<div class="card daily-card">'+
-    '<div class="card-head"><div><h2>🎯 Coupon combiné avant match — côte 2 sûr</h2>'+
-      '<p>2 sélections sûres du <b>'+esc(todayLabel())+'</b> — matchs d’avant match (pas encore en direct) · '+esc(abidjanDateLong())+'</p></div>'+
+    '<div class="card-head"><div><h2>🎯 Coupon indicatif avant match — cote cible 2</h2>'+
+      '<p>2 sélections indicatives du <b>'+esc(todayLabel())+'</b> — matchs d’avant match (pas encore en direct) · '+esc(abidjanDateLong())+'</p></div>'+
       '<span class="badge green">🔄 AUTO</span></div>'+
     '<div class="daily-summary">'+
       '<div><span>Cote cible</span><strong>'+fmtOdds(target)+'</strong></div>'+
@@ -2961,7 +2961,7 @@ function checkDailyReminder(force=false){
   let notified=false;
   if('Notification' in window && Notification.permission==='granted'){
     try{
-      const n=new Notification('🎯 SafePick — 2 sûrs du jour',{
+      const n=new Notification('🎯 SafePick — sélections du jour',{
         body:'Vos 2 sélections sont prêtes. Touchez pour ouvrir WhatsApp.',
         tag:'safepick-daily-'+today, requireInteraction:true
       });
@@ -2969,7 +2969,7 @@ function checkDailyReminder(force=false){
       notified=true;
     }catch{}
   }
-  toast(notified?'🔔 Rappel 2 sûrs du jour affiché.':'🎯 2 sûrs du jour prêts — autorisez les notifications ou partagez sur WhatsApp.');
+  toast(notified?'🔔 Rappel des sélections du jour affiché.':'🎯 Sélections du jour prêtes — autorisez les notifications ou partagez sur WhatsApp.');
   if(state.activeView==='dashboard') renderView('dashboard');
 }
 function testDailyReminder(){ checkDailyReminder(true); }
@@ -2993,7 +2993,7 @@ function renderDailySettingsCard(){
   const s=state.settings;
   const perm=('Notification' in window)?Notification.permission:'unsupported';
   const permText=perm==='granted'?'Notifications autorisées':perm==='denied'?'Notifications bloquées par le navigateur':'Notifications non encore autorisées';
-  return '<div class="card"><div class="card-head"><div><h2>🎯 2 sûrs du jour — WhatsApp</h2>'+
+  return '<div class="card"><div class="card-head"><div><h2>🎯 Sélections du jour — WhatsApp</h2>'+
     '<p>Génération automatique quotidienne et rappel vers '+esc(s.dailyWhatsappNumber||'WhatsApp')+'.</p></div>'+
     '<span class="badge green">🔄 AUTO</span></div>'+
     '<div class="form-grid">'+
@@ -6219,7 +6219,7 @@ function buildCoupon(strategy,opts={}){
   switch(s){
     case 'diamant': floor=0.88; label='💎 Diamant (≥ 88 %) — Très haute prob.'; break;
     case 'treshaute': floor=0.90; label='💎 Très haute (≥ 90 %) — filtre extrême'; break;
-    case 'ultrasur': floor=0.85; label='Ultra sûr (≥ 85 %)'; break;
+    case 'ultrasur': floor=0.85; label='Seuil modèle ≥ 85 % (non garanti)'; break;
     case 'ultra80': floor=0.80; label='80 %+'; break;
     case 'ultra75': floor=0.75; label='75 %+'; break;
     case 'ultra90': floor=0.88; label='Ultra 88 %+'; break;
@@ -10001,7 +10001,7 @@ function manualShotAdd(){
   rerenderImmediate();
 }
 function renderCouponIA(){
-  return renderAutomaticShotsCoupon()+renderManualShotsCoupon()+renderTicketiaView();
+  return renderAutomaticShotsCoupon()+renderTicketiaView();
 }
 function renderAnalyseHub(){
   const list=superAnalysisMatchList();
@@ -15336,9 +15336,11 @@ function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
   }
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const totalFor=avg(totalForRows),totalAgainst=avg(totalAgainstRows),targetFor=avg(targetForRows),targetAgainst=avg(targetAgainstRows),cornerFor=avg(cornerForRows),cornerAgainst=avg(cornerAgainstRows),actualSide=actual?.[side]||null;
-  let total=totalFor===null?null:clamp(totalAgainst===null?totalFor:totalFor*0.58+totalAgainst*0.42,2,32);
-  let target=targetFor===null?null:clamp(targetAgainst===null?targetFor:targetFor*0.58+targetAgainst*0.42,0.3,12);
-  let corners=cornerFor===null?null:clamp(cornerAgainst===null?cornerFor:cornerFor*0.58+cornerAgainst*0.42,0.3,20);
+  // Seule la moyenne des tirs de cette équipe est connue ici : les tirs adverses
+  // dans ses propres matchs ne représentent pas la défense du prochain adversaire.
+  let total=totalFor;
+  let target=targetFor;
+  let corners=cornerFor;
   if(match.status==='live'&&(total!==null||target!==null||corners!==null)){
     const elapsed=String(match.statusName||'')==='STATUS_HALFTIME'?45:clamp(Number(match.minuteNum)||parseInt(String(match.minute||'').match(/\d+/)?.[0]||'0',10),1,90);
     const pace=(current,base,max)=>current!==null&&current!==undefined&&base!==null&&elapsed>=8?clamp((current/elapsed*90)*0.55+base*0.45,current,max):base;
@@ -15347,7 +15349,7 @@ function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
     if(corners!==null)corners=pace(actualSide?.corners,corners,24);
   }
   const samples=Math.max(totalForRows.length,targetForRows.length,cornerForRows.length);
-  return {available:total!==null||target!==null||corners!==null,samples,totalSamples:totalForRows.length,targetSamples:targetForRows.length,total,target,corners,actual:actualSide,
+  return {available:total!==null||target!==null||corners!==null,samples,totalSamples:totalForRows.length,targetSamples:targetForRows.length,totalHistory:totalForRows,targetHistory:targetForRows,total,target,corners,actual:actualSide,
     totalPick:total===null?null:shotPrediction(total,25),targetPick:target===null?null:shotPrediction(target,12),cornerPick:corners===null?null:shotPrediction(corners,20),
     totalRange:total===null?null:shotExpectedRange(total),targetRange:target===null?null:shotExpectedRange(target),cornerRange:corners===null?null:shotExpectedRange(corners)};
 }
@@ -15420,7 +15422,7 @@ function renderShotLineCalculator(match, result){
     '<label>Ligne suggérée (modifiable)<input id="shot-line-value" type="number" min="0.5" max="40.5" step="1" value="'+(initialLine===null?'':initialLine)+'" inputmode="decimal"></label></div>'+
     '<button type="button" class="btn btn-primary btn-sm" data-action="shot-line-calculate">Calculer les probabilités</button>'+
     '<div id="shot-line-result" class="shot-line-result" role="status" aria-live="polite">'+(initialLine===null?'Statistiques insuffisantes pour proposer une ligne.':'Ligne suggérée à partir de la moyenne estimée des tirs de l’équipe. Vous pouvez la modifier.')+'</div>'+
-    '<p class="note">La ligne suggérée est la demi-unité autour de la moyenne estimée à partir des statistiques disponibles sur les 10 derniers matchs de l’équipe ; elle ne représente pas une cote bookmaker ni nécessairement les confrontations directes. La capture indique « tirs vers le but » : selon le bookmaker, ce libellé peut désigner les tirs totaux ou cadrés. Vérifiez impérativement sa définition avant de choisir. Calcul indicatif, sans cote ni gain garanti.</p></section>';
+    '<p class="note">La ligne suggérée est la demi-unité au-dessus de la moyenne des tirs observés dans les statistiques disponibles sur les 10 derniers matchs de l’équipe ; le modèle ne tient pas compte de la défense du prochain adversaire et n’a pas été calibré ; elle ne représente pas une cote bookmaker ni nécessairement les confrontations directes. La capture indique « tirs vers le but » : selon le bookmaker, ce libellé peut désigner les tirs totaux ou cadrés. Vérifiez impérativement sa définition avant de choisir. Calcul indicatif, sans cote ni gain garanti.</p></section>';
 }
 function calculateShotLine(match, result, side, type, raw){
   if(!match || matchState(match)!=='scheduled' || calendarSportStatus(match)==='interrupted') return 'Calcul disponible uniquement avant le match.';
@@ -15431,7 +15433,10 @@ function calculateShotLine(match, result, side, type, raw){
   if(!Number.isFinite(lambda)||lambda<=0||!samples) return 'Statistiques insuffisantes pour cette équipe et ce type de tirs. Aucune estimation disponible.';
   const under=poissonShotCdf(Math.floor(line),lambda), over=1-under;
   const name=side==='home'?match.home:match.away;
-  return name+' · '+(type==='total'?'tirs totaux':'tirs cadrés')+' · Plus de '+String(line).replace('.',',')+' : '+fmtPct(over)+' · Moins de '+String(line).replace('.',',')+' : '+fmtPct(under)+'. Moyenne estimée : '+lambda.toFixed(1).replace('.',',')+' ; '+samples+' match(s) récent(s) avec cette statistique. Modèle Poisson, estimation non garantie.';
+  const history=data?.[type==='total'?'totalHistory':'targetHistory'];
+  const validHistory=Array.isArray(history)?history.filter(v=>Number.isFinite(v)&&v>=0):[];
+  const empirical=validHistory.length?' Historique observé : plus de '+line+' dans '+validHistory.filter(v=>v>line).length+'/'+validHistory.length+' matchs ; moins de '+line+' dans '+validHistory.filter(v=>v<line).length+'/'+validHistory.length+' matchs. Ce constat descriptif ne prédit pas le prochain match.':'';
+  return name+' · '+(type==='total'?'tirs totaux':'tirs cadrés')+' · Plus de '+String(line).replace('.',',')+' : '+fmtPct(over)+' · Moins de '+String(line).replace('.',',')+' : '+fmtPct(under)+'. Moyenne des tirs de l’équipe : '+lambda.toFixed(1).replace('.',',')+' ; '+samples+' match(s) récent(s) avec cette statistique. Modèle Poisson non validé'+(samples<5?' · échantillon très limité':'')+', estimation non garantie.'+empirical;
 }
 function updateSuggestedShotLine(){
   const field=document.getElementById('shot-line-value'), output=document.getElementById('shot-line-result');
