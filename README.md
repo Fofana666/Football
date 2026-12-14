@@ -22,8 +22,19 @@ Dans les paramètres du dépôt, vérifier que **Pages → Build and deployment 
 
 GitHub Pages héberge des fichiers statiques : il ne fournit pas de serveur/API privé. Les réglages et historiques de cette version sont conservés localement dans le navigateur. Les clés d’API ne doivent pas être mises dans le code ni dans Git ; l’application actuelle les garde côté navigateur, ce qui n’est pas équivalent à un coffre-fort serveur. Les appels aux fournisseurs de données peuvent aussi être limités par leurs politiques CORS ou leurs quotas. Pour les fonctionnalités multi-utilisateur et la protection réelle des secrets, il faudra ajouter une API (par exemple Supabase Edge Functions) avant de traiter des clés sensibles.
 
+## Relais Supabase (clés API protégées)
+
+Le dépôt est relié au projet Supabase `revision-infas-fofana` via l'Edge Function **`sp-proxy`** :
+
+- `sp-config.js` : URL du projet + clé **publishable** (publiques par conception — ne jamais y mettre de clé secrète).
+- Au démarrage, l'application détecte l'ordre : proxy local (hébergement 127.0.0.1:8099) → relais `sp-proxy` → direct.
+- Les fournisseurs **Football-Data.io, API-Football et AllSportsAPI** passent par `sp-proxy` : leurs clés vivent en **Secrets Supabase** (`SP_FOOTBALL_DATA_KEY`, `SP_API_FOOTBALL_KEY`, `SP_ALLSPORTS_KEY`) et ne transitent plus par le navigateur. ESPN reste en direct (sans clé).
+- Pour configurer les clés : Supabase → Projet → **Secrets** → ajouter les trois noms ci-dessus. Aucune clé dans Git ni dans le `localStorage`.
+
 ## Fichiers principaux
 
 - `index.html` : application SafePick.
+- `sp-config.js` : configuration Supabase (clés publiques).
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` : installation et cache hors ligne de base.
 - `.github/workflows/pages.yml` : publication GitHub Pages.
+- `docs/PLAN-SUPABASE.md` : plan d'architecture Supabase (proxy, comptes, données).

@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="128x128" href="icon-128.png">
 <title>SafePick · Espace d’analyse football</title>
+<script src="sp-config.js"></script>
 
 
 
@@ -2174,7 +2175,7 @@ function removeLegacyDeploySettings(settings){
 const clone = o => JSON.parse(JSON.stringify(o));
 const state = {
   settings: clone(DEFAULT_SETTINGS),
-  useProxy:false, loading:false, refreshToken:0, activeView:'dashboard',
+  useProxy:false, proxyKind:false, loading:false, refreshToken:0, activeView:'dashboard',
   events:[], coreByEvent:new Map(), candidates:[], coupon:[], multipleCoupons:[],
   liveMatches:[], goalFeed:[], voiceFeed:[], bgCatchUp:null, bgUnread:0, dayMatches:[], results:[], resultsUpdatedAt:null, resultsStatus:'', standings:{}, standingsLeague:'',
   history:[], validation:[], savedMatches:[], diagnostic:{}, warnings:[], error:null, lastUpdate:null,
@@ -3293,18 +3294,47 @@ function netNote(host,ok){
 async function detectProxy(){
   if(location.protocol==='file:') return false;
   const hn=String(location.hostname||'').toLowerCase();
-  if(/github\.io$|pages\.dev$|netlify\.app$|vercel\.app$|e2b\.app$/.test(hn)) return false;
-  const ctrl=new AbortController();
-  const t=setTimeout(()=>ctrl.abort(),650);
-  try{
-    const r=await fetch('/api/health',{cache:'no-store',signal:ctrl.signal});
-    if(!r.ok) return false;
-    const j=await r.json(); return !!j.proxy;
-  }catch{ return false; }finally{ clearTimeout(t); }
+  const staticHost=/github\.io$|pages\.dev$|netlify\.app$|vercel\.app$|e2b\.app$/.test(hn);
+  /* 1) Proxy local (hébergement 127.0.0.1:8099) — absent des hébergeurs statiques. */
+  if(!staticHost){
+    const ctrl=new AbortController();
+    const t=setTimeout(()=>ctrl.abort(),650);
+    try{
+      const r=await fetch('/api/health',{cache:'no-store',signal:ctrl.signal});
+      if(r.ok){ const j=await r.json(); if(j.proxy) return 'local'; }
+    }catch{}finally{ clearTimeout(t); }
+  }
+  /* 2) Relais Supabase (Edge Function sp-proxy) : disponible partout, y compris GitHub Pages.
+        Démarrage à froid possible : délai de réponse un peu plus long. */
+  const sb=(window.SP_SUPABASE||{}).url;
+  if(sb){
+    const ctrl2=new AbortController();
+    const t2=setTimeout(()=>ctrl2.abort(),3000);
+    try{
+      const r=await fetch(sb+'/functions/v1/sp-proxy?ping=1',{cache:'no-store',signal:ctrl2.signal});
+      if(r.ok){ const j=await r.json(); if(j&&j.proxy==='supabase') return 'supabase'; }
+    }catch{}finally{ clearTimeout(t2); }
+  }
+  return false;
+}
+/* True si CETTE requête doit transiter par un proxy. Le proxy local relaie tout ;
+   le relais Supabase ne prend que les fournisseurs à clé (leurs clés sont alors
+   injectées côté serveur). Tout le reste — dont ESPN, sans clé et accessible
+   directement depuis le navigateur — reste en direct : le relais cloud est bloqué
+   par l'anti-bot d'Akamai sur espn.com. */
+function willProxy(url,provider='auto'){
+  if(!state.useProxy) return false;
+  if(state.proxyKind!=='supabase') return true;
+  let host=''; try{ host=new URL(url).hostname; }catch{ return false; }
+  return /^(api\.football-data\.org|v3\.football\.api-sports\.io|apiv2\.allsportsapi\.com)$/.test(host);
 }
 function proxyUrl(url,provider='auto',key=''){
-  if(state.useProxy){
+  if(willProxy(url,provider)){
     const q=new URLSearchParams({url,provider});
+    if(state.proxyKind==='supabase'){
+      if(window.SP_SUPABASE&&SP_SUPABASE.url) return SP_SUPABASE.url+'/functions/v1/sp-proxy?'+q.toString();
+      return url;
+    }
     return '/api/proxy?'+q.toString();
   }
   return url;
@@ -3347,12 +3377,12 @@ async function getJSON(url,provider='auto',key='',opts={}){
     if(netBlocked(host)){
       const old=useStale();
       if(old!==null) return old;
-      if(state.useProxy) throw new Error('Réseau indisponible ('+host+')');
+      if(willProxy(url,provider)) throw new Error('Réseau indisponible ('+host+')');
     }
   }
   const job=(async()=>{
     const cached=(value)=>netStoreResult(ck,value);
-    if(netBlocked(host)&&!state.useProxy&&!opts.noFallback){
+    if(netBlocked(host)&&!willProxy(url,provider)&&!opts.noFallback){
       try{ return cached(await networkFallback(url)); }
       finally{ netInflight.delete(ck); }
     }
@@ -3360,7 +3390,7 @@ async function getJSON(url,provider='auto',key='',opts={}){
     const timer=setTimeout(()=>controller.abort(),opts.timeout||NET_TIMEOUT_MS);
     const headers={Accept:'application/json'};
     if(key){
-      if(state.useProxy) headers['x-api-key']=key;
+      if(willProxy(url,provider)) headers['x-api-key']=key;
       else if(provider==='football-data') headers['X-Auth-Token']=key;
       else if(provider==='apisports') headers['x-apisports-key']=key;
     }
@@ -3378,7 +3408,7 @@ async function getJSON(url,provider='auto',key='',opts={}){
       if(!opts.noBreaker) netNote(host,false);
       const old=useStale();
       if(old!==null) return old;
-      if(!state.useProxy&&!opts.noFallback){
+      if(!willProxy(url,provider)&&!opts.noFallback){
         try{ return cached(await networkFallback(url)); }
         catch(e2){ e.message=String(e.message||'blocage navigateur')+' → '+e2.message; }
       }
@@ -3680,13 +3710,16 @@ function apiKeyFor(provider){
   if(provider==='allsports') return k.allSports||'';
   return '';
 }
+/* Vrai quand le relais Supabase (sp-proxy) est actif : les clés fournisseurs
+   sont alors injectées côté serveur (Secrets), même sans clé dans le navigateur. */
+function serverKeysReady(){ return !!(state.useProxy&&state.proxyKind==='supabase'); }
 function providerLabel(){
   const s=state.settings.source;
   const base=s==='espn'?'ESPN':s==='football-data'?'FootballData.io':s==='apisports'?'API-Football':s==='allsports'?'AllSportsAPI':'ESPN';
   const via=state._netVia||'';
   return via?base+' · via '+via:base;
 }
-function hasKey(){ return state.settings.source==='espn' || !!apiKeyFor(state.settings.source); }
+function hasKey(){ return state.settings.source==='espn' || !!apiKeyFor(state.settings.source) || serverKeysReady(); }
 
 const netSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function getCoreOdds(e,opts){
@@ -3909,7 +3942,7 @@ function normalizeExternalFixtures(source,payload,days){
   return out;
 }
 async function loadExternalFixtures(source,days){
-  const key=apiKeyFor(source); if(!key) throw new Error('Clé API manquante pour '+providerLabel());
+  const key=apiKeyFor(source); if(!key&&!serverKeysReady()) throw new Error('Clé API manquante pour '+providerLabel());
   const from=dateFromOffset(0),to=dateFromOffset(days-1);
   let url='';
   if(source==='football-data') url='https://api.football-data.org/v4/matches?dateFrom='+from+'&dateTo='+to;
@@ -6081,7 +6114,7 @@ async function loadLiveMatches(){
     state.liveUpdatedAt=new Date();
     return out;
   }
-  const key=apiKeyFor(src); if(!key) throw new Error('Clé API manquante pour '+providerLabel());
+  const key=apiKeyFor(src); if(!key&&!serverKeysReady()) throw new Error('Clé API manquante pour '+providerLabel());
   let url='';
   if(src==='football-data') url='https://api.football-data.org/v4/matches?status=LIVE';
   else if(src==='apisports') url='https://v3.football.api-sports.io/fixtures?live=all';
@@ -6101,7 +6134,7 @@ async function loadStandings(leagueSlug){
       played:r.stats?.find(s=>s.name==='gamesPlayed')?.value||0,points:r.stats?.find(s=>s.name==='points')?.value||0,
       gf:r.stats?.find(s=>s.name==='pointsFor')?.value||0,ga:r.stats?.find(s=>s.name==='pointsAgainst')?.value||0}));
   }
-  const key=apiKeyFor(src); if(!key) throw new Error('Clé API manquante pour '+providerLabel());
+  const key=apiKeyFor(src); if(!key&&!serverKeysReady()) throw new Error('Clé API manquante pour '+providerLabel());
   const cfg=LEAGUES.find(l=>l[0]===leagueSlug);
   if(!cfg||!cfg[2]||!cfg[3]) throw new Error('Classement non couvert par '+providerLabel()+' pour cette compétition');
   let url='';
@@ -6156,7 +6189,7 @@ async function loadDayMatches(offset){
     espnEvents=(j.events||[]).map(espnEventToMatch).filter(Boolean);
   }catch{}
   const key2=apiKeyFor(src);
-  if(src!=='espn'&&key2){
+  if(src!=='espn'&&(key2||serverKeysReady())){
     try{
       const url=src==='football-data'?'https://api.football-data.org/v4/matches?dateFrom='+iso+'&dateTo='+iso:
         src==='apisports'?'https://v3.football.api-sports.io/fixtures?date='+iso:
@@ -15288,12 +15321,12 @@ async function fetchESPNShotStats(eventId,slug,ttlMs=60*60*1000){
 async function fetchApiFootballShotStats(match){
   const id=String(match?.id||'').replace(/^ap-/,'');
   const key=String(state.settings?.keys?.apiFootball||'').trim();
-  if(!/^\d+$/.test(id)||!key) return null;
+  if(!/^\d+$/.test(id)||(!key&&!serverKeysReady())) return null;
   try{
     const url='https://v3.football.api-sports.io/fixtures/statistics?fixture='+encodeURIComponent(id);
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),NET_TIMEOUT_MS);
     const headers={Accept:'application/json'};
-    if(state.useProxy)headers['x-api-key']=key;else headers['x-apisports-key']=key;
+    if(willProxy(url,'apisports')){ if(key)headers['x-api-key']=key; }else headers['x-apisports-key']=key;
     let response;
     try{response=await fetch(proxyUrl(url,'apisports',key),{headers,cache:'no-store',signal:controller.signal});}
     finally{clearTimeout(timer);}
@@ -15651,7 +15684,7 @@ function diagnostic(){
   const d=state.diagnostic||{};
   const rows=Object.entries(d).map(([k,v])=>'<div class="row"><div class="row-main"><b>'+esc(k)+'</b><span>'+esc(v.message)+'</span></div><div class="row-side"><span class="'+(v.ok?'positive':'negative')+'">'+(v.ok?'OK':'ÉCHEC')+'</span></div></div>').join('');
   openModal('<h3>🩺 Diagnostic des sources</h3><p class="muted small">État des sources, du proxy local et tests des fournisseurs.</p>'+
-    '<dl class="kv" style="margin-top:10px"><dt>Proxy</dt><dd>'+(state.useProxy?'Actif':'Direct')+'</dd><dt>Repli ESPN</dt><dd>'+esc(state._netVia==='JSONP (sans CORS)'?'JSONP direct ESPN':'Non utilisé')+'</dd><dt>Cotes détaillées</dt><dd>'+(state.softCoreOddsFails?esc(state.softCoreOddsFails+' requête(s) en retard — réessai automatique, cotes du site actives'):'0 incident')+'</dd><dt>Flux secondaire</dt><dd>'+esc((state.liveSources&&(state.liveSources.secondary||(state.liveSources.fotmobOk?'FotMob':'—'))))+(state.liveSources&&state.liveSources.fotmobError?' (FotMob: '+esc(String(state.liveSources.fotmobError).slice(0,90))+')':'')+'</dd><dt>Source</dt><dd>'+esc(providerLabel())+'</dd><dt>Matchs</dt><dd>'+state.events.length+'</dd><dt>Marchés</dt><dd>'+state.candidates.length+'</dd><dt>Live</dt><dd>'+state.liveMatches.length+'</dd></dl>'+
+    '<dl class="kv" style="margin-top:10px"><dt>Proxy</dt><dd>'+(state.useProxy?(state.proxyKind==='supabase'?'Supabase (sp-proxy)':(state.proxyKind==='local'?'Local':'Actif')):'Direct')+'</dd><dt>Repli ESPN</dt><dd>'+esc(state._netVia==='JSONP (sans CORS)'?'JSONP direct ESPN':'Non utilisé')+'</dd><dt>Cotes détaillées</dt><dd>'+(state.softCoreOddsFails?esc(state.softCoreOddsFails+' requête(s) en retard — réessai automatique, cotes du site actives'):'0 incident')+'</dd><dt>Flux secondaire</dt><dd>'+esc((state.liveSources&&(state.liveSources.secondary||(state.liveSources.fotmobOk?'FotMob':'—'))))+(state.liveSources&&state.liveSources.fotmobError?' (FotMob: '+esc(String(state.liveSources.fotmobError).slice(0,90))+')':'')+'</dd><dt>Source</dt><dd>'+esc(providerLabel())+'</dd><dt>Matchs</dt><dd>'+state.events.length+'</dd><dt>Marchés</dt><dd>'+state.candidates.length+'</dd><dt>Live</dt><dd>'+state.liveMatches.length+'</dd></dl>'+
     '<div class="btn-row" style="margin-top:11px">'+
       '<button class="btn btn-sm" data-action="test-key" data-provider="espn">Tester ESPN</button>'+
       '<button class="btn btn-sm" data-action="test-key" data-provider="football-data">Tester FootballData.io</button>'+
@@ -16553,7 +16586,8 @@ function bindStatic(){
   setInterval(()=>{ try{ resultsTickerScan(); }catch{} },30000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ try{ resultsTickerScan(); }catch{} } });
   if(!_inSandboxIframe){
-    state.useProxy = !!(await detectProxy());
+    state.proxyKind = await detectProxy();
+    state.useProxy = !!state.proxyKind;
     setupLiveAutoRefresh();
     setupResultsAutoRefresh();
     refresh(false);
