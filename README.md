@@ -31,10 +31,19 @@ Le dépôt est relié au projet Supabase `revision-infas-fofana` via l'Edge Func
 - Les fournisseurs **Football-Data.io, API-Football et AllSportsAPI** passent par `sp-proxy` : leurs clés vivent en **Secrets Supabase** (`SP_FOOTBALL_DATA_KEY`, `SP_API_FOOTBALL_KEY`, `SP_ALLSPORTS_KEY`) et ne transitent plus par le navigateur. ESPN reste en direct (sans clé).
 - Pour configurer les clés : Supabase → Projet → **Secrets** → ajouter les trois noms ci-dessus. Aucune clé dans Git ni dans le `localStorage`.
 
+## Compte & cloud (Supabase)
+
+Dans **Réglages → ☁️ Compte & cloud** : créez un compte (email **@gmail.com** requis par les règles du projet) et synchronisez réglages, combinés et historiques entre appareils (table `sp_backups`, RLS par utilisateur, fusion intelligente toutes les 15 min). Le Gist GitHub reste disponible en secours.
+
+## Fixtures servies par le cloud
+
+L'Edge Function `sp-refresh` (cron `pg_cron` toutes les 15 min) alimente la table `sp_matches` depuis ESPN ; le calendrier lit cette table en priorité et replie sur le flux direct si besoin.
+
 ## Fichiers principaux
 
 - `index.html` : application SafePick.
 - `sp-config.js` : configuration Supabase (clés publiques).
+- `sp-supabase.js` : module léger (session, comptes, backup cloud, fixtures).
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` : installation et cache hors ligne de base.
 - `.github/workflows/pages.yml` : publication GitHub Pages.
 - `docs/PLAN-SUPABASE.md` : plan d'architecture Supabase (proxy, comptes, données).
