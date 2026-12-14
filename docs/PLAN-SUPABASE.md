@@ -117,7 +117,16 @@ Navigateur SafePick (index.html + sp-supabase.js)
 | **1. Proxy clés** | ✅ **Livrée** (14/12/2026) — migration `sp_proxy_usage` (RLS active), Edge Function `sp-proxy` v3 (allow-list anti-SSRF, rate-limit 60 req/min, CORS, `?ping=1` santé, `?diag=1` diagnostic, secrets en fallback sur clé cliente), `sp-config.js`, détection `detectProxy()` local→Supabase→direct, `willProxy()` limite le relais aux 3 fournisseurs à clé (ESPN garde son repli JSONP direct). Tests : ping ✓, 403 hôte interdit ✓, 503 clé absente ✓, relais amont ✓. **Reste : ajouter les 3 Secrets quand les clés seront disponibles.** |
 | **2. Comptes + sync** | ✅ **Livrée** (14/12/2026) — config Auth (email+mdp, autoconfirm, site_url Pages, allow-list aperçu/local), contrainte **@gmail.com** héritée des hooks du projet (acceptée, indiquée dans l'UI), table `sp_backups` (PK user_id, RLS `auth.uid()`), module maison `sp-supabase.js` (session + refresh token, signup/signin/signout, backup save/load), UI « ☁️ Compte & cloud » dans Réglages + badge header, sync auto 15 min (à côté du Gist, le Gist reste en secours), fusion intelligente réutilisant `smartMergeBackupPayload`. |
 | **3. Données matchs** | ✅ **Livrée** (14/12/2026) — tables `sp_matches` + `sp_match_odds` (RLS lecture publique, écriture service_role, GRANTs vérifiés), Edge Function **`sp-refresh`** (ESPN sans clé, User-Agent navigateur — le blocage Akamai est levé, format dates `AAAAMMDD`, fenêtre J-1→J+7, purge 30 j, jeton `SP_REFRESH_TOKEN`), **pg_cron `*/15 * * * *`** via pg_net, premier run : **566 matchs / 9 jours** ✓. Côté client : `loadDayMatches` lit `sp_matches` en priorité (payload brut ESPN normalisé par `espnEventToMatch`), repli direct automatique. |
-| 4. Durcissement | ⬜ à faire |
+| **4. Durcissement** | ✅ **Livrée** (14/12/2026) — audit RLS : 3 policies exactement comme prévu (`sp_backups_own` auth.uid, SELECT public sur `sp_matches`/`sp_match_odds`, `sp_proxy_usage` deny-all) ; grants minimisés (TRUNCATE/REFERENCES/TRIGGER révoqués sur `sp_*` pour anon+authenticated) ; cron vérifié `succeeded` ; scan de secrets dans Git : **aucun** ; `?key=` retiré des URLs normales de `sp-refresh` (diag uniquement) ; visibilité « Fixtures cloud » + « Session cloud » dans le diagnostic. Options reportées : Telegram `sp-notify` (nécessite un bot à créer côté utilisateur), Realtime. |
+
+### Rotation des secrets (procédure)
+
+| Secret | Où le tourner | Effet |
+|---|---|---|
+| `SP_FOOTBALL_DATA_KEY` / `SP_API_FOOTBALL_KEY` / `SP_ALLSPORTS_KEY` | Supabase → Secrets | Pris en compte au prochain appel de `sp-proxy` |
+| `SP_REFRESH_TOKEN` | Supabase → Secrets **+** resynchroniser le cron : `cron.unschedule('sp-refresh-fn')` puis `cron.schedule(...)` avec le nouveau jeton dans l'en-tête `x-sp-refresh` | Ancien jeton refusé immédiatement |
+| Clé publishable (`sp-config.js`) | Supabase → API Keys → créer une nouvelle publishable, supprimer l'ancienne, mettre à jour `sp-config.js` + PR | Ancienne clé refusée par REST/Auth |
+| Clé JWT du projet (signing key) | Supabase → Settings → API | Invalide toutes les sessions (re-login) |
 
 ## 4. Estimations & ordre
 
