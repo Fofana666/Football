@@ -6192,7 +6192,10 @@ async function loadDayMatches(offset){
   try{
     if(window.SPAuth&&SPAuth.dayMatches){
       const raw=await SPAuth.dayMatches(iso);
-      if(Array.isArray(raw)&&raw.length) espnEvents=raw.map(espnEventToMatch).filter(Boolean);
+      if(Array.isArray(raw)&&raw.length){
+        espnEvents=raw.map(espnEventToMatch).filter(Boolean);
+        if(SPAuth.fixturesAt) state._spFixturesAt=SPAuth.fixturesAt;
+      }
     }
   }catch{}
   if(!espnEvents.length){
@@ -15735,7 +15738,7 @@ function diagnostic(){
   const d=state.diagnostic||{};
   const rows=Object.entries(d).map(([k,v])=>'<div class="row"><div class="row-main"><b>'+esc(k)+'</b><span>'+esc(v.message)+'</span></div><div class="row-side"><span class="'+(v.ok?'positive':'negative')+'">'+(v.ok?'OK':'ÉCHEC')+'</span></div></div>').join('');
   openModal('<h3>🩺 Diagnostic des sources</h3><p class="muted small">État des sources, du proxy local et tests des fournisseurs.</p>'+
-    '<dl class="kv" style="margin-top:10px"><dt>Proxy</dt><dd>'+(state.useProxy?(state.proxyKind==='supabase'?'Supabase (sp-proxy)':(state.proxyKind==='local'?'Local':'Actif')):'Direct')+'</dd><dt>Repli ESPN</dt><dd>'+esc(state._netVia==='JSONP (sans CORS)'?'JSONP direct ESPN':'Non utilisé')+'</dd><dt>Cotes détaillées</dt><dd>'+(state.softCoreOddsFails?esc(state.softCoreOddsFails+' requête(s) en retard — réessai automatique, cotes du site actives'):'0 incident')+'</dd><dt>Flux secondaire</dt><dd>'+esc((state.liveSources&&(state.liveSources.secondary||(state.liveSources.fotmobOk?'FotMob':'—'))))+(state.liveSources&&state.liveSources.fotmobError?' (FotMob: '+esc(String(state.liveSources.fotmobError).slice(0,90))+')':'')+'</dd><dt>Source</dt><dd>'+esc(providerLabel())+'</dd><dt>Matchs</dt><dd>'+state.events.length+'</dd><dt>Marchés</dt><dd>'+state.candidates.length+'</dd><dt>Live</dt><dd>'+state.liveMatches.length+'</dd></dl>'+
+    '<dl class="kv" style="margin-top:10px"><dt>Proxy</dt><dd>'+(state.useProxy?(state.proxyKind==='supabase'?'Supabase (sp-proxy)':(state.proxyKind==='local'?'Local':'Actif')):'Direct')+'</dd><dt>Fixtures cloud</dt><dd>'+(state._spFixturesAt?('sp_matches · récentes à '+esc(state._spFixturesAt)):'flux direct (cron actif côté serveur)')+'</dd><dt>Session cloud</dt><dd>'+((window.SPAuth&&SPAuth.user&&SPAuth.user())?esc(String(state.settings.spLastSync||'connecté')):'non connectée')+'</dd><dt>Repli ESPN</dt><dd>'+esc(state._netVia==='JSONP (sans CORS)'?'JSONP direct ESPN':'Non utilisé')+'</dd><dt>Cotes détaillées</dt><dd>'+(state.softCoreOddsFails?esc(state.softCoreOddsFails+' requête(s) en retard — réessai automatique, cotes du site actives'):'0 incident')+'</dd><dt>Flux secondaire</dt><dd>'+esc((state.liveSources&&(state.liveSources.secondary||(state.liveSources.fotmobOk?'FotMob':'—'))))+(state.liveSources&&state.liveSources.fotmobError?' (FotMob: '+esc(String(state.liveSources.fotmobError).slice(0,90))+')':'')+'</dd><dt>Source</dt><dd>'+esc(providerLabel())+'</dd><dt>Matchs</dt><dd>'+state.events.length+'</dd><dt>Marchés</dt><dd>'+state.candidates.length+'</dd><dt>Live</dt><dd>'+state.liveMatches.length+'</dd></dl>'+
     '<div class="btn-row" style="margin-top:11px">'+
       '<button class="btn btn-sm" data-action="test-key" data-provider="espn">Tester ESPN</button>'+
       '<button class="btn btn-sm" data-action="test-key" data-provider="football-data">Tester FootballData.io</button>'+

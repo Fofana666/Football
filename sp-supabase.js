@@ -154,13 +154,23 @@
     if (!ready()) return null;
     try {
       const r = await fetch(REST + '/sp_matches?match_date=eq.' + encodeURIComponent(iso) +
-        '&select=payload&order=kickoff.asc', {
+        '&select=payload,updated_at&order=kickoff.asc', {
         headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY },
         cache: 'no-store'
       });
       if (!r.ok) return null;
       const rows = await r.json();
       if (!Array.isArray(rows) || !rows.length) return null;
+      // Fraîcheur des données (affichée dans le diagnostic) : dernier updated_at servi.
+      let maxAt = '';
+      for (const x of rows) {
+        const t = String((x && x.updated_at) || '');
+        if (t > maxAt) maxAt = t;
+      }
+      if (maxAt && window.SPAuth) {
+        try { window.SPAuth.fixturesAt = new Date(maxAt).toISOString().slice(11, 19) + ' UTC'; }
+        catch { window.SPAuth.fixturesAt = maxAt; }
+      }
       return rows.map(x => x && x.payload).filter(Boolean);
     } catch { return null; }
   }

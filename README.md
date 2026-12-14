@@ -28,6 +28,7 @@ Le dépôt est relié au projet Supabase `revision-infas-fofana` via l'Edge Func
 
 - `sp-config.js` : URL du projet + clé **publishable** (publiques par conception — ne jamais y mettre de clé secrète).
 - Au démarrage, l'application détecte l'ordre : proxy local (hébergement 127.0.0.1:8099) → relais `sp-proxy` → direct.
+- Diagnostic (pastille d'état) : mode proxy, **fixtures cloud** (`sp_matches`, cron 15 min) et **session cloud** en un coup d'œil.
 - Les fournisseurs **Football-Data.io, API-Football et AllSportsAPI** passent par `sp-proxy` : leurs clés vivent en **Secrets Supabase** (`SP_FOOTBALL_DATA_KEY`, `SP_API_FOOTBALL_KEY`, `SP_ALLSPORTS_KEY`) et ne transitent plus par le navigateur. ESPN reste en direct (sans clé).
 - Pour configurer les clés : Supabase → Projet → **Secrets** → ajouter les trois noms ci-dessus. Aucune clé dans Git ni dans le `localStorage`.
 
