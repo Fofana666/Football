@@ -115,8 +115,8 @@ Navigateur SafePick (index.html + sp-supabase.js)
 | Phase | Statut |
 |---|---|
 | **1. Proxy clés** | ✅ **Livrée** (14/12/2026) — migration `sp_proxy_usage` (RLS active), Edge Function `sp-proxy` v3 (allow-list anti-SSRF, rate-limit 60 req/min, CORS, `?ping=1` santé, `?diag=1` diagnostic, secrets en fallback sur clé cliente), `sp-config.js`, détection `detectProxy()` local→Supabase→direct, `willProxy()` limite le relais aux 3 fournisseurs à clé (ESPN garde son repli JSONP direct). Tests : ping ✓, 403 hôte interdit ✓, 503 clé absente ✓, relais amont ✓. **Reste : ajouter les 3 Secrets quand les clés seront disponibles.** |
-| 2. Comptes + sync | ⬜ à faire |
-| 3. Données matchs | ⬜ à faire |
+| **2. Comptes + sync** | ✅ **Livrée** (14/12/2026) — config Auth (email+mdp, autoconfirm, site_url Pages, allow-list aperçu/local), contrainte **@gmail.com** héritée des hooks du projet (acceptée, indiquée dans l'UI), table `sp_backups` (PK user_id, RLS `auth.uid()`), module maison `sp-supabase.js` (session + refresh token, signup/signin/signout, backup save/load), UI « ☁️ Compte & cloud » dans Réglages + badge header, sync auto 15 min (à côté du Gist, le Gist reste en secours), fusion intelligente réutilisant `smartMergeBackupPayload`. |
+| **3. Données matchs** | ✅ **Livrée** (14/12/2026) — tables `sp_matches` + `sp_match_odds` (RLS lecture publique, écriture service_role, GRANTs vérifiés), Edge Function **`sp-refresh`** (ESPN sans clé, User-Agent navigateur — le blocage Akamai est levé, format dates `AAAAMMDD`, fenêtre J-1→J+7, purge 30 j, jeton `SP_REFRESH_TOKEN`), **pg_cron `*/15 * * * *`** via pg_net, premier run : **566 matchs / 9 jours** ✓. Côté client : `loadDayMatches` lit `sp_matches` en priorité (payload brut ESPN normalisé par `espnEventToMatch`), repli direct automatique. |
 | 4. Durcissement | ⬜ à faire |
 
 ## 4. Estimations & ordre

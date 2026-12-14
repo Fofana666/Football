@@ -13,6 +13,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="icon-128.png">
 <title>SafePick · Espace d’analyse football</title>
 <script src="sp-config.js"></script>
+<script src="sp-supabase.js"></script>
 
 
 
@@ -2161,7 +2162,7 @@ const DEFAULT_SETTINGS = {
   dureesWeekDays:7, dureesMonthTarget:80, dureesMonthDays:30, modelesShowAll:false,
   generatorCount:3, generatorPeriod:'day', generatorStyle:'equilibre', generatorSport:'foot', generatorExtendedMarkets:true,
   resultsTickerEnabled:true, resultsTickerFlash:true, resultsTickerBirth:'',
-  matchViewMode:'katika', matchFilterLeague:'all', katikaCategory:'all', katikaShowAllChoices:false, prolifickSubtab:'generer', prolifickSport:'all', prolifickTier:'best_mix', prolifickCautious:true, prolifickBankroll:25000, resultsTab:'all', ghToken:'', ghGistId:'', ghLastSync:'', ghAutoSync:true, _combineUpdatedAt:0
+  matchViewMode:'katika', matchFilterLeague:'all', katikaCategory:'all', katikaShowAllChoices:false, prolifickSubtab:'generer', prolifickSport:'all', prolifickTier:'best_mix', prolifickCautious:true, prolifickBankroll:25000, resultsTab:'all', ghToken:'', ghGistId:'', ghLastSync:'', ghAutoSync:true, spAutoSync:true, spLastSync:'', _combineUpdatedAt:0
 };
 const THEME_ORDER = ['dark','light'];
 function removeLegacyDeploySettings(settings){
@@ -2727,6 +2728,7 @@ function loadSettings(){
 function saveSettings(){
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state.settings)); }catch{}
   try{ if(typeof scheduleAutoGistPush==='function') scheduleAutoGistPush('settings'); }catch{}
+  try{ if(typeof scheduleAutoSupabasePush==='function') scheduleAutoSupabasePush('settings'); }catch{}
 }
 function setTheme(theme){
   if(!THEME_ORDER.includes(theme)) theme='dark';
@@ -2771,6 +2773,7 @@ function writeLocalArrays(){
   _saveArraysAt=Date.now(); _saveArraysDirty=false;
   if(state.settings) state.settings._combineUpdatedAt=Date.now();
   try{ if(typeof scheduleAutoGistPush==='function') scheduleAutoGistPush('data'); }catch{}
+  try{ if(typeof scheduleAutoSupabasePush==='function') scheduleAutoSupabasePush('data'); }catch{}
   try{ prunePredictionLedgers(); }catch{}
   try{ localStorage.setItem(localDataKey(),JSON.stringify({history:state.history,validation:state.validation,savedMatches:state.savedMatches,liveCouponHistory:state.liveCouponHistory,couponLedger:state.couponLedger,liveAlertFeed:(state.liveAlertFeed||[]).slice(0,30),analyzedMatches:(state.analyzedMatches||[]).slice(-400),customCombine:(state.customCombine||[]).slice(0,20)})); }catch{}
 }
@@ -6184,10 +6187,20 @@ async function loadDayMatches(offset){
   const cached=cacheGet(dayCache,key); if(cached) return cached;
   const src=state.settings.source;
   let espnEvents=[],external=[];
+  /* Phase 3 : fixtures servies par Supabase (cron sp-refresh, 15 min) en priorité ;
+     payload brut ESPN stocké côté serveur, normalisé ici même que le flux direct. */
   try{
-    const j=await getJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates='+ymdCompact(iso)+'&limit=1000','espn');
-    espnEvents=(j.events||[]).map(espnEventToMatch).filter(Boolean);
+    if(window.SPAuth&&SPAuth.dayMatches){
+      const raw=await SPAuth.dayMatches(iso);
+      if(Array.isArray(raw)&&raw.length) espnEvents=raw.map(espnEventToMatch).filter(Boolean);
+    }
   }catch{}
+  if(!espnEvents.length){
+    try{
+      const j=await getJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates='+ymdCompact(iso)+'&limit=1000','espn');
+      espnEvents=(j.events||[]).map(espnEventToMatch).filter(Boolean);
+    }catch{}
+  }
   const key2=apiKeyFor(src);
   if(src!=='espn'&&(key2||serverKeysReady())){
     try{
@@ -8582,6 +8595,27 @@ function renderHorsApp(){
     '</div>'+
     '<p class="help">Ces alertes restent sur votre téléphone : aucune inscription, aucun serveur. Les annonces vocales ne citent jamais le nom du buteur (la source ne le donne pas toujours au moment du but) ; quand il est disponible et cohérent, il peut apparaître dans le texte écrit.</p></div>';
 }
+function renderSpAccount(){
+  const u=(window.SPAuth&&SPAuth.user&&SPAuth.user())||null;
+  const last=state.settings.spLastSync||'—';
+  if(!u){
+    return '<div class="card"><div class="card-head"><div><h2>☁️ Compte &amp; cloud SafePick</h2><p>Connectez-vous pour synchroniser réglages, combinés et historiques entre vos appareils.</p></div><span class="badge blue">Supabase</span></div>'+
+      '<div class="form-grid">'+
+      '<div class="control"><label>Email</label><input type="email" id="spEmail" autocomplete="email" placeholder="prenom.nom@gmail.com"></div>'+
+      '<div class="control"><label>Mot de passe</label><input type="password" id="spPass" autocomplete="current-password" placeholder="8 caractères minimum"></div>'+
+      '</div>'+
+      '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" data-action="sp-signin">🔑 Se connecter</button><button type="button" class="btn btn-sm" data-action="sp-signup">✨ Créer un compte</button></div>'+
+      '<p class="help">Le projet Supabase n\'accepte que les adresses <b>@gmail.com</b> (règle du projet). Vos données sont attachées à votre compte (RLS) : personne d\'autre ne peut les lire. Aucune clé secrète dans le navigateur. Dernière synchro : <b>'+esc(last)+'</b>.</p></div>';
+  }
+  return '<div class="card"><div class="card-head"><div><h2>☁️ Compte &amp; cloud SafePick</h2><p>Synchronisation de vos réglages, combinés et historiques.</p></div><span class="badge">'+esc(u.email||'')+'</span></div>'+
+    '<dl class="kv" style="margin-top:8px"><dt>Session</dt><dd>Active · '+esc(u.email||'')+'</dd><dt>Dernière synchro</dt><dd>'+esc(last)+'</dd></dl>'+
+    '<div class="sp-switch-row" style="margin-top:8px"><label><input type="checkbox" data-setting="spAutoSync"'+(state.settings.spAutoSync!==false?' checked':'')+'> Synchroniser automatiquement les modifications (toutes les 15 min)</label></div>'+
+    '<div class="btn-row" style="margin-top:12px">'+
+    '<button type="button" class="btn btn-primary btn-sm" data-action="sp-push">⬆️ Envoyer ma version</button>'+
+    '<button type="button" class="btn btn-sm" data-action="sp-pull">⬇️ Récupérer le cloud</button>'+
+    '<button type="button" class="btn btn-sm" data-action="sp-signout">🚪 Se déconnecter</button></div>'+
+    '<p class="help">« Envoyer » pousse la version locale vers le cloud ; « Récupérer » fusionne le cloud dans le local (fusion intelligente : rien n\'est écrasé sans raison, comme pour le Gist). Vous pouvez conserver le Gist GitHub en secours secondaire.</p></div>';
+}
 function renderSettings(){
   const s=state.settings;
   const srcOpts=[['espn','ESPN (sans clé)'],['football-data','FootballData.io'],['apisports','API-Football'],['allsports','AllSportsAPI']]
@@ -8590,6 +8624,7 @@ function renderSettings(){
     '<div class="control"><label>&nbsp;</label><button class="btn btn-sm" data-action="test-key" data-provider="'+provider+'">🩺 Tester</button></div>';
   const navItems=[
     ['sp-settings-general','⚙️ Général'],
+    ['sp-settings-cloud','☁️ Compte & cloud'],
     ['sp-settings-daily','🎯 Quotidien'],
     ['sp-settings-voice','🔊 Voix'],
     ['sp-settings-background','🔔 Notifications'],
@@ -8618,7 +8653,8 @@ function renderSettings(){
     '<p class="help">ESPN est interrogé sans clé ; sa couverture et ses statistiques détaillées varient selon les ligues. Football-Data.io et API-Football acceptent une clé personnelle et peuvent proposer un quota gratuit limité — vérifiez les limites et conditions actuelles sur <a href="https://www.football-data.org/" target="_blank" rel="noopener">football-data.org</a> et <a href="https://www.api-football.com/" target="_blank" rel="noopener">api-football.com</a>. Ne réutilisez jamais une clé trouvée dans un dépôt GitHub public. Les clés saisies restent dans ce navigateur et sont envoyées au fournisseur concerné ; AllSportsAPI utilise sa clé dans l’URL, donc évitez les appareils ou réseaux partagés.</p>'+
     '<div class="btn-row" style="margin-top:12px"><button class="btn btn-sm" data-action="reset-data">🗑️ Effacer historique / archives</button><button class="btn btn-sm" data-action="reset-settings">↺ Réglages par défaut</button><button class="btn btn-primary btn-sm" data-action="refresh">🔄 Recharger les données</button></div></div>';
   return '<div class="settings-page">'+quickNav+
-    '<section class="settings-section settings-core" id="sp-settings-general" aria-label="Paramètres généraux">'+generalCard+'</section>'+
+      '<section class="settings-section settings-core" id="sp-settings-general" aria-label="Paramètres généraux">'+generalCard+'</section>'+
+      '<section class="settings-section" id="sp-settings-cloud" aria-label="Compte et cloud">'+renderSpAccount()+'</section>'+
     '<div class="settings-grid">'+
       '<section class="settings-section" id="sp-settings-daily" aria-label="Paramètres quotidiens">'+renderDailySettings()+'</section>'+
       '<section class="settings-section" id="sp-settings-voice" aria-label="Paramètres des annonces vocales">'+renderVoiceSettings()+'</section>'+
@@ -13050,6 +13086,19 @@ function applyUserBackupPayload(data){
 }
 
 let _autoGistTimer = null, _autoGistInflight = false;
+/* Sync cloud Supabase : même rythme débordé que le Gist, mais seulement si un
+   compte est connecté et que la synchro auto est active. */
+let _autoSpTimer=null;
+function scheduleAutoSupabasePush(reason){
+  if(state._suppressAutoSp||state._suppressAutoGist||state.quickStart) return;
+  if(!state.settings||state.settings.spAutoSync===false) return;
+  if(!window.SPAuth||!SPAuth.user||!SPAuth.user()) return;
+  if(_autoSpTimer) clearTimeout(_autoSpTimer);
+  _autoSpTimer=setTimeout(()=>{
+    _autoSpTimer=null;
+    spSyncPush(true);
+  },4000);
+}
 function scheduleAutoGistPush(reason){
   if(state._suppressAutoGist || state.quickStart) return;
   if(!state.settings || state.settings.ghAutoSync === false) return;
@@ -13175,20 +13224,22 @@ async function githubGistPull(opts){
 }
 
 function setupCloudAutoPilotLoop(){
+  const ghReady=()=>state.settings?.ghAutoSync!==false&&(state.settings?.ghToken||state.settings?.ghGistId);
+  const spReady=()=>state.settings?.spAutoSync!==false&&window.SPAuth&&SPAuth.user&&SPAuth.user();
+  const pullAll=()=>{
+    if(ghReady()) githubGistPull({silent:true}).then(ok=>{if(ok)rerenderLight();});
+    if(spReady()) spSyncPull(true).then(ok=>{if(ok)rerenderLight();});
+  };
   if(state._cloudAutoTimer) clearInterval(state._cloudAutoTimer);
-  state._cloudAutoTimer=setInterval(()=>{
-    if(!document.hidden&&state.settings?.ghAutoSync!==false&&(state.settings?.ghToken||state.settings?.ghGistId)){
-      githubGistPull({silent:true}).then(ok=>{if(ok)rerenderLight();});
-    }
-  },15*60*1000);
+  state._cloudAutoTimer=setInterval(()=>{ if(!document.hidden) pullAll(); },15*60*1000);
   if(!state._gistVisBound){
     state._gistVisBound=true;
     document.addEventListener('visibilitychange',()=>{
-      if(document.hidden||state.settings?.ghAutoSync===false||!(state.settings?.ghToken||state.settings?.ghGistId))return;
+      if(document.hidden||(!ghReady()&&!spReady()))return;
       const now=Date.now();
       if(!state._lastFocusPullAt||now-state._lastFocusPullAt>45000){
         state._lastFocusPullAt=now;
-        githubGistPull({silent:true}).then(ok=>{if(ok)rerenderLight();});
+        pullAll();
       }
     });
   }
@@ -15846,6 +15897,58 @@ function recordResultAction(id){
   if(h===''||a===''){ toast('Renseignez les deux scores.'); return; }
   recordValidationResult(id,h,a); renderView(state.activeView);
 }
+/* --- Compte & cloud Supabase (Phase 2) --- */
+function spFieldVal(id){ const el=document.getElementById(id); return el?String(el.value||'').trim():''; }
+function spMarkSynced(reason){
+  state._suppressAutoSp=true;
+  try{ state.settings.spLastSync=fmtClock(new Date())+' GMT ('+reason+')'; saveSettings(); }
+  finally{ state._suppressAutoSp=false; }
+}
+async function spDoSignIn(){
+  const e=spFieldVal('spEmail'), p=spFieldVal('spPass');
+  if(!e||!p){ toast('Saisissez email et mot de passe.'); return; }
+  try{
+    const u=await SPAuth.signIn(e,p);
+    toast('✅ Connecté : '+((u&&u.email)||e));
+    spMarkSynced('connexion');
+    await spSyncPull(true);
+    await spSyncPush(true);
+    renderAuthSlot();
+    renderView(state.activeView,{preserveScroll:true});
+  }catch(err){ toast('❌ '+(err&&err.message||err)); }
+}
+async function spDoSignUp(){
+  const e=spFieldVal('spEmail'), p=spFieldVal('spPass');
+  if(!/@gmail\.com$/i.test(e)){ toast('Le projet Supabase n\'accepte que les adresses @gmail.com.'); return; }
+  if(p.length<8){ toast('Mot de passe : 8 caractères minimum.'); return; }
+  try{
+    const u=await SPAuth.signUp(e,p);
+    toast('✅ Compte créé : '+((u&&u.email)||e));
+    await spSyncPush(true);
+    spMarkSynced('création');
+    renderAuthSlot();
+    renderView(state.activeView,{preserveScroll:true});
+  }catch(err){ toast('❌ '+(err&&err.message||err)); }
+}
+async function spSyncPush(silent){
+  try{
+    await SPAuth.backupSave(buildUserBackupPayload());
+    spMarkSynced('envoi');
+    if(!silent) toast('☁️ Version locale envoyée vers le cloud.');
+    return true;
+  }catch(err){ if(!silent) toast('❌ Envoi impossible : '+(err&&err.message||err)); return false; }
+}
+async function spSyncPull(silent){
+  try{
+    const row=await SPAuth.backupLoad();
+    if(!row||!row.payload){ if(!silent) toast('ℹ️ Aucune sauvegarde cloud pour ce compte.'); return false; }
+    smartMergeBackupPayload(row.payload,false);
+    spMarkSynced('fusion cloud');
+    if(!silent) toast('✅ Cloud fusionné dans le local.');
+    return true;
+  }catch(err){ if(!silent) toast('❌ Récupération impossible : '+(err&&err.message||err)); return false; }
+}
+
 async function handleClick(e){
   const el=e.target.closest('[data-action]'); if(!el) return;
   const a=el.dataset.action;
@@ -16112,6 +16215,16 @@ async function handleClick(e){
       case 'search-open': closeSearch(); openMatchModal(el.dataset.id); break;
       case 'close-modal': closeModal(); break;
       case 'test-key': testProvider(el.dataset.provider); break;
+      case 'sp-signin': await spDoSignIn(); break;
+      case 'sp-signup': await spDoSignUp(); break;
+      case 'sp-signout': {
+        try{ if(window.SPAuth) SPAuth.signOut(); }catch{}
+        state.settings.spLastSync=''; saveSettings(); renderAuthSlot();
+        toast('🚪 Déconnecté — les données restent dans ce navigateur.');
+        renderView(state.activeView,{preserveScroll:true}); break;
+      }
+      case 'sp-push': await spSyncPush(false); renderView(state.activeView,{preserveScroll:true}); break;
+      case 'sp-pull': { const ok=await spSyncPull(false); if(ok){ renderAuthSlot(); rerenderImmediate(); } else renderView(state.activeView,{preserveScroll:true}); break; }
       case 'reset-data': state.history=[]; state.validation=[]; state.savedMatches=[]; state.liveCouponHistory=[]; state.couponLedger=[]; state.liveAlertFeed=[]; state._liveAlertCurrent=null; state._liveAlertCache=null; state.settings.liveAlertLastSig=''; state.settings.liveAlertLastAt=''; state.settings.liveAlertLastP=0; state.settings.liveAlertLastOdds=0; saveSettings(); _predictionIndex=null; state.daily={ date:'', picks:[], generatedAt:'', lastNotifiedDate:'' }; state.durationDate=''; state.durationCoupons={day:[],week:[],month:[]}; saveLocalArrays(); saveDaily(); ensureDailyPicks(true); ensureDurationCoupons(true); toast('Données effacées.'); renderView(state.activeView); break;
       case 'reset-settings': state.settings=clone(DEFAULT_SETTINGS); saveSettings(); setTheme(state.settings.theme); toast('Réglages par défaut.'); refresh(true); break;
       case 'live-refresh': await refreshLive(); state.lastUpdate=new Date(); if(!state._liveAutoTimer) setupLiveAutoRefresh(); renderView(state.activeView,{preserveScroll:true}); break;
@@ -16491,7 +16604,14 @@ function handleChange(e){
 
 function renderAuthSlot(){
   const el=els.authSlot;
-  if(el) el.innerHTML='<span class="free-badge">🔓 Accès libre</span>';
+  if(!el) return;
+  const u=(window.SPAuth&&SPAuth.user&&SPAuth.user())||null;
+  if(u){
+    const who=String(u.email||'compte').split('@')[0];
+    el.innerHTML='<button type="button" class="free-badge" data-action="view" data-view="settings" title="Compte & cloud SafePick — '+esc(u.email||'')+'">☁️ '+esc(who)+'</button>';
+  }else{
+    el.innerHTML='<button type="button" class="free-badge" data-action="view" data-view="settings" title="Connexion au cloud SafePick">🔓 Accès libre</button>';
+  }
 }
 
 function bindStatic(){
