@@ -18,6 +18,11 @@
   function load() {
     try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
     catch { session = null; }
+    // Session rattachée à un autre projet Supabase (dissociation) : on l'ignore.
+    if (session && BASE && session.project !== BASE) {
+      session = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch {}
+    }
   }
   function persist() {
     try {
@@ -48,7 +53,8 @@
             access_token: j.access_token,
             refresh_token: j.refresh_token,
             expires_at: Date.now() + (Number(j.expires_in) || 3600) * 1000,
-            user: j.user || (session && session.user) || null
+            user: j.user || (session && session.user) || null,
+            project: BASE
           };
           persist();
           return true;
@@ -79,7 +85,8 @@
         access_token: j.access_token,
         refresh_token: j.refresh_token,
         expires_at: Date.now() + (Number(j.expires_in) || 3600) * 1000,
-        user: j.user || null
+        user: j.user || null,
+        project: BASE
       };
       persist();
     } else {
@@ -103,7 +110,8 @@
       access_token: j.access_token,
       refresh_token: j.refresh_token,
       expires_at: Date.now() + (Number(j.expires_in) || 3600) * 1000,
-      user: j.user || null
+      user: j.user || null,
+      project: BASE
     };
     persist();
     return user();
