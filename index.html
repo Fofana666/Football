@@ -8701,7 +8701,7 @@ function renderSpAccount(){
   const u=(window.SPAuth&&SPAuth.user&&SPAuth.user())||null;
   const last=state.settings.spLastSync||'—';
   if(!u){
-    return '<div class="card"><div class="card-head"><div><h2>☁️ Compte &amp; cloud SafePick</h2><p>Connectez-vous pour synchroniser réglages, combinés et historiques entre vos appareils.</p></div><span class="badge blue">Supabase</span></div>'+
+    return '<div class="card"><div class="card-head"><div><h2>☁️ Compte &amp; cloud SafePick</h2><p>Connexion facultative : l’application reste utilisable sans compte. Connectez-vous seulement pour synchroniser réglages, combinés et historiques entre vos appareils.</p></div><span class="badge blue">Supabase</span></div>'+
       '<div class="form-grid">'+
       '<div class="control"><label>Email</label><input type="email" id="spEmail" autocomplete="email" placeholder="prenom.nom@gmail.com"></div>'+
       '<div class="control"><label>Mot de passe</label><input type="password" id="spPass" autocomplete="current-password" placeholder="8 caractères minimum"></div>'+
@@ -16454,8 +16454,7 @@ async function handleClick(e){
       case 'sp-signout': {
         try{ if(window.SPAuth) SPAuth.signOut(); }catch{}
         state.settings.spLastSync=''; saveSettings(); renderAuthSlot();
-        showAuthGate();
-        toast('🚪 Déconnecté — les données restent dans ce navigateur.');
+        toast('🚪 Déconnecté — l’application reste accessible ; seules les fonctions cloud sont désactivées.');
         renderView(state.activeView,{preserveScroll:true}); break;
       }
       case 'sp-push': await spSyncPush(false); renderView(state.activeView,{preserveScroll:true}); break;
@@ -17007,7 +17006,7 @@ function bindStatic(){
   bindStatic();
   renderAuthSlot();
   setupAuthGate();
-  if(!(window.SPAuth&&SPAuth.user&&SPAuth.user())) showAuthGate();
+  /* L’accès à SafePick reste libre ; le compte Supabase est facultatif pour le cloud. */
   { const _h=(location.hash||'').replace('#',''); if(_h==='combi'||_h==='alerts'){ state.settings.liveTab='alerts'; state.activeView='live'; } else if(_h==='cpl'){ state.settings.liveTab='coupons'; state.activeView='live'; } else if(_h==='upcoming'||_h==='mopt'){ state.settings.calendarTab=_h==='mopt'?'options':'upcoming'; state.activeView='today'; } else if(_h&&VIEWS.some(v=>v[0]===_h)) state.activeView=_h; }
 
   state.quickStart=true;
