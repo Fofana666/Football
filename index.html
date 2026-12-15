@@ -10241,6 +10241,48 @@ function predictedShotSpecialCombo(){
     if(state.activeView==='couponia')rerenderImmediate();
   });
 }
+function archiveShotSpecialCombo(picks,target){
+  if(!Array.isArray(state.settings.shotComboHistory))state.settings.shotComboHistory=[];
+  const legs=(picks||[]).map(x=>({matchId:String(x.match.id||''),home:x.match.home,away:x.match.away,kickoff:x.match.kickoff||'',slug:x.match.slug||guessSlugFromLeague(x.match.league)||'',teamSide:x.side,team:x.side==='home'?x.match.home:x.match.away,line:Number(x.pick.line),direction:x.pick.side,probability:Number(x.pick.p),shots:null,result:'pending',checkedAt:''}));
+  const signature=legs.map(x=>[x.matchId,x.teamSide,x.line,x.direction].join(':')).sort().join('|');
+  if(!signature)return null;
+  let rec=state.settings.shotComboHistory.find(x=>x.signature===signature);
+  if(!rec){rec={signature,createdAt:new Date().toISOString(),target,picks:legs,status:'en_cours'};state.settings.shotComboHistory.unshift(rec);state.settings.shotComboHistory=state.settings.shotComboHistory.slice(0,30);saveSettings();}
+  return rec;
+}
+function settleShotSpecialCombos(){
+  if(state.shotComboSettlementJob)return;
+  const records=state.settings.shotComboHistory||[],now=Date.now();
+  const due=[];
+  records.forEach((rec,ri)=>(rec.picks||[]).forEach((pick,pi)=>{
+    const kickoff=Date.parse(pick.kickoff||'');
+    if(pick.result==='pending'&&Number.isFinite(kickoff)&&now>kickoff+2*3600000&&(!pick.checkedAt||now-Date.parse(pick.checkedAt)>30*60000))due.push({ri,pi,pick});
+  }));
+  if(!due.length)return;
+  state.shotComboSettlementJob=mapLimit(due,3,async item=>({item,stats:await fetchESPNShotStats(item.pick.matchId,item.pick.slug,15*60000)})).then(rows=>{
+    let changed=false;
+    for(const {item,stats} of rows){
+      const rec=records[item.ri],pick=rec?.picks?.[item.pi];if(!pick||pick.result!=='pending')continue;
+      pick.checkedAt=new Date().toISOString();
+      const observed=stats?.[pick.teamSide]?.shots;
+      if(Number.isFinite(observed)){pick.shots=observed;pick.result=(pick.direction==='Plus'?observed>pick.line:observed<pick.line)?'win':'loss';}
+      const results=rec.picks.map(x=>x.result);
+      rec.status=results.includes('loss')?'non_valide':results.length&&results.every(x=>x==='win')?'valide':'en_cours';
+      changed=true;
+    }
+    if(changed)saveSettings();
+  }).catch(()=>{}).finally(()=>{
+    state.shotComboSettlementJob=null;
+    if(state.activeView==='couponia')rerenderImmediate();
+  });
+}
+function renderShotComboOutcomes(){
+  const records=state.settings.shotComboHistory||[];
+  settleShotSpecialCombos();
+  if(!records.length)return '';
+  const label=status=>status==='valide'?'✅ Coupon validé':status==='non_valide'?'❌ Coupon non validé':'⏳ En attente des résultats';
+  return '<section class="card"><div class="card-head"><div><h2>📋 Résultats des combinés tirs</h2><p>Les sélections sont vérifiées avec les statistiques finales disponibles.</p></div></div>'+records.slice(0,8).map(rec=>'<details class="shot-combo-record"><summary><b>'+label(rec.status)+'</b> · '+(rec.picks||[]).filter(x=>x.result==='win'||x.result==='loss').length+'/'+(rec.picks||[]).length+' vérifiés · '+esc(new Date(rec.createdAt).toLocaleDateString("fr-FR"))+'</summary><div class="manual-shot-list">'+(rec.picks||[]).map(p=>'<div class="manual-shot-row"><span>'+esc(p.home)+' – '+esc(p.away)+' · '+esc(p.team)+' '+esc(p.direction)+' '+String(p.line).replace('.',',')+' · '+(p.result==='win'?'✅ Validé · '+p.shots+' tirs':p.result==='loss'?'❌ Non validé · '+p.shots+' tirs':'⏳ En attente des stats')+'</span></div>').join('')+'</div></details>').join('')+'</section>';
+}
 function renderShotComboHistory(team){
   const rows=(team?.totalHistoryMatches||[]).slice(0,10);
   if(!rows.length)return '<details class="shot-combo-history"><summary>Détails des 10 derniers matchs</summary><p class="muted">Détail des matchs non disponible pour cette équipe.</p></details>';
@@ -10253,8 +10295,9 @@ function renderPredictedShotSpecialCombo(){
   state.shotSpecialComboTarget=target;
   predictedShotSpecialCombo();
   const picks=state.shotSpecialCombo||[];
+  if(state.shotSpecialComboLoaded&&picks.length>=2)archiveShotSpecialCombo(picks,target);
   const body=!state.shotSpecialComboLoaded?'<div class="alert info">Analyse des statistiques de tirs sur les derniers matchs…</div>':picks.length>=2?'<div class="manual-shot-list">'+picks.map(x=>'<div class="shot-combo-pick"><button type="button" class="manual-shot-row" data-action="open-match" data-id="'+esc(String(x.match.id||''))+'" title="Ouvrir les statistiques détaillées du match"><span><b>'+esc(x.match.home)+' – '+esc(x.match.away)+'</b><br>'+esc(x.side==='home'?x.match.home:x.match.away)+' · tirs totaux '+esc(x.pick.side)+' de '+String(x.pick.line).replace('.',',')+' · probabilité modèle '+fmtPct(x.pick.p)+'<br><small>Moyenne récente : '+x.team.total.toFixed(1)+' tirs/match · '+x.team.totalSamples+' match(s) avec statistiques</small></span><span aria-hidden="true">›</span></button>'+renderShotComboHistory(x.team)+'</div>').join('')+'</div><div class="manual-shot-result"><b>Spécial combiné · '+picks.length+'/'+target+' match(s) sélectionné(s)</b><p>Probabilité combinée indicative selon le modèle : '+fmtPct(picks.reduce((p,x)=>p*x.pick.p,1))+'. Sélections sur des matchs distincts, calculées à partir des tirs totaux et de l’historique disponible.</p></div>':'<div class="alert info">Aucun combiné fiable disponible pour l’instant : il faut au moins deux matchs à venir avec 5 statistiques de tirs ou plus par équipe. Réessayez après actualisation des matchs.</div>';
-  return '<section class="card"><div class="card-head"><div><h2>🎯 Spécial combiné automatique · tirs vers le but</h2><p>Choisissez le nombre de matchs à inclure. L’analyse exige au moins 5 matchs avec statistiques de tirs par équipe.</p></div><label>Nombre de matchs<select id="shot-special-combo-count">'+[5,10,20].map(n=>'<option value="'+n+'"'+(target===n?' selected':'')+'>'+n+' matchs</option>').join('')+'</select></label><span class="badge">Sans cotes bookmaker</span></div>'+body+'<p class="note">Il s’agit de suggestions statistiques (plus/moins), pas de cotes ni d’un coupon vérifié chez un bookmaker. Modèle de Poisson non calibré, échantillons variables, probabilités combinées approximatives et risque de perte élevé. Vérifiez les lignes et règles chez votre bookmaker. 18+ · aucun gain garanti.</p></section>';
+  return '<section class="card"><div class="card-head"><div><h2>🎯 Spécial combiné automatique · tirs vers le but</h2><p>Choisissez le nombre de matchs à inclure. L’analyse exige au moins 5 matchs avec statistiques de tirs par équipe.</p></div><label>Nombre de matchs<select id="shot-special-combo-count">'+[5,10,20].map(n=>'<option value="'+n+'"'+(target===n?' selected':'')+'>'+n+' matchs</option>').join('')+'</select></label><span class="badge">Sans cotes bookmaker</span></div>'+body+'<p class="note">Il s’agit de suggestions statistiques (plus/moins), pas de cotes ni d’un coupon vérifié chez un bookmaker. Modèle de Poisson non calibré, échantillons variables, probabilités combinées approximatives et risque de perte élevé. Vérifiez les lignes et règles chez votre bookmaker. 18+ · aucun gain garanti.</p></section>'+renderShotComboOutcomes();
 }
 function renderCouponIA(){
   const pool=dailyRealOddsPool();
