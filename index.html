@@ -10155,6 +10155,33 @@ function dailyRealOddsPool(){
     return true;
   });
 }
+function predictedShotSpecialCombo(){
+  if(state.shotSpecialComboJob||state.shotSpecialComboLoaded)return;
+  state.shotSpecialComboJob=(async()=>{
+    const matches=calendarUpcomingMatches().slice(0,24), selections=[];
+    for(const match of matches){
+      if(selections.length>=5)break;
+      const analysis=await ensureShotAnalysis(match);
+      if(!analysis||analysis.error)continue;
+      const options=['home','away'].map(side=>{
+        const team=analysis[side],pick=team?.totalPick;
+        return team&&pick&&team.totalSamples>=5&&pick.p>=0.60?{match,team,pick,side,quality:pick.p*(0.7+0.3*Math.min(team.totalSamples/10,1))}:null;
+      }).filter(Boolean).sort((a,b)=>b.quality-a.quality);
+      if(options[0]) selections.push(options[0]);
+    }
+    state.shotSpecialCombo=selections.sort((a,b)=>b.quality-a.quality).slice(0,5);
+    state.shotSpecialComboLoaded=true;
+  })().catch(()=>{state.shotSpecialCombo=[];state.shotSpecialComboLoaded=true;}).finally(()=>{
+    state.shotSpecialComboJob=null;
+    if(state.activeView==='couponia')rerenderImmediate();
+  });
+}
+function renderPredictedShotSpecialCombo(){
+  predictedShotSpecialCombo();
+  const picks=state.shotSpecialCombo||[];
+  const body=!state.shotSpecialComboLoaded?'<div class="alert info">Analyse des statistiques de tirs sur les derniers matchs…</div>':picks.length>=2?'<div class="manual-shot-list">'+picks.map(x=>'<div class="manual-shot-row"><span><b>'+esc(x.match.home)+' – '+esc(x.match.away)+'</b><br>'+esc(x.side==='home'?x.match.home:x.match.away)+' · tirs totaux '+esc(x.pick.side)+' de '+String(x.pick.line).replace('.',',')+' · probabilité modèle '+fmtPct(x.pick.p)+'<br><small>Moyenne récente : '+x.team.total.toFixed(1)+' tirs/match · '+x.team.totalSamples+' match(s) avec statistiques</small></span></div>').join('')+'</div><div class="manual-shot-result"><b>Spécial combiné · '+picks.length+' sélection(s)</b><p>Probabilité combinée indicative selon le modèle : '+fmtPct(picks.reduce((p,x)=>p*x.pick.p,1))+'. Sélections sur des matchs distincts, calculées à partir des tirs totaux et de l’historique disponible.</p></div>':'<div class="alert info">Aucun combiné fiable disponible pour l’instant : il faut au moins deux matchs à venir avec 5 statistiques de tirs ou plus par équipe. Réessayez après actualisation des matchs.</div>';
+  return '<section class="card"><div class="card-head"><div><h2>🎯 Spécial combiné automatique · tirs vers le but</h2><p>Analyse jusqu’à 24 matchs à venir pour retenir jusqu’à 5 équipes, avec au moins 5 matchs de tirs documentés par équipe.</p></div><span class="badge">Sans cotes bookmaker</span></div>'+body+'<p class="note">Il s’agit de suggestions statistiques (plus/moins), pas de cotes ni d’un coupon vérifié chez un bookmaker. Modèle de Poisson non calibré, échantillons variables, probabilités combinées approximatives et risque de perte élevé. Vérifiez les lignes et règles chez votre bookmaker. 18+ · aucun gain garanti.</p></section>';
+}
 function renderCouponIA(){
   const pool=dailyRealOddsPool();
   const picks=pool.length?buildOddsTargetCoupon(pool,6,10):[];
@@ -10170,7 +10197,7 @@ function renderCouponIA(){
   }else{
     body='<div class="alert info">Indisponible pour l’instant : aucune cote bookmaker réelle n’est encore chargée pour les matchs d’aujourd’hui. Les cotes se chargent automatiquement en arrière-plan — réessaie dans quelques minutes. Aucun combiné n’est généré avec des cotes estimées.</div>';
   }
-  return '<section class="card">'+head+body+
+  return renderPredictedShotSpecialCombo()+'<section class="card">'+head+body+
     '<p class="note">Marché « tirs totaux par équipe » : aucune source actuelle ne fournit de cotes réelles sur ce marché — l’outil « Combiné tirs » (saisie manuelle 1xBet) reste disponible pour ça. Un combiné à cote 6 comporte un risque de perte élevé ; il peut être impossible à composer certains jours. Vérifiez les règles et les cotes chez le bookmaker. 18+ · aucun gain garanti.</p></section>'+renderTicketiaView();
 }
 function renderAnalyseHub(){
@@ -15644,14 +15671,25 @@ function renderShotsTab(match){
   if(result.error)return '<div class="card"><div class="alert info">'+esc(result.error)+'</div><button class="btn btn-sm" data-action="shots-retry">Réessayer</button></div>';
   const pickLine=(label,pick)=>pick?'<p><b>Pronostic '+label+' :</b> '+pick.side+' de '+pick.line.toFixed(1)+' · <b>probabilité estimée '+Math.round(pick.p*100)+' %</b></p>':'<p class="muted">Pas de ligne assez robuste pour '+label+'.</p>';
   const sideCard=(name,data)=>'<div class="card"><h3>'+esc(name)+'</h3>'+(data.available?
-    (data.total!==null?'<p><b>Tirs totaux prévus :</b> '+data.total.toFixed(1)+' · fourchette '+data.totalRange[0]+'–'+data.totalRange[1]+'</p>'+pickLine('tirs totaux',data.totalPick):'<p class="muted">Prévision des tirs totaux indisponible.</p>')+
+    (data.total!==null?'<p><b>Tirs vers le but prévus (tous tirs) :</b> '+data.total.toFixed(1)+' · fourchette '+data.totalRange[0]+'–'+data.totalRange[1]+'</p>'+pickLine('tirs totaux',data.totalPick):'<p class="muted">Prévision des tirs vers le but indisponible.</p>')+
+    (data.totalHistory?.length?'<p><b>Historique des tirs totaux :</b> moyenne de '+(data.totalHistory.reduce((sum,n)=>sum+n,0)/data.totalHistory.length).toFixed(1)+' par match sur '+data.totalHistory.length+' match(s) · tirs relevés (du plus récent) : '+data.totalHistory.map(n=>Math.round(n)).join(' · ')+'</p>':'<p class="muted">Historique des tirs totaux non disponible.</p>')+
     (data.target!==null?'<p><b>🎯 Tirs cadrés prévus :</b> '+data.target.toFixed(1)+' · fourchette '+data.targetRange[0]+'–'+data.targetRange[1]+'</p>'+pickLine('tirs cadrés',data.targetPick):'<p class="muted">Prévision des tirs cadrés indisponible.</p>')+
     (data.corners!==null?'<p><b>🚩 Corners prévus :</b> '+data.corners.toFixed(1)+' · fourchette '+data.cornerRange[0]+'–'+data.cornerRange[1]+'</p>'+pickLine('corners',data.cornerPick):'<p class="muted">Prévision des corners indisponible.</p>')+
     '<small>Sur les 10 derniers matchs : '+(data.totalSamples||0)+' avec tirs totaux, '+(data.targetSamples||0)+' avec tirs cadrés disponibles.</small>' : '<p class="muted">Historique de tirs insuffisant pour établir une prévision fiable.</p>')+
     (data.actual&&data.actual.shots!==null?'<div class="alert info" style="margin-top:8px">Tirs totaux observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.shots+'</b>.</div>':'')+
     (data.actual&&data.actual.onTarget!==null?'<div class="alert info" style="margin-top:8px">Tirs cadrés observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.onTarget+'</b>.</div>':'')+
     (data.actual&&data.actual.corners!==null?'<div class="alert info" style="margin-top:8px">Corners observés'+(match.status==='live'?' en direct':' sur ce match')+' : <b>'+data.actual.corners+'</b>.</div>':'')+'</div>';
-  return '<div class="card">'+renderShotLineCalculator(match,result)+'<div class="card-head"><div><h2>🎯 Tirs, tirs cadrés & corners · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévisions recalées sur le rythme du direct.':'')+'</p></div></div><div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives calculées par un modèle de Poisson sur les statistiques disponibles parmi les 10 derniers matchs terminés de chaque équipe. Ce ne sont ni des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
+  const actualHome=result.home?.actual,actualAway=result.away?.actual;
+  const sumMetric=key=>Number.isFinite(actualHome?.[key])&&Number.isFinite(actualAway?.[key])?actualHome[key]+actualAway[key]:null;
+  const totalOnTarget=sumMetric('onTarget'),totalShots=sumMetric('shots');
+  const predictedMatchShots=Number.isFinite(result.home?.total)&&Number.isFinite(result.away?.total)?result.home.total+result.away.total:null;
+  const predictedMatchRange=predictedMatchShots!==null&&result.home.totalRange&&result.away.totalRange?[result.home.totalRange[0]+result.away.totalRange[0],result.home.totalRange[1]+result.away.totalRange[1]]:null;
+  const predictedShotsSummary=predictedMatchShots!==null?'<div class="alert info" style="margin:10px 0"><b>🎯 Prévision des tirs vers le but — match entier</b><br>'+esc(match.home)+' : '+result.home.total.toFixed(1)+' · '+esc(match.away)+' : '+result.away.total.toFixed(1)+'<br><b>Total estimé : '+predictedMatchShots.toFixed(1)+' tirs'+(predictedMatchRange?' (fourchette '+predictedMatchRange[0]+'–'+predictedMatchRange[1]+')':'')+'</b><br><small>Il s’agit des tirs totaux tentés par les équipes, pas uniquement des tirs cadrés. Estimation indicative fondée sur l’historique disponible.</small></div>':'';
+  const actualSummary=result.actualAvailable?'<div class="alert info" style="margin:10px 0"><b>📊 Total du match observé'+(match.status==='live'?' en direct':'')+'</b><br>'+
+    (totalOnTarget!==null?'Tirs cadrés : <b>'+actualHome.onTarget+' – '+actualAway.onTarget+' équipes · '+totalOnTarget+' au total</b><br>':'')+
+    (totalShots!==null?'Tirs totaux : <b>'+actualHome.shots+' – '+actualAway.shots+' équipes · '+totalShots+' au total</b>':'')+
+    (totalOnTarget===null&&totalShots===null?'Statistiques de tirs indisponibles pour ce match.':'')+'</div>':'';
+  return '<div class="card">'+renderShotLineCalculator(match,result)+'<div class="card-head"><div><h2>🎯 Tirs, tirs cadrés & corners · analyse IA</h2><p>'+esc(result.source)+' · historique de '+result.historyEvents+' événement(s) consulté(s). '+(match.status==='live'?'Prévisions recalées sur le rythme du direct.':'')+'</p></div></div>'+predictedShotsSummary+actualSummary+'<div class="grid two">'+sideCard(match.home,result.home)+sideCard(match.away,result.away)+'</div><p class="note">Probabilités indicatives calculées par un modèle de Poisson sur les statistiques disponibles parmi les 10 derniers matchs terminés de chaque équipe. Ce ne sont ni des cotes ni une garantie. Vérifiez la couverture et l’heure des données.</p><button class="btn btn-sm" data-action="shots-retry">🔄 Actualiser l’analyse</button></div>';
 }
 
 function renderPredictionSheet(m, model, st){
