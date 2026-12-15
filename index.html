@@ -16687,7 +16687,7 @@ function renderAuthSlot(){
   const u=(window.SPAuth&&SPAuth.user&&SPAuth.user())||null;
   if(u){
     const who=String(u.email||'compte').split('@')[0];
-    el.innerHTML='<button type="button" class="free-badge" data-action="view" data-view="settings" title="Compte & cloud SafePick — '+esc(u.email||'')+'">☁️ '+esc(who)+'</button>';
+    el.innerHTML='<button type="button" class="free-badge" data-action="view" data-view="settings" title="Compte & cloud SafePick — '+esc(u.email||'')+'">☁️ '+esc(who)+'</button><button type="button" class="free-badge" data-action="sp-signout" title="Se déconnecter de SafePick" style="margin-left:6px">🚪</button>';
   }else{
     el.innerHTML='<button type="button" class="free-badge" data-action="view" data-view="settings" title="Connexion au cloud SafePick">🔓 Accès libre</button>';
   }
@@ -16700,7 +16700,7 @@ function setupAuthGate(){
   g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true'); g.setAttribute('aria-label','Inscription ou connexion requise');
   g.innerHTML='<div class="auth-gate-card">'+
     '<div class="auth-gate-brand"><span style="font-size:26px">⚽</span><h1>SafePick</h1><span class="badge blue" style="margin-left:auto">Compte requis</span></div>'+
-    '<p class="auth-gate-sub">Inscris-toi avec ton <b>email</b> et un <b>mot de passe</b> pour accéder à l\'application — même système que Révisions INFAS. Tes réglages, combinés et historiques sont liés à ton compte et restent privés.</p>'+
+    '<p class="auth-gate-sub">Inscris-toi avec ton <b>email</b> et un <b>mot de passe</b> pour accéder à l\'application. Tes réglages, combinés et historiques sont liés à ton compte et restent privés.</p>'+
     '<div class="form-grid">'+
       '<div class="control"><label>Email</label><input type="email" id="gateEmail" autocomplete="email" placeholder="prenom.nom@gmail.com"></div>'+
       '<div class="control"><label>Mot de passe</label><input type="password" id="gatePass" autocomplete="new-password" placeholder="8 caractères minimum"></div>'+
