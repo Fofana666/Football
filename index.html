@@ -1975,6 +1975,19 @@ header.topbar{display:flex!important;position:relative;z-index:20;margin:0 0 12p
 <style id="manual-shots-style">
 .manual-shots{max-width:920px;margin:18px auto}.manual-shot-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.manual-shot-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}.manual-shot-fields input,.manual-shot-fields select{width:100%;min-width:0;border:1px solid var(--border2);border-radius:9px;padding:10px}.manual-shot-list{margin:14px 0}.manual-shot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding:10px 0}.manual-shot-result{border:1px solid var(--border2);border-radius:12px;background:var(--card2);padding:14px;line-height:1.8}.manual-shot-result p{font-size:12px;color:var(--dim);margin:3px 0}.manual-shot-result div{font-size:12px}@media(max-width:650px){.manual-shot-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style id="auth-gate-style">
+.auth-gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,10,8,.84);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);overflow:auto}
+.auth-gate[hidden]{display:none}
+.auth-gate-card{width:min(430px,100%);margin:auto;box-shadow:var(--shadow);border:1px solid var(--border2);border-radius:20px;background:var(--card);padding:22px}
+.auth-gate-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.auth-gate-brand h1{font-size:22px;margin:0;letter-spacing:-.03em}
+.auth-gate-sub{margin:0 0 16px;color:var(--dim);font-size:13px;line-height:1.55}
+.auth-gate .form-grid{grid-template-columns:1fr;gap:12px}
+.auth-gate-msg{min-height:18px;margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--dim)}
+.auth-gate-msg.err{color:var(--red)}
+.auth-gate-msg.ok{color:var(--green)}
+body.gate-open{overflow:hidden;height:100vh}
+</style>
 </head>
 <body>
 <div class="app">
@@ -16220,9 +16233,12 @@ async function handleClick(e){
       case 'test-key': testProvider(el.dataset.provider); break;
       case 'sp-signin': await spDoSignIn(); break;
       case 'sp-signup': await spDoSignUp(); break;
+      case 'gate-signup': await gateSignUp(); break;
+      case 'gate-signin': await gateSignIn(); break;
       case 'sp-signout': {
         try{ if(window.SPAuth) SPAuth.signOut(); }catch{}
         state.settings.spLastSync=''; saveSettings(); renderAuthSlot();
+        showAuthGate();
         toast('🚪 Déconnecté — les données restent dans ce navigateur.');
         renderView(state.activeView,{preserveScroll:true}); break;
       }
@@ -16616,6 +16632,89 @@ function renderAuthSlot(){
     el.innerHTML='<button type="button" class="free-badge" data-action="view" data-view="settings" title="Connexion au cloud SafePick">🔓 Accès libre</button>';
   }
 }
+/* ===== Mur d'inscription/connexion (exigé comme Révisions INFAS) ===== */
+function setupAuthGate(){
+  if(document.getElementById('authGate')) return;
+  const g=document.createElement('div');
+  g.id='authGate'; g.className='auth-gate'; g.hidden=true;
+  g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true'); g.setAttribute('aria-label','Inscription ou connexion requise');
+  g.innerHTML='<div class="auth-gate-card">'+
+    '<div class="auth-gate-brand"><span style="font-size:26px">⚽</span><h1>SafePick</h1><span class="badge blue" style="margin-left:auto">Compte requis</span></div>'+
+    '<p class="auth-gate-sub">Inscris-toi avec ton <b>email</b> et un <b>mot de passe</b> pour accéder à l\'application — même système que Révisions INFAS. Tes réglages, combinés et historiques sont liés à ton compte et restent privés.</p>'+
+    '<div class="form-grid">'+
+      '<div class="control"><label>Email</label><input type="email" id="gateEmail" autocomplete="email" placeholder="prenom.nom@gmail.com"></div>'+
+      '<div class="control"><label>Mot de passe</label><input type="password" id="gatePass" autocomplete="new-password" placeholder="8 caractères minimum"></div>'+
+    '</div>'+
+    '<div class="btn-row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-action="gate-signup">✨ S\'inscrire</button><button type="button" class="btn" data-action="gate-signin">🔑 Se connecter</button></div>'+
+    '<p class="auth-gate-msg" id="gateMsg">Pas encore de compte ? Crée-le en un clic. Déjà inscrit ? Connecte-toi.</p>'+
+    '<p class="help" style="margin-top:10px">Règle du projet : adresses <b>@gmail.com</b> uniquement · 8 caractères minimum · aucune donnée visible par les autres utilisateurs.</p>'+
+  '</div>';
+  document.body.appendChild(g);
+}
+function showAuthGate(){
+  setupAuthGate();
+  const g=document.getElementById('authGate');
+  if(!g) return;
+  g.hidden=false; document.body.classList.add('gate-open');
+  const i=document.getElementById('gateEmail');
+  if(i) setTimeout(()=>{ try{ i.focus(); }catch{} },60);
+}
+function hideAuthGate(){
+  const g=document.getElementById('authGate');
+  if(g) g.hidden=true;
+  document.body.classList.remove('gate-open');
+}
+function authGateOpen(){ const g=document.getElementById('authGate'); return !!(g&&!g.hidden); }
+function gateMsg(t,kind){
+  const m=document.getElementById('gateMsg');
+  if(m){ m.textContent=t||''; m.className='auth-gate-msg'+(kind?' '+kind:''); }
+}
+function gateFields(){
+  return {
+    e:String((document.getElementById('gateEmail')||{}).value||'').trim(),
+    p:String((document.getElementById('gatePass')||{}).value||'')
+  };
+}
+function gateValidate(e,p){
+  if(!/@gmail\.com$/i.test(e)){ gateMsg('Le projet n\'accepte que les adresses @gmail.com.','err'); return false; }
+  if(p.length<8){ gateMsg('Mot de passe : 8 caractères minimum.','err'); return false; }
+  return true;
+}
+async function gateSignUp(){
+  if(!window.SPAuth||!SPAuth.signUp){ gateMsg('Configuration absente — recharge la page.','err'); return; }
+  const f=gateFields(); if(!gateValidate(f.e,f.p)) return;
+  gateMsg('Création du compte…');
+  try{
+    await SPAuth.signUp(f.e,f.p);
+    hideAuthGate();
+    toast('✅ Bienvenue sur SafePick, '+f.e.split('@')[0]+' !');
+    await spSyncPush(true);
+    spMarkSynced('création');
+    renderAuthSlot();
+    renderView(state.activeView,{preserveScroll:true});
+  }catch(err){
+    const m=String((err&&err.message)||err);
+    if(/boîte mail|confirm/i.test(m)) gateMsg('📩 '+m+' Puis reviens ici et clique « Se connecter ».','ok');
+    else if(/already registered/i.test(m)) gateMsg('Ce compte existe déjà — clique sur « Se connecter ».','ok');
+    else gateMsg('❌ '+m,'err');
+  }
+}
+async function gateSignIn(){
+  if(!window.SPAuth||!SPAuth.signIn){ gateMsg('Configuration absente — recharge la page.','err'); return; }
+  const f=gateFields(); if(!gateValidate(f.e,f.p)) return;
+  gateMsg('Connexion…');
+  try{
+    await SPAuth.signIn(f.e,f.p);
+    hideAuthGate();
+    toast('🔑 Connecté — '+f.e);
+    renderAuthSlot();
+    renderView(state.activeView,{preserveScroll:true});
+  }catch(err){
+    const m=String((err&&err.message)||err);
+    if(/Invalid login credentials/i.test(m)) gateMsg('Identifiants inconnus — vérifie-les ou clique « S\'inscrire ».','err');
+    else gateMsg('❌ '+m,'err');
+  }
+}
 
 function bindStatic(){
   if(els.dailyBtn) els.dailyBtn.addEventListener('click',openDailyModal);
@@ -16670,6 +16769,10 @@ function bindStatic(){
     handleChange(e);
   });
   document.addEventListener('keydown',e=>{
+    if(authGateOpen()){
+      if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'){ e.preventDefault(); gateSignUp(); }
+      return;
+    }
     if((e.ctrlKey||e.metaKey)&&String(e.key||'').toLowerCase()==='k'){ e.preventDefault(); openSearch(); }
     else if(e.key==='Escape'){ closeSearch(); closeShare(); closeModal(); }
   });
@@ -16682,6 +16785,8 @@ function bindStatic(){
   setTheme(state.settings.theme||'dark');
   bindStatic();
   renderAuthSlot();
+  setupAuthGate();
+  if(!(window.SPAuth&&SPAuth.user&&SPAuth.user())) showAuthGate();
   { const _h=(location.hash||'').replace('#',''); if(_h==='combi'||_h==='alerts'){ state.settings.liveTab='alerts'; state.activeView='live'; } else if(_h==='cpl'){ state.settings.liveTab='coupons'; state.activeView='live'; } else if(_h==='upcoming'||_h==='mopt'){ state.settings.calendarTab=_h==='mopt'?'options':'upcoming'; state.activeView='today'; } else if(_h&&VIEWS.some(v=>v[0]===_h)) state.activeView=_h; }
 
   state.quickStart=true;
