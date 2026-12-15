@@ -12,7 +12,42 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="128x128" href="icon-128.png">
 <title>SafePick · Espace d’analyse football</title>
+<script>
+/* SafePick — purge de session étrangère au projet (dissociation, anti-cache).
+   Exécute AVANT sp-supabase.js : une session créée sur l'ancien projet Supabase
+   est supprimée, ce qui affiche le mur d'inscription même avec un module en cache. */
+(function(){
+  var EXPECTED='https://kzausqlcizwdpfnvwaxa.supabase.co';
+  try{
+    var raw=localStorage.getItem('sp_session_v1');
+    if(!raw) return;
+    var s=JSON.parse(raw);
+    if(!s||s.project!==EXPECTED) localStorage.removeItem('sp_session_v1');
+  }catch(e){ try{ localStorage.removeItem('sp_session_v1'); }catch(e2){} }
+})();
+</script>
 <script src="sp-config.js"></script>
+<script>
+/* Anti-cache : sp-config.js pointe-t-il vers le projet dédié ?
+   Si non (fichier servi depuis le cache), on force UN rechargement hors cache,
+   puis on masque l'app (jamais d'inscription sur l'ancien projet). */
+(function(){
+  var EXPECTED='https://kzausqlcizwdpfnvwaxa.supabase.co';
+  var u=window.SP_SUPABASE&&window.SP_SUPABASE.url;
+  if(u&&u===EXPECTED) return;
+  if(sessionStorage.getItem('spCfgFix')==='1'){
+    document.addEventListener('DOMContentLoaded',function(){
+      var d=document.createElement('div');
+      d.setAttribute('style','position:fixed;inset:0;z-index:13000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,10,8,.94);color:#eef8f3;font:15px/1.65 system-ui,-apple-system,sans-serif;text-align:center');
+      d.innerHTML='<div style="max-width:420px"><div style="font-size:30px">♻️</div><b style="font-size:17px">Mise à jour en cours</b><p>Le cache de ton navigateur sert encore l\'ancienne version.</p><p><b>Vide les données de ce site</b> : ⋮ → Paramètres → Confidentialité → <b>Données des sites</b> → <b>Espace utilisé</b> → <b>Effacer les données</b>, puis rouvre la page.</p></div>';
+      document.body.appendChild(d);
+    });
+    return;
+  }
+  sessionStorage.setItem('spCfgFix','1');
+  try{ location.replace(location.pathname+'?spcfg='+Date.now()); }catch(e){}
+})();
+</script>
 <script src="sp-supabase.js"></script>
 
 
