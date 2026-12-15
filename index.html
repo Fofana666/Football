@@ -2008,7 +2008,7 @@ header.topbar{display:flex!important;position:relative;z-index:20;margin:0 0 12p
 @media(max-width:650px){.shot-line-fields{grid-template-columns:1fr}.shot-shortcut{align-items:flex-start;flex-direction:column}}
 </style>
 <style id="manual-shots-style">
-.manual-shots{max-width:920px;margin:18px auto}.manual-shot-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.manual-shot-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}.manual-shot-fields input,.manual-shot-fields select{width:100%;min-width:0;border:1px solid var(--border2);border-radius:9px;padding:10px}.manual-shot-list{margin:14px 0}.manual-shot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding:10px 0}.manual-shot-result{border:1px solid var(--border2);border-radius:12px;background:var(--card2);padding:14px;line-height:1.8}.manual-shot-result p{font-size:12px;color:var(--dim);margin:3px 0}.manual-shot-result div{font-size:12px}@media(max-width:650px){.manual-shot-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.manual-shots{max-width:920px;margin:18px auto}.manual-shot-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.manual-shot-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}.manual-shot-fields input,.manual-shot-fields select{width:100%;min-width:0;border:1px solid var(--border2);border-radius:9px;padding:10px}.manual-shot-list{margin:14px 0}.manual-shot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding:10px 0}.manual-shot-row[data-action="open-match"]{width:100%;font:inherit;color:inherit;text-align:left;background:transparent;border-top:0;border-left:0;border-right:0;cursor:pointer}.manual-shot-row[data-action="open-match"]:hover,.manual-shot-row[data-action="open-match"]:focus-visible{background:var(--card2);outline:2px solid var(--border2);outline-offset:1px}.manual-shot-result{border:1px solid var(--border2);border-radius:12px;background:var(--card2);padding:14px;line-height:1.8}.manual-shot-result p{font-size:12px;color:var(--dim);margin:3px 0}.manual-shot-result div{font-size:12px}@media(max-width:650px){.manual-shot-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style id="auth-gate-style">
 .auth-gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,10,8,.84);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);overflow:auto}
@@ -10155,12 +10155,25 @@ function dailyRealOddsPool(){
     return true;
   });
 }
+async function shotComboUpcomingMatches(){
+  const matches=new Map();
+  for(const m of calendarUpcomingMatches())if(m?.id)matches.set(String(m.id),m);
+  const dates=utcDateStrings(21);
+  const boards=await mapLimit(dates,5,async d=>{try{return await fetchAllSoccerBoard(d);}catch{return null;}});
+  const now=Date.now()-120000;
+  for(const board of boards)for(const event of board?.events||[]){
+    const match=espnEventToMatch(event),kickoff=Date.parse(match?.kickoff||'');
+    if(match&&match.status==='scheduled'&&Number.isFinite(kickoff)&&kickoff>=now&&!/POSTPONED|CANCEL/i.test(match.statusName||''))matches.set(String(match.id),match);
+  }
+  return [...matches.values()].sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));
+}
 function predictedShotSpecialCombo(){
   if(state.shotSpecialComboJob||state.shotSpecialComboLoaded)return;
+  const target=[5,10,20].includes(Number(state.shotSpecialComboTarget))?Number(state.shotSpecialComboTarget):5;
   state.shotSpecialComboJob=(async()=>{
-    const matches=calendarUpcomingMatches().slice(0,24), selections=[];
+    const matches=(await shotComboUpcomingMatches()).slice(0,Math.min(40,Math.max(24,target*2))), selections=[];
     for(const match of matches){
-      if(selections.length>=5)break;
+      if(selections.length>=target)break;
       const analysis=await ensureShotAnalysis(match);
       if(!analysis||analysis.error)continue;
       const options=['home','away'].map(side=>{
@@ -10169,18 +10182,22 @@ function predictedShotSpecialCombo(){
       }).filter(Boolean).sort((a,b)=>b.quality-a.quality);
       if(options[0]) selections.push(options[0]);
     }
-    state.shotSpecialCombo=selections.sort((a,b)=>b.quality-a.quality).slice(0,5);
+    state.shotSpecialCombo=selections.sort((a,b)=>b.quality-a.quality).slice(0,target);
     state.shotSpecialComboLoaded=true;
   })().catch(()=>{state.shotSpecialCombo=[];state.shotSpecialComboLoaded=true;}).finally(()=>{
     state.shotSpecialComboJob=null;
+    if((Number(state.shotSpecialComboTarget)||5)!==target){state.shotSpecialComboLoaded=false;state.shotSpecialCombo=[];predictedShotSpecialCombo();return;}
     if(state.activeView==='couponia')rerenderImmediate();
   });
 }
 function renderPredictedShotSpecialCombo(){
+  const storedTarget=state.shotSpecialComboTarget??state.settings?.shotComboCount;
+  const target=[5,10,20].includes(Number(storedTarget))?Number(storedTarget):5;
+  state.shotSpecialComboTarget=target;
   predictedShotSpecialCombo();
   const picks=state.shotSpecialCombo||[];
-  const body=!state.shotSpecialComboLoaded?'<div class="alert info">Analyse des statistiques de tirs sur les derniers matchs…</div>':picks.length>=2?'<div class="manual-shot-list">'+picks.map(x=>'<div class="manual-shot-row"><span><b>'+esc(x.match.home)+' – '+esc(x.match.away)+'</b><br>'+esc(x.side==='home'?x.match.home:x.match.away)+' · tirs totaux '+esc(x.pick.side)+' de '+String(x.pick.line).replace('.',',')+' · probabilité modèle '+fmtPct(x.pick.p)+'<br><small>Moyenne récente : '+x.team.total.toFixed(1)+' tirs/match · '+x.team.totalSamples+' match(s) avec statistiques</small></span></div>').join('')+'</div><div class="manual-shot-result"><b>Spécial combiné · '+picks.length+' sélection(s)</b><p>Probabilité combinée indicative selon le modèle : '+fmtPct(picks.reduce((p,x)=>p*x.pick.p,1))+'. Sélections sur des matchs distincts, calculées à partir des tirs totaux et de l’historique disponible.</p></div>':'<div class="alert info">Aucun combiné fiable disponible pour l’instant : il faut au moins deux matchs à venir avec 5 statistiques de tirs ou plus par équipe. Réessayez après actualisation des matchs.</div>';
-  return '<section class="card"><div class="card-head"><div><h2>🎯 Spécial combiné automatique · tirs vers le but</h2><p>Analyse jusqu’à 24 matchs à venir pour retenir jusqu’à 5 équipes, avec au moins 5 matchs de tirs documentés par équipe.</p></div><span class="badge">Sans cotes bookmaker</span></div>'+body+'<p class="note">Il s’agit de suggestions statistiques (plus/moins), pas de cotes ni d’un coupon vérifié chez un bookmaker. Modèle de Poisson non calibré, échantillons variables, probabilités combinées approximatives et risque de perte élevé. Vérifiez les lignes et règles chez votre bookmaker. 18+ · aucun gain garanti.</p></section>';
+  const body=!state.shotSpecialComboLoaded?'<div class="alert info">Analyse des statistiques de tirs sur les derniers matchs…</div>':picks.length>=2?'<div class="manual-shot-list">'+picks.map(x=>'<button type="button" class="manual-shot-row" data-action="open-match" data-id="'+esc(String(x.match.id||''))+'" title="Ouvrir les statistiques et les rencontres précédentes"><span><b>'+esc(x.match.home)+' – '+esc(x.match.away)+'</b><br>'+esc(x.side==='home'?x.match.home:x.match.away)+' · tirs totaux '+esc(x.pick.side)+' de '+String(x.pick.line).replace('.',',')+' · probabilité modèle '+fmtPct(x.pick.p)+'<br><small>Moyenne récente : '+x.team.total.toFixed(1)+' tirs/match · '+x.team.totalSamples+' match(s) avec statistiques</small></span><span aria-hidden="true">›</span></button>').join('')+'</div><div class="manual-shot-result"><b>Spécial combiné · '+picks.length+'/'+target+' match(s) sélectionné(s)</b><p>Probabilité combinée indicative selon le modèle : '+fmtPct(picks.reduce((p,x)=>p*x.pick.p,1))+'. Sélections sur des matchs distincts, calculées à partir des tirs totaux et de l’historique disponible.</p></div>':'<div class="alert info">Aucun combiné fiable disponible pour l’instant : il faut au moins deux matchs à venir avec 5 statistiques de tirs ou plus par équipe. Réessayez après actualisation des matchs.</div>';
+  return '<section class="card"><div class="card-head"><div><h2>🎯 Spécial combiné automatique · tirs vers le but</h2><p>Choisissez le nombre de matchs à inclure. L’analyse exige au moins 5 matchs avec statistiques de tirs par équipe.</p></div><label>Nombre de matchs<select id="shot-special-combo-count">'+[5,10,20].map(n=>'<option value="'+n+'"'+(target===n?' selected':'')+'>'+n+' matchs</option>').join('')+'</select></label><span class="badge">Sans cotes bookmaker</span></div>'+body+'<p class="note">Il s’agit de suggestions statistiques (plus/moins), pas de cotes ni d’un coupon vérifié chez un bookmaker. Modèle de Poisson non calibré, échantillons variables, probabilités combinées approximatives et risque de perte élevé. Vérifiez les lignes et règles chez votre bookmaker. 18+ · aucun gain garanti.</p></section>';
 }
 function renderCouponIA(){
   const pool=dailyRealOddsPool();
@@ -15530,7 +15547,7 @@ function shotExpectedRange(lambda){
 }
 function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
   const teamKey=normTeamName(teamName),cutoff=Date.parse(match.kickoff||'');
-  const totalForRows=[],totalAgainstRows=[],targetForRows=[],targetAgainstRows=[],cornerForRows=[],cornerAgainstRows=[];
+  const totalForRows=[],totalHistoryMatches=[],totalAgainstRows=[],targetForRows=[],targetAgainstRows=[],cornerForRows=[],cornerAgainstRows=[];
   for(const row of records){
     const when=Date.parse(row.row.date||'');
     if(row.row.id===String(match.id)||Number.isFinite(cutoff)&&Number.isFinite(when)&&when>=cutoff||!row.stats)continue;
@@ -15539,7 +15556,7 @@ function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
     const ours=isHome?row.stats.home:isAway?row.stats.away:null;
     const opp=isHome?row.stats.away:isAway?row.stats.home:null;
     if(!ours)continue;
-    if(ours.shots!==null&&ours.shots!==undefined)totalForRows.push(ours.shots);
+    if(ours.shots!==null&&ours.shots!==undefined){totalForRows.push(ours.shots);totalHistoryMatches.push({date:row.row.date||'',opponent:row.row.opponent||opp?.name||(isHome?row.stats.away.name:row.stats.home.name)||'Adversaire',shots:ours.shots,id:row.row.id||''});}
     if(opp?.shots!==null&&opp?.shots!==undefined)totalAgainstRows.push(opp.shots);
     if(ours.onTarget!==null&&ours.onTarget!==undefined)targetForRows.push(ours.onTarget);
     if(opp?.onTarget!==null&&opp?.onTarget!==undefined)targetAgainstRows.push(opp.onTarget);
@@ -15561,7 +15578,7 @@ function shotTeamModel(teamName,teamId,opponentName,match,records,actual,side){
     if(corners!==null)corners=pace(actualSide?.corners,corners,24);
   }
   const samples=Math.max(totalForRows.length,targetForRows.length,cornerForRows.length);
-  return {available:total!==null||target!==null||corners!==null,samples,totalSamples:totalForRows.length,targetSamples:targetForRows.length,totalHistory:totalForRows,targetHistory:targetForRows,total,target,corners,actual:actualSide,
+  return {available:total!==null||target!==null||corners!==null,samples,totalSamples:totalForRows.length,targetSamples:targetForRows.length,totalHistory:totalForRows,totalHistoryMatches,targetHistory:targetForRows,total,target,corners,actual:actualSide,
     totalPick:total===null?null:shotPrediction(total,25),targetPick:target===null?null:shotPrediction(target,12),cornerPick:corners===null?null:shotPrediction(corners,20),
     totalRange:total===null?null:shotExpectedRange(total),targetRange:target===null?null:shotExpectedRange(target),cornerRange:corners===null?null:shotExpectedRange(corners)};
 }
@@ -15673,6 +15690,7 @@ function renderShotsTab(match){
   const sideCard=(name,data)=>'<div class="card"><h3>'+esc(name)+'</h3>'+(data.available?
     (data.total!==null?'<p><b>Tirs vers le but prévus (tous tirs) :</b> '+data.total.toFixed(1)+' · fourchette '+data.totalRange[0]+'–'+data.totalRange[1]+'</p>'+pickLine('tirs totaux',data.totalPick):'<p class="muted">Prévision des tirs vers le but indisponible.</p>')+
     (data.totalHistory?.length?'<p><b>Historique des tirs totaux :</b> moyenne de '+(data.totalHistory.reduce((sum,n)=>sum+n,0)/data.totalHistory.length).toFixed(1)+' par match sur '+data.totalHistory.length+' match(s) · tirs relevés (du plus récent) : '+data.totalHistory.map(n=>Math.round(n)).join(' · ')+'</p>':'<p class="muted">Historique des tirs totaux non disponible.</p>')+
+    (data.totalHistoryMatches?.length?'<details open><summary>Rencontres précédentes et tirs relevés</summary><div class="manual-shot-list">'+data.totalHistoryMatches.map(x=>'<div class="manual-shot-row"><span>'+esc(x.date&&Number.isFinite(Date.parse(x.date))?new Date(x.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"}):"Date inconnue")+' · vs '+esc(x.opponent)+' · <b>'+Math.round(x.shots)+' tirs</b></span></div>').join('')+'</div></details>':'')+
     (data.target!==null?'<p><b>🎯 Tirs cadrés prévus :</b> '+data.target.toFixed(1)+' · fourchette '+data.targetRange[0]+'–'+data.targetRange[1]+'</p>'+pickLine('tirs cadrés',data.targetPick):'<p class="muted">Prévision des tirs cadrés indisponible.</p>')+
     (data.corners!==null?'<p><b>🚩 Corners prévus :</b> '+data.corners.toFixed(1)+' · fourchette '+data.cornerRange[0]+'–'+data.cornerRange[1]+'</p>'+pickLine('corners',data.cornerPick):'<p class="muted">Prévision des corners indisponible.</p>')+
     '<small>Sur les 10 derniers matchs : '+(data.totalSamples||0)+' avec tirs totaux, '+(data.targetSamples||0)+' avec tirs cadrés disponibles.</small>' : '<p class="muted">Historique de tirs insuffisant pour établir une prévision fiable.</p>')+
@@ -16636,6 +16654,11 @@ async function handleClick(e){
 }
 function handleChange(e){
   const el=e.target;
+  if(el.id==='shot-special-combo-count'){
+    const value=Number(el.value);
+    if([5,10,20].includes(value)){state.shotSpecialComboTarget=value;state.settings.shotComboCount=value;saveSettings();state.shotSpecialCombo=[];state.shotSpecialComboLoaded=false;rerenderImmediate();}
+    return;
+  }
   const cd=el.dataset?.sp9Calendar, cp=el.dataset?.sp9Coupon;
   if(['day','sport','league','status'].includes(cd)&&state.multiCalendar){
     const f=state.multiCalendar; f[cd]=cd==='day'?clamp(Number(el.value)||0,-1,6):el.value;
