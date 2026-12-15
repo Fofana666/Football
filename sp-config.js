@@ -1,8 +1,9 @@
-/* SafePick — configuration Supabase.
+/* SafePick — configuration Supabase (projet dédié safepick-fofana).
    Clés PUBLIQUES par conception (publishable) : elles peuvent vivre dans le code.
    La clé secrète (service_role) ne quitte JAMAIS ce navigateur — elle reste
-   en Secrets Supabase, utilisée uniquement par les Edge Functions (sp-proxy…). */
+   en Secrets Supabase, utilisée uniquement par les Edge Functions (sp-proxy…).
+   Projet dissocié de Révisions INFAS (avrjcjdmvwgakfzlfqhq) depuis le 15/12/2026. */
 window.SP_SUPABASE = {
-  url: 'https://avrjcjdmvwgakfzlfqhq.supabase.co',
-  publishableKey: 'sb_publishable__azIacn_wwClOjyp2oprBw_l1V3dEXl'
+  url: 'https://kzausqlcizwdpfnvwaxa.supabase.co',
+  publishableKey: 'sb_publishable_yxAFNaS3gzWuvHOWsv_QJw_stVkTaTf'
 };
