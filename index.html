@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1a12">
+<meta name="theme-color" content="#eaf7ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2023,6 +2023,57 @@ header.topbar{display:flex!important;position:relative;z-index:20;margin:0 0 12p
 .auth-gate-msg.ok{color:var(--green)}
 body.gate-open{overflow:hidden;height:100vh}
 </style>
+<style id="safepick-sky-readable">
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --bg:#eaf7ff;--bg2:#d9efff;--card:#ffffff;--card2:#f2f9ff;--card3:#e3f3ff;
+  --border:rgba(2,132,199,.18);--border2:rgba(2,132,199,.34);
+  --text:#102a43;--dim:#35566f;--faint:#4e6d84;
+  --green:#0284c7;--green2:#0369a1;--blue:#2563eb;--cyan:#0891b2;--purple:#6d4bc3;
+  --shadow:0 12px 30px rgba(14,116,174,.12);--shadow-card:0 8px 24px rgba(14,116,174,.10);--tab-bg:rgba(255,255,255,.94);
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#071d33;--bg2:#0b2c49;--card:#103554;--card2:#154369;--card3:#0b2a46;
+  --border:rgba(125,211,252,.18);--border2:rgba(125,211,252,.34);
+  --text:#eff9ff;--dim:#c0def0;--faint:#a6c8dc;
+  --green:#38bdf8;--green2:#0ea5e9;--blue:#7dd3fc;--cyan:#22d3ee;
+  --shadow:0 14px 34px rgba(0,0,0,.25);--shadow-card:0 10px 28px rgba(0,0,0,.22);--tab-bg:rgba(11,44,73,.95);
+}
+html,body{min-height:100%;background:var(--bg)}
+body{font-size:16px;line-height:1.65;letter-spacing:0;color:var(--text);background:linear-gradient(180deg,#d9f1ff 0,#eef8ff 260px,var(--bg) 100%) fixed;-webkit-font-smoothing:antialiased}
+[data-theme="dark"] body{background:radial-gradient(900px 420px at 10% 0,rgba(56,189,248,.18),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2)) fixed}
+.app{max-width:1440px;padding:20px 22px 132px}
+.topbar,.sp-appbar,.tabs,.bottom-tabs{border-color:var(--border2)!important}
+.topbar,.sp-appbar{background:var(--tab-bg)!important;color:var(--text)!important;box-shadow:var(--shadow-card)!important}
+.card,#view .card,#view .duration-coupon,#view .daily-pick{background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important;box-shadow:var(--shadow-card)!important}
+.card::before{opacity:.18!important}
+.card-head h2,#view h2{font-size:clamp(19px,2vw,23px);line-height:1.3}
+.card-head p,#view .card p,#view .note,#view .help,#view .muted,#view .small,#view label,#view small{font-size:15px;line-height:1.6}
+#view .note,#view .help,#view .muted,#view .small,#view small,.card-head p{color:var(--dim)!important}
+#view h3{font-size:18px;line-height:1.4}
+.badge,.pill,.free-badge{font-size:13px!important;padding:6px 11px!important}
+.tab,.top-subtab,.bottom-tab,.settings-nav-btn{font-size:14px!important;min-height:44px;padding:10px 13px!important}
+.btn,.icon-btn,.ai-link,.pf-action-card,.kt-analyse-btn,.sp9-panel .btn{font-size:15px!important;min-height:44px}
+.icon-btn{width:44px;height:44px}
+input,select,textarea{font-size:16px!important;min-height:46px!important;padding:10px 12px!important;color:var(--text)!important;background:var(--card2)!important;border-color:var(--border2)!important}
+label,.lbl,.control label{font-size:14px!important;line-height:1.5;color:var(--text)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0284c7!important;outline-offset:3px!important}
+[data-theme="dark"] button:focus-visible,[data-theme="dark"] a:focus-visible,[data-theme="dark"] input:focus-visible,[data-theme="dark"] select:focus-visible{outline-color:#7dd3fc!important}
+.sp-overview-hero{background:radial-gradient(circle at 88% 8%,rgba(255,255,255,.5),transparent 34%),linear-gradient(130deg,#38bdf8,#0284c7 70%,#0369a1)!important;border-color:#0284c7!important;color:#fff!important;box-shadow:0 18px 40px rgba(2,132,199,.22)!important}
+.sp-overview-hero p,.sp-eyebrow{color:#effaff!important}.sp-eyebrow:before{background:#fff}
+.sp-overview-actions button:first-child{background:#fff;color:#075985;border-color:#fff}
+.ultra-simple{background:linear-gradient(135deg,#fff,#e0f2fe)!important;border-color:#38bdf8!important}.ultra-simple h2{color:#075985!important}.ultra-simple p{color:#164e72!important}
+[data-theme="dark"] .ultra-simple{background:linear-gradient(135deg,#123d5d,#0b2c49)!important}.sp-insight{background:var(--card2)!important;border-color:var(--border2)!important}
+.badge,.pill,.sp-app-title,#spPageTitle{color:var(--text)}
+a{color:var(--green);font-weight:650}
+.table-wrap{overflow-x:auto}table{font-size:14px!important}th,td{padding:10px 11px!important;line-height:1.5}
+.cp-team,.kt-team-name,.match-team,.pf-team-name{font-size:16px!important;line-height:1.45}
+.bottom-tabs{background:var(--tab-bg)!important;box-shadow:0 10px 30px rgba(9,54,84,.18)!important}
+@media(max-width:760px){.app{padding:12px 12px 120px}.card,#view .card{padding:16px}.topbar{padding:12px!important}.brand p{font-size:13px!important}.tab,.top-subtab,.bottom-tab{font-size:13px!important;padding:9px 10px!important}.card-head h2,#view h2{font-size:20px}.card-head p,#view .card p,#view .note,#view .help,#view .muted,#view .small,#view small{font-size:14px}}
+@media(max-width:390px){body{font-size:15px}.app{padding-left:10px;padding-right:10px}.card,#view .card{padding:13px}.tab,.top-subtab,.bottom-tab{font-size:12.5px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2190,7 +2241,7 @@ const CACHE_TTL = 60 * 1000;
 const DEFAULT_SETTINGS = {
   source:'espn',
   keys:{ footballData:'', allSports:'', apiFootball:'' },
-  theme:'dark', couponTab:'combines', referenceUiVersion:1, days:5, maxPicks:3, threshold:'auto', ultraStrict:false, ultraFloor:88, stake:1000,
+  theme:'light', couponTab:'combines', referenceUiVersion:2, days:5, maxPicks:3, threshold:'auto', ultraStrict:false, ultraFloor:88, stake:1000,
   strategy:'auto', probaSlider:65, includeCorners:false, includeUnknown:false,
   optionsPerMatch:6, refreshInterval:60, fofanaTab:'accueil', liveTab:'direct', calendarTab:'day',
   dateOffset:0, tableLeague:'eng.1', couponCount:3, liveLeague:'all', visionText:'',
@@ -2761,7 +2812,7 @@ function loadSettings(){
     const saved=JSON.parse(raw);
     state.settings={...clone(DEFAULT_SETTINGS),...saved,
       keys:{...DEFAULT_SETTINGS.keys,...(saved.keys||{})}};
-    if(saved.referenceUiVersion!==1){ state.settings.theme='dark'; state.settings.referenceUiVersion=1; }
+    if(saved.referenceUiVersion!==2){ state.settings.theme='light'; state.settings.referenceUiVersion=2; }
     if(removeLegacyDeploySettings(state.settings)){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state.settings)); }catch{} }
     if(state.settings.fofanaTab==='coupons'||state.settings.fofanaTab==='alertes'){
       state.settings.liveTab='alerts';
@@ -2784,7 +2835,7 @@ function setTheme(theme){
   document.documentElement.setAttribute('data-theme',theme);
   els.themeBtn.textContent=theme==='dark'?'☀️':'🌙';
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.content=theme==='dark'?'#0b1a12':'#f3f7f3';
+  if(meta) meta.content=theme==='dark'?'#08243d':'#eaf7ff';
   saveSettings();
   try{ renderAppChrome(); }catch{}
 }
