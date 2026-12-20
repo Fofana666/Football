@@ -48,3 +48,11 @@ L'Edge Function `sp-refresh` (cron `pg_cron` toutes les 15 min) alimente la tabl
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` : installation et cache hors ligne de base.
 - `.github/workflows/pages.yml` : publication GitHub Pages.
 - `docs/PLAN-SUPABASE.md` : plan d'architecture Supabase (proxy, comptes, données).
+
+## Analyse d’un match : cinq méthodes
+
+La fiche avant-match présente séparément le résultat 1N2, plus de 2,5 buts et les tirs totaux par équipe. Pour les buts, quatre variantes de Poisson (attaques, défenses, mélange, pondération récente) sont comparées à une fréquence empirique de scores croisés. Pour les tirs, quatre variantes de Poisson (moyenne, cinq derniers, pondération récente, médiane) sont comparées à une fréquence empirique. Ces méthodes réutilisent les mêmes historiques : elles ne sont pas indépendantes ni calibrées et leur accord ne prouve pas une fiabilité accrue. Les tirs sont fondés sur les tirs de l’équipe, sans modèle de la défense adverse.
+
+Les analyses demandent au moins cinq matchs terminés avec les données nécessaires ; elles sont masquées en cas de données signalées périmées. La ligne de tirs est une demi-unité au-dessus de la moyenne observée, et non une ligne bookmaker. La fiche ne revendique pas de taux de réussite réel pour ces méthodes : il faudra un suivi séparé des prévisions enregistrées avant les matchs et vérifiées après leur fin pour le mesurer.
+
+Tests ciblés : `node tests/five-models.test.cjs`, `node tests/concise-predictions.test.cjs` et `node tests/shot-combo-results.test.cjs`.
