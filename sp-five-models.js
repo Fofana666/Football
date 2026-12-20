@@ -64,7 +64,24 @@
     if(!chosen)return {ready:false,count:a.length,models:[],reason:'no_agreement'};
     return {ready:true,count:a.length,...chosen};
   }
-  const api={goals,shots};
+  // Modèles de rythme simplifiés : supposent un rythme constant jusqu'à 90 min.
+  // Aucun n'est validé en direct et ils partagent le même historique.
+  function shotsLive(values,current,minute){
+    const a=(values||[]).filter(valid).slice(0,10);
+    if(a.length<10)return {ready:false,count:a.length,models:[],reason:'insufficient'};
+    if(!valid(current)||!Number.isInteger(minute)||minute<10||minute>85)return {ready:false,count:a.length,models:[],reason:'live_unavailable'};
+    const remaining=(90-minute)/90, pace=current*90/minute;
+    const rates=[['Poisson · moyenne',mean(a)],['Poisson · cinq derniers',mean(a.slice(0,5))],['Poisson · pondération récente',weighted(a)],['Poisson · médiane',median(a)],['Poisson · rythme actuel et historique',(pace+mean(a))/2]];
+    let chosen=null;
+    // Au moins deux tirs supplémentaires : ne pas vendre une ligne déjà franchie.
+    for(let n=current+1;n<=40;n++){
+      const line=n+0.5,need=n-current;
+      const models=rates.map(([name,rate])=>{const dist=probabilities(rate*remaining);return {name,p:dist?1-dist.slice(0,need+1).reduce((x,y)=>x+y,0):NaN};});
+      if(models.every(model=>Number.isFinite(model.p)&&model.p>=0.80))chosen={line,models};
+    }
+    return chosen?{ready:true,count:a.length,...chosen}:{ready:false,count:a.length,models:[],reason:'no_agreement'};
+  }
+  const api={goals,shots,shotsLive};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.SPFiveModels=api;
 })(typeof window!=='undefined'?window:null);

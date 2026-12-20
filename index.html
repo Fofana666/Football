@@ -9810,9 +9810,161 @@ function switchLiveTab(tab){
   setLiveTab(tab,true);
   switchView('live');
 }
+// Tirs en direct : les observations sont séparées des statistiques historiques.
+async function fetchLiveShotObservation(match){
+  if(!match||match.status!=='live'||match.source!=='espn'||!/^\d+$/.test(String(match.id||'')))return null;
+  for(const slug of [match.slug,'all'].filter((x,i,a)=>x&&a.indexOf(x)===i)){
+    try{
+      const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(slug)+'/summary?event='+encodeURIComponent(match.id);
+      const summary=await getJSON(url,'espn','',{timeout:8000,fresh:true,noStale:true});
+      if(String(summary?.header?.id||'')!==String(match.id))continue;
+      const status=summary.header?.competitions?.[0]?.status||summary.header?.status;
+      const type=status?.type||{};
+      if(type.completed||!['STATUS_FIRST_HALF','STATUS_SECOND_HALF','STATUS_IN_PROGRESS'].includes(type.name))return null;
+      const clock=String(status.displayClock||'').trim();
+      const matchClock=clock.match(/^(\d{1,2})(?::\d{2})?$/);
+      if(!matchClock)return null;
+      const minute=Number(matchClock[1]);
+      if(!Number.isInteger(minute)||minute<10||minute>85)return null;
+      const stats=parseESPNShotStats(summary);
+      if(!stats?.home||!stats?.away)return null;
+      const same=(side)=>{
+        const expected=side==='home'?match.homeId:match.awayId;
+        return expected&&stats[side].id?String(expected)===String(stats[side].id):!!stats[side].name&&normTeamName(stats[side].name)===normTeamName(match[side]);
+      };
+      if(!same('home')||!same('away'))return null;
+      return {minute,stats,observedAt:Date.now()};
+    }catch{}
+  }
+  return null;
+}
+function liveShotCandidate(match,analysis,observation){
+  if(!match||!analysis||!observation||Date.now()-observation.observedAt>60000||observation.observedAt>Date.now())return null;
+  const options=['home','away'].map(side=>{
+    const team=analysis[side],current=observation.stats?.[side]?.shots;
+    const filtered=SPFiveModels.shotsLive(recentShotHistory(team,match.kickoff),current,observation.minute);
+    if(!filtered.ready)return null;
+    return {match,team,side,current,minute:observation.minute,observedAt:observation.observedAt,pick:{side:'Plus',line:filtered.line},models:filtered.models,quality:Math.min(...filtered.models.map(x=>x.p))};
+  }).filter(Boolean).sort((a,b)=>b.quality-a.quality);
+  return options[0]||null;
+}
+async function analyzeLiveShotCoupons(){
+  if(state.liveShotCouponJob)return;
+  state.liveShotCoupon=[];state.liveShotCouponLoaded=false;
+  const target=[2,3,5].includes(Number(state.settings.liveShotCount))?Number(state.settings.liveShotCount):2;
+  state.liveShotCouponJob=(async()=>{
+    const matches=(state.liveMatches||[]).filter(m=>m.status==='live'&&m.source==='espn'&&/^\d+$/.test(String(m.id||''))).slice(0,12), prepared=[];
+    // Charger d'abord les historiques : les relevés live sont ensuite regroupés,
+    // pour éviter que le premier n'expire pendant le chargement des suivants.
+    for(const match of matches){
+      if(prepared.length>=Math.min(8,target*3))break;
+      if(state.isOfflineSnapshot||state._usingStaleNetwork||state.error)break;
+      const analysis=await ensureShotAnalysis(match);
+      if(!analysis||analysis.error||prepared.some(x=>sameMatchLoose(x.match,match)))continue;
+      if(!['home','away'].some(side=>recentShotHistory(analysis[side],match.kickoff).length>=10))continue;
+      prepared.push({match,analysis});
+    }
+    const observations=await mapLimit(prepared,3,async item=>({item,observation:await fetchLiveShotObservation(item.match)}));
+    const picks=[];
+    for(const row of observations){
+      if(!row||picks.length>=target)continue;
+      const {match,analysis}=row.item;
+      const current=(state.liveMatches||[]).find(x=>String(x.id)===String(match.id));
+      if(!current||current.status!=='live'||picks.some(x=>sameMatchLoose(x.match,match))||state.isOfflineSnapshot||state._usingStaleNetwork||state.error)continue;
+      const candidate=liveShotCandidate(current,analysis,row.observation);
+      if(candidate)picks.push(candidate);
+    }
+    state.liveShotCoupon=picks;state.liveShotCouponLoaded=true;
+  })().catch(()=>{state.liveShotCoupon=[];state.liveShotCouponLoaded=true;}).finally(()=>{
+    state.liveShotCouponJob=null;
+    if(state.activeView==='live'&&currentLiveTab()==='coupons')rerenderImmediate();
+  });
+  if(state.activeView==='live'&&currentLiveTab()==='coupons')rerenderImmediate();
+  return state.liveShotCouponJob;
+}
+function liveShotCouponReady(picks,target){
+  if(state.isOfflineSnapshot||state._usingStaleNetwork||state.error||![2,3,5].includes(target)||!Array.isArray(picks)||picks.length!==target)return false;
+  return picks.every((x,i)=>{
+    if(!x?.match||!['home','away'].includes(x.side)||picks.slice(0,i).some(y=>String(y.match.id)===String(x.match.id)||sameMatchLoose(y.match,x.match)))return false;
+    const latest=(state.liveMatches||[]).find(m=>String(m.id)===String(x.match.id));
+    if(!latest||latest.status!=='live'||Date.now()-x.observedAt>60000||x.observedAt>Date.now()||(Number.isInteger(latest.minuteNum)&&latest.minuteNum>x.minute+1))return false;
+    const recomputed=SPFiveModels.shotsLive(recentShotHistory(x.team,x.match.kickoff),x.current,x.minute);
+    return recomputed.ready&&x.pick?.side==='Plus'&&x.pick.line===recomputed.line&&x.pick.line>x.current;
+  });
+}
+async function saveLiveShotCoupon(){
+  const target=Number(state.settings.liveShotCount)||2,picks=state.liveShotCoupon||[];
+  if(state.liveShotCoupon!==picks||!liveShotCouponReady(picks,target))return false;
+  // Un nouveau relevé juste avant l'enregistrement évite de conserver un état dépassé.
+  for(const item of picks){
+    const live=(state.liveMatches||[]).find(m=>String(m.id)===String(item.match.id));
+    const fresh=await fetchLiveShotObservation(live);
+    if(!fresh||fresh.minute!==item.minute||fresh.stats?.[item.side]?.shots!==item.current)return false;
+  }
+  if(state.liveShotCoupon!==picks||Number(state.settings.liveShotCount||2)!==target||!liveShotCouponReady(picks,target))return false;
+  if(!Array.isArray(state.settings.liveShotComboHistory))state.settings.liveShotComboHistory=[];
+  const legs=picks.map(x=>({matchId:String(x.match.id),home:x.match.home,away:x.match.away,kickoff:x.match.kickoff||'',slug:x.match.slug||guessSlugFromLeague(x.match.league)||'',teamSide:x.side,team:x.match[x.side],teamId:String((x.side==='home'?x.match.homeId:x.match.awayId)||''),line:x.pick.line,direction:'Plus',shots:null,result:'pending',checkedAt:'',observedShots:x.current,observedMinute:x.minute,observedAt:new Date(x.observedAt).toISOString()}));
+  const signature=legs.map(x=>[x.matchId,x.teamSide,x.line,x.direction].join(':')).sort().join('|');
+  if(state.settings.liveShotComboHistory.some(x=>x.signature===signature))return false;
+  state.settings.liveShotComboHistory.unshift({signature,createdAt:new Date().toISOString(),picks:legs,status:'en_cours'});
+  state.settings.liveShotComboHistory=state.settings.liveShotComboHistory.slice(0,100);saveSettings();return true;
+}
+function settleLiveShotCoupons(force=false){
+  if(state.liveShotSettlementJob)return state.liveShotSettlementJob;
+  const records=state.settings.liveShotComboHistory||[],now=Date.now(),due=[];
+  for(const rec of records)for(const pick of (rec.picks||[])){
+    const checked=Date.parse(pick.checkedAt||'');
+    if(pick.result==='pending'&&(!Number.isFinite(checked)||now-checked>30*60000||force))due.push({rec,pick});
+  }
+  if(!due.length)return null;
+  state.liveShotSettlementJob=mapLimit(due,3,async item=>({item,outcome:await fetchShotComboOutcome(item.pick)})).then(rows=>{
+    let changed=false;
+    for(const row of rows){
+      if(!row)continue;
+      const {rec,pick}=row.item;
+      if(state.settings.liveShotComboHistory!==records||!records.includes(rec)||!rec.picks.includes(pick)||pick.result!=='pending')continue;
+      pick.checkedAt=new Date().toISOString();pick.checkReason=row.outcome.reason||'';
+      if(Number.isInteger(row.outcome.shots)&&row.outcome.shots>=0){
+        const line=Number(pick.line);
+        const validLine=pick.line!==null&&pick.line!==undefined&&String(pick.line).trim()!==''&&Number.isFinite(line)&&line>=0.5&&line<=40.5&&Math.abs(line-Math.floor(line)-0.5)<1e-9&&Number.isInteger(pick.observedShots)&&line>pick.observedShots&&pick.direction==='Plus';
+        if(validLine){pick.shots=row.outcome.shots;pick.result=pick.shots>line?'win':'loss';pick.verifiedAt=pick.checkedAt;}
+        else pick.checkReason='Ligne enregistrée invalide : vérification impossible';
+      }
+      rec.status=rec.picks.some(x=>x.result==='loss')?'non_valide':rec.picks.every(x=>x.result==='win')?'valide':'en_cours';changed=true;
+    }
+    if(changed)saveSettings();
+  }).finally(()=>{state.liveShotSettlementJob=null;if(state.activeView==='live'&&currentLiveTab()==='coupons')rerenderImmediate();});
+  return state.liveShotSettlementJob;
+}
+function scheduleLiveShotResultExpiry(records){
+  if(state._liveShotResultsExpiryTimer)clearTimeout(state._liveShotResultsExpiryTimer);
+  state._liveShotResultsExpiryTimer=null;
+  const now=Date.now(),times=[];
+  for(const rec of records)for(const pick of (Array.isArray(rec.picks)?rec.picks:[])){
+    if(!pick||!['win','loss'].includes(pick.result))continue;
+    const kickoff=Date.parse(pick.kickoff||''),verified=Date.parse(pick.verifiedAt||pick.checkedAt||'');
+    if(Number.isFinite(kickoff)&&Number.isFinite(verified)&&verified>=kickoff&&verified<=now&&verified+48*3600000>now)times.push(verified+48*3600000);
+  }
+  if(times.length)state._liveShotResultsExpiryTimer=setTimeout(()=>{state._liveShotResultsExpiryTimer=null;if(state.activeView==='live'&&currentLiveTab()==='coupons')rerenderImmediate();},Math.min(Math.max(1,Math.min(...times)-now+100),2147483647));
+}
+function scheduleLiveShotCouponExpiry(picks){
+  if(state._liveShotCouponExpiryTimer)clearTimeout(state._liveShotCouponExpiryTimer);
+  state._liveShotCouponExpiryTimer=null;
+  const now=Date.now(),times=picks.map(x=>Number(x.observedAt)+60001).filter(t=>Number.isFinite(t)&&t>now);
+  if(times.length)state._liveShotCouponExpiryTimer=setTimeout(()=>{state._liveShotCouponExpiryTimer=null;if(state.activeView==='live'&&currentLiveTab()==='coupons')rerenderImmediate();},Math.min(...times)-now+50);
+}
+function renderLiveShotCoupons(){
+  const target=[2,3,5].includes(Number(state.settings.liveShotCount))?Number(state.settings.liveShotCount):2;
+  const picks=state.liveShotCoupon||[],ready=liveShotCouponReady(picks,target),history=state.settings.liveShotComboHistory||[];
+  settleLiveShotCoupons();scheduleLiveShotResultExpiry(history);scheduleLiveShotCouponExpiry(picks);
+  const rows=ready?picks.map(x=>'<div class="manual-shot-row"><span><b>'+esc(x.match.home)+' – '+esc(x.match.away)+'</b><br>'+esc(x.match[x.side])+' · plus de '+esc(String(x.pick.line).replace('.',','))+' tirs totaux<br><small>Observé : '+x.current+' tirs à la '+x.minute+'e minute · relevé '+esc(fmtClock(new Date(x.observedAt)))+'</small></span></div>'+renderFiveModelTable(x.models,[{key:'p',label:'Estimation'}])).join(''):
+    '<div class="alert info">'+(state.liveShotCouponJob?'Analyse en cours…':state.liveShotCouponLoaded?'Aucun coupon complet avec des relevés suffisamment récents. Actualisez ; certains matchs ne sont pas couverts.':'Lancez l’analyse des matchs en direct.')+'</div>';
+  const list=history.map(rec=>({rec,picks:(rec.picks||[]).filter(p=>!shotResultIsExpired(p))})).filter(x=>x.picks.length).slice(0,30).map(({rec,picks})=>'<details><summary>'+esc(rec.status==='valide'?'✅ Coupon validé':rec.status==='non_valide'?'❌ Coupon non validé':'⏳ En attente')+' · '+esc(new Date(rec.createdAt).toLocaleString('fr-FR'))+'</summary>'+picks.map(p=>'<div class="manual-shot-row">'+esc(p.home)+' – '+esc(p.away)+' · '+esc(p.team)+' plus de '+esc(String(p.line).replace('.',','))+' · '+esc(p.result==='win'?'✅ '+p.shots+' tirs':p.result==='loss'?'❌ '+p.shots+' tirs':p.checkReason||'⏳ En attente des statistiques')+'<br><small>Lors de l’enregistrement : '+esc(String(p.observedShots))+' tirs à la '+esc(String(p.observedMinute))+'e minute</small></div>').join('')+'</details>').join('');
+  return '<section class="card"><div class="card-head"><div><h2>🔴 Coupon IA · tirs totaux en direct</h2><p>10 matchs historiques, cinq méthodes à 80 % ou plus (estimations non calibrées) et une requête ESPN de moins de 60 secondes ; le fournisseur peut être en retard. Une seule équipe par match.</p></div><label>Nombre de matchs<select id="live-shot-count">'+[2,3,5].map(n=>'<option value="'+n+'"'+(n===target?' selected':'')+'>'+n+' matchs</option>').join('')+'</select></label><button type="button" class="btn btn-sm" data-action="live-shot-analyze"'+(state.liveShotCouponJob?' disabled':'')+'>🔄 Analyser les tirs live</button></div>'+rows+(ready?'<button type="button" class="btn btn-primary btn-sm" data-action="live-shot-save">📌 Enregistrer et suivre</button>':'')+'<p class="note">Tirs totaux par équipe, pas tirs cadrés. Les cinq variantes partagent les mêmes données, supposent un rythme constant et ne sont pas calibrées. Aucun taux réel de réussite, aucune cote et aucune garantie. La ligne peut ne pas exister chez votre bookmaker ; vérifiez avant toute décision. 18+ · un combiné augmente le risque.</p></section>'+(history.length?'<section class="card"><div class="card-head"><h2>📋 Résultats tirs en direct</h2><button type="button" class="btn btn-sm" data-action="live-shot-check">🔄 Vérifier les résultats</button></div><p class="note">Statistiques finales ESPN ; résultats vérifiés masqués 48 h après vérification, historique conservé.</p>'+(list||'<p class="note">Aucun résultat récent ou en attente.</p>')+'</section>':'');
+}
 function renderLiveHub(){
   const tab=currentLiveTab();
-  const body=tab==='alerts'?renderLiveCouponAlerts():tab==='coupons'?renderCpl():renderLive();
+  const body=tab==='alerts'?renderLiveCouponAlerts():tab==='coupons'?renderLiveShotCoupons()+renderCpl():renderLive();
   return '<div class="live-hub" data-live-tab="'+tab+'">'+body+'</div>';
 }
 
@@ -16644,6 +16796,18 @@ async function handleClick(e){
       }
       case 'strategy': state.settings.strategy=el.dataset.strategy; saveSettings(); if(el.dataset.strategy==='diamant'||el.dataset.strategy==='treshaute'){ state.showAdvancedFofana=true; state.activeView='dashboard'; renderView('dashboard'); setTimeout(()=>{document.getElementById('ultraSimpleHome')?.scrollIntoView({behavior:'smooth'}); const c=document.querySelector('.card'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'});},300); toast('💎 Mode '+el.dataset.strategy.toUpperCase()+' active — descend voir ton coupon en bas'); break; } renderView(state.activeView); break;
       case 'fofana-tab': if(el.dataset.tab==='alertes'||el.dataset.tab==='coupons') switchLiveTab('alerts'); else { state.settings.fofanaTab=el.dataset.tab; saveSettings(); state.showAdvancedFofana=true; renderView('dashboard'); } break;
+      case 'live-shot-analyze': analyzeLiveShotCoupons(); break;
+      case 'live-shot-save': {
+        el.disabled=true;
+        try{const ok=await saveLiveShotCoupon();toast(ok?'Coupon enregistré pour suivi.':'Relevé dépassé, coupon incomplet ou déjà enregistré : relancez l’analyse.');}
+        finally{el.disabled=false;if(state.activeView==='live')rerenderImmediate();}
+        break;
+      }
+      case 'live-shot-check': {
+        const job=settleLiveShotCoupons(true);
+        if(!job){toast('Aucun résultat en attente.');break;}
+        toast('Vérification des résultats en cours…');await job;toast('Vérification terminée ; les données absentes restent en attente.');break;
+      }
       case 'live-tab': switchLiveTab(el.dataset.tab); break;
       case 'calendar-tab': switchCalendarTab(el.dataset.tab); break;
       case 'calendar-date': state.settings.calendarTab='day'; state.settings.dateOffset=clamp(Number(el.dataset.offset)||0,-1,10); state.dayMatches=[]; state.dayLoadedOffset=null; saveSettings(); switchView('today'); break;
@@ -16975,6 +17139,11 @@ async function handleClick(e){
 }
 function handleChange(e){
   const el=e.target;
+  if(el.id==='live-shot-count'){
+    const value=Number(el.value);
+    if([2,3,5].includes(value)){state.settings.liveShotCount=value;saveSettings();state.liveShotCoupon=[];state.liveShotCouponLoaded=false;rerenderImmediate();}
+    return;
+  }
   if(el.id==='shot-special-combo-count'){
     const value=Number(el.value);
     if([2,3,5].includes(value)){state.shotSpecialComboTarget=value;state.settings.shotComboCount=value;saveSettings();state.shotSpecialCombo=[];state.shotSpecialComboLoaded=false;rerenderImmediate();}
