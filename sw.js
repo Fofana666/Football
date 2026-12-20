@@ -1,5 +1,5 @@
 /* SafePick offline shell service worker. Data/API requests stay network-first. */
-const CACHE_NAME = 'safepick-shell-v16';
+const CACHE_NAME = 'safepick-shell-v17';
 const APP_SHELL = ['./', './index.html', './sp-config.js', './sp-supabase.js', './sp-five-models.js', './manifest.webmanifest', './icon-128.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
