@@ -12755,10 +12755,10 @@ function renderProlifickPredictionRow(it){
 function renderProlifickGlobalRateCard(activePool){
   const metrics = computeMetrics(state.validation);
   const hasReal = metrics.count >= 30;
-  const avgP = activePool.length ? activePool.slice(0, 25).reduce((s, x) => s + x.p, 0) / Math.min(25, activePool.length) : 0.78;
+  const avgP = activePool.length ? activePool.slice(0, 25).reduce((s, x) => s + x.p, 0) / Math.min(25, activePool.length) : 0;
   const rate = hasReal ? metrics.hit : avgP;
   return '<div class="pf-rate-card">'+
-    prolifickRingSvg(rate, 60, true)+
+    (hasReal||activePool.length?prolifickRingSvg(rate, 60, true):'<b>—</b>')+
     '<div class="pf-rate-info">'+
       '<b>'+(hasReal ? 'Taux de réussite réel vérifié ('+metrics.count+' paris réglés)' : 'Probabilité moyenne estimée · pas un taux de réussite')+'</b>'+
       '<span>'+(hasReal ? 'Calculé automatiquement sur vos pronostics archivés après coup de sifflet final.' : 'Estimation du modèle uniquement. Un taux réel n’est affiché qu’après au moins 30 pronostics réglés.')+'</span>'+
@@ -13013,6 +13013,28 @@ function renderProlifickHubMenuTab(){
   '</div>';
 }
 
+// Une synthèse ne remplace pas une validation statistique hors échantillon.
+function concisePredictionData(m){
+  const model=buildMatchModel(m), home=Number(model?.hf?.played)||0, away=Number(model?.af?.played)||0;
+  const stale=!!(state.isOfflineSnapshot||state._usingStaleNetwork||state.error);
+  const pm=model?.model, probabilities=[pm?.home,pm?.draw,pm?.away];
+  const ready=!stale&&home>=5&&away>=5&&probabilities.every(p=>Number.isFinite(p)&&p>=0&&p<=1)&&Math.abs(probabilities.reduce((a,b)=>a+b,0)-1)<0.03;
+  return {model,home,away,stale,ready};
+}
+function renderConcisePredictions(){
+  const matches=calendarUpcomingMatches().slice(0,6);
+  const metrics=computeMetrics(state.validation||[]);
+  const rows=matches.map(m=>{
+    const d=concisePredictionData(m),pm=d.model?.model;
+    const summary=d.ready?'<div class="prediction-grid">'+[m.home,'Nul',m.away].map((name,i)=>'<div class="prediction-outcome"><span>'+esc(name)+'</span><strong>'+fmtPct([pm.home,pm.draw,pm.away][i])+'</strong></div>').join('')+'</div><p class="note">Estimations du modèle, non calibrées. Elles ne sont pas des taux de réussite observés.</p>':'<div class="alert info">Pas de pronostic affiché : '+(d.stale?'données potentiellement anciennes ou connexion à vérifier.':'historique insuffisant (5 matchs terminés par équipe requis).')+'</div>';
+    return '<article class="card concise-match"><div class="card-head"><div><h3>'+esc(m.home)+' – '+esc(m.away)+'</h3><p>'+esc(countryLabel(m))+' · '+esc(fmtDailyKickoff(m.kickoff))+'</p></div><span class="badge">Avant-match</span></div>'+summary+
+      '<details><summary>Voir les données et les limites</summary><p>Historique chargé : '+d.home+' match(s) pour '+esc(m.home)+' et '+d.away+' pour '+esc(m.away)+' (8 maximum par équipe). Source du modèle : '+esc(d.model?.source||'indisponible')+'.</p><p class="note">Les matchs en direct sont exclus de cet historique. Les informations d’effectif, blessures et données manquantes peuvent modifier le résultat ; un petit échantillon reste incertain.</p></details>'+
+      '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="concise-load-form" data-id="'+esc(String(m.id||''))+'">🔄 Charger l’historique</button><button type="button" class="btn btn-sm" data-action="open-match" data-id="'+esc(String(m.id||''))+'">📊 Voir la fiche complète et les tirs</button></div></article>';
+  }).join('');
+  const history=metrics.count?'<b>'+esc(String(metrics.count))+'</b> pronostic(s) terminé(s) dans votre historique. <a href="#fiab" data-action="view" data-view="fiab">Voir le bilan détaillé</a>.':'Aucun résultat vérifié dans votre historique pour le moment.';
+  return '<section class="card"><h2>🎯 L’essentiel avant les matchs</h2><p>Une courte liste des prochains matchs, classés par heure — pas par fiabilité. Ouvrez chaque fiche pour les détails et les tirs.</p><p>'+history+'</p><p class="note">Les prévisions ne garantissent aucun résultat. 18+ · Jouez avec modération.</p></section>'+
+    (rows||'<div class="card"><div class="empty">Aucun match à venir chargé. Actualisez les données ou consultez le calendrier.</div><button type="button" class="btn btn-sm" data-action="refresh">🔄 Actualiser</button></div>');
+}
 function renderProlifickView(){
   const sub = state.settings.prolifickSubtab || 'generer';
   const modelsList = ['ELO', 'Poisson', 'Dixon-Coles', 'Monte-Carlo', 'Kelly', 'Black-Scholes'];
@@ -13036,7 +13058,7 @@ function renderProlifickView(){
   else if(sub === 'hub') body = renderProlifickHubMenuTab();
   else body = renderProlifickGenererTab();
 
-  return banner + nav + body;
+  return renderConcisePredictions()+'<details class="card"><summary>Outils et pronostics avancés</summary><p class="note">Les modèles avancés ne sont pas validés comme fiables et peuvent utiliser des données incomplètes.</p>'+banner+nav+body+'</details>';
 }
 
 function prolifickHandleInput(e){
@@ -14135,6 +14157,7 @@ function parseScheduleEvents(events,teamName,slug){
     if(!isFinite(hs)||!isFinite(as)) continue;
     const hName=teamField(home), aName=teamField(away);
     const isHome=normTeamName(hName)===normTeamName(teamName);
+    if(!isHome&&normTeamName(aName)!==normTeamName(teamName))continue;
     const gf=isHome?hs:as, ga=isHome?as:hs;
     out.push({id:e.id,date:e.date||c.date||new Date().toISOString(),
       opponent:isHome?aName:hName, venue:isHome?'D':'E',gf,ga,
@@ -14174,46 +14197,48 @@ async function ensureTeamForm(match){
     const slugs=[natural,team.slug,matchSlug].filter((x,i,a)=>x&&a.indexOf(x)===i);
     for(const slug of slugs){
       const rows=await fetchTeamSchedule(slug,team.id,name);
-      if(rows.length){ state.teamForm[k]=rows; return; }
+      if(rows.length){ state.teamForm[k]=rows; state._teamFormRevision=(state._teamFormRevision||0)+1; return; }
     }
   }));
 }
 function clearTeamForm(){
   state.teamForm={};
-  teamScheduleCache.clear(); teamIdsCache.clear(); teamsListCache.clear();
+  teamScheduleCache.clear(); teamIdsCache.clear(); teamsListCache.clear(); state._teamFormRevision=(state._teamFormRevision||0)+1;
 }
 
 function teamResults(name){
   const target=normTeamName(name);
   if(!target) return [];
-  const seen=new Set(), out=[];
-  for(const r of ((state.teamForm||{})[target]||[])){
-    seen.add(String(r.id||'')+r.opponent+r.date);
-    out.push(r);
-  }
+  const ids=new Set(), keys=new Set(), out=[];
+  const add=row=>{
+    if(!row||row.status!=='finished'||!Number.isFinite(row.gf)||!Number.isFinite(row.ga)||row.gf<0||row.ga<0)return;
+    const id=String(row.id||'');
+    const day=String(row.date||'').slice(0,10);
+    const key=day&&row.opponent?day+'|'+normTeamName(row.opponent)+'|'+row.venue:'';
+    if((id&&ids.has(id))||(key&&keys.has(key)))return;
+    if(id)ids.add(id); if(key)keys.add(key);
+    out.push(row);
+  };
+  for(const row of ((state.teamForm||{})[target]||[]))add(row);
   const pools=[state.results,state.dayMatches,state.cplEvents,state.liveMatches];
-  for(const pool of pools){
-    for(const m of (pool||[])){
-      if(!m||!m.score||m.home===undefined) continue;
-      const st=m.status||'finished';
-      if(st!=='finished'&&st!=='live') continue;
-      const isHome=normTeamName(m.home)===target, isAway=normTeamName(m.away)===target;
-      if(!isHome&&!isAway) continue;
-      const k=[m.id||'',m.home,m.away].join('|');
-      if(seen.has(k)) continue;
-      seen.add(k);
-      const gf=Number(isHome?m.score.home:m.score.away)||0;
-      const ga=Number(isHome?m.score.away:m.score.home)||0;
-      out.push({id:m.id,date:m.kickoff||new Date().toISOString(),opponent:isHome?m.away:m.home,
-        venue:isHome?'D':'E',gf,ga,points:gf>ga?3:gf===ga?1:0,status:st});
-    }
+  for(const pool of pools)for(const m of (pool||[])){
+    if(!m||m.status!=='finished'||!m.score||m.home===undefined)continue;
+    if(/FORFEIT|CANCEL|ABANDON|POSTPON|AWARD/i.test(String(m.statusName||'')))continue;
+    const isHome=normTeamName(m.home)===target, isAway=normTeamName(m.away)===target;
+    if(!isHome&&!isAway)continue;
+    const home=m.score.home, away=m.score.away;
+    if(home===null||away===null||home===undefined||away===undefined||String(home).trim()===''||String(away).trim()==='')continue;
+    const hs=Number(home),as=Number(away);
+    if(!Number.isFinite(hs)||!Number.isFinite(as))continue;
+    const gf=isHome?hs:as,ga=isHome?as:hs;
+    add({id:m.id,date:m.kickoff||'',opponent:isHome?m.away:m.home,venue:isHome?'D':'E',gf,ga,points:gf>ga?3:gf===ga?1:0,status:'finished'});
   }
-  out.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  out.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
   return out;
 }
 let _formMemoSig='', _formMemoMap=new Map();
 function _memoDataSig(){
-  return [state.refreshToken||0,(state.events||[]).length,(state.candidates||[]).length,(state.results||[]).length,(state.dayMatches||[]).length,state._lastLiveSig||''].join(':');
+  return [state.refreshToken||0,state._teamFormRevision||0,(state.events||[]).length,(state.candidates||[]).length,(state.results||[]).length,(state.dayMatches||[]).length,state._lastLiveSig||''].join(':');
 }
 function formSummary(name){
   const sig=_memoDataSig();
@@ -16232,6 +16257,16 @@ async function handleClick(e){
         if(el.dataset.view==='jumeau'&&el.dataset.id){ state.jumeauMatchId=String(el.dataset.id); state.superMatchId=String(el.dataset.id); }
         switchView(el.dataset.view); break;
       case 'refresh': refresh(true); break;
+      case 'concise-load-form': {
+        const match=findMatchAny(el.dataset.id);
+        if(!match){toast('Match introuvable. Actualisez les données.');break;}
+        el.disabled=true;
+        toast('Chargement des historiques en cours…');
+        try{await ensureTeamForm(match);}finally{el.disabled=false;}
+        if(state.activeView==='prolifick')rerenderImmediate();
+        toast('Historique chargé si disponible ; les données manquantes restent signalées.');
+        break;
+      }
       case 'hub-tab':
         if(currentCouponTab()===el.dataset.tab) break;
         rememberOpenPanels(); state.settings.couponTab=el.dataset.tab==='combines'?'combines':'day'; saveSettings();
