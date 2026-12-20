@@ -18,19 +18,11 @@ Le workflow `.github/workflows/pages.yml` déploie automatiquement le site à ch
 
 Dans les paramètres du dépôt, vérifier que **Pages → Build and deployment → Source** est réglé sur **GitHub Actions**. Une fois le workflow terminé, l’application est disponible à l’adresse GitHub Pages du dépôt (pour ce dépôt : `https://fofana666.github.io/Football/`).
 
-## Limites de cette première mise en ligne
+## Hébergement et précautions de sécurité
 
-GitHub Pages héberge des fichiers statiques : il ne fournit pas de serveur/API privé. Les réglages et historiques de cette version sont conservés localement dans le navigateur. Les clés d’API ne doivent pas être mises dans le code ni dans Git ; l’application actuelle les garde côté navigateur, ce qui n’est pas équivalent à un coffre-fort serveur. Les appels aux fournisseurs de données peuvent aussi être limités par leurs politiques CORS ou leurs quotas. Pour les fonctionnalités multi-utilisateur et la protection réelle des secrets, il faudra ajouter une API (par exemple Supabase Edge Functions) avant de traiter des clés sensibles.
+GitHub Pages héberge uniquement les fichiers statiques. Le projet Supabase dédié `safepick-fofana` fournit notamment l'authentification, la synchronisation et des fonctions relais. La clé Supabase *publishable* dans `sp-config.js` est publique par conception : la protection des données dépend des règles d'accès côté serveur.
 
-## Relais Supabase (clés API protégées)
-
-Le dépôt est relié au projet Supabase `revision-infas-fofana` via l'Edge Function **`sp-proxy`** :
-
-- `sp-config.js` : URL du projet + clé **publishable** (publiques par conception — ne jamais y mettre de clé secrète).
-- Au démarrage, l'application détecte l'ordre : proxy local (hébergement 127.0.0.1:8099) → relais `sp-proxy` → direct.
-- Diagnostic (pastille d'état) : mode proxy, **fixtures cloud** (`sp_matches`, cron 15 min) et **session cloud** en un coup d'œil.
-- Les fournisseurs **Football-Data.io, API-Football et AllSportsAPI** passent par `sp-proxy` : leurs clés vivent en **Secrets Supabase** (`SP_FOOTBALL_DATA_KEY`, `SP_API_FOOTBALL_KEY`, `SP_ALLSPORTS_KEY`) et ne transitent plus par le navigateur. ESPN reste en direct (sans clé).
-- Pour configurer les clés : Supabase → Projet → **Secrets** → ajouter les trois noms ci-dessus. Aucune clé dans Git ni dans le `localStorage`.
+Ne placez jamais de clé secrète dans Git. Le relais `sp-proxy` peut injecter des clés fournisseurs configurées dans les secrets Supabase. Un mode direct et certaines anciennes options restent disponibles ; une clé saisie dans le navigateur ou un jeton Gist conservé localement ne bénéficie pas de la protection d'un coffre-fort serveur. Vérifiez le mode utilisé et les réglages avant de fournir des identifiants. Les données fournisseurs peuvent être incomplètes ou limitées par les quotas et CORS.
 
 ## Compte & cloud (Supabase)
 
@@ -56,3 +48,7 @@ La fiche avant-match présente séparément le résultat 1N2, plus de 2,5 buts e
 Les analyses de buts demandent au moins cinq matchs terminés. Le filtre tirs exige dix matchs distincts sur 180 jours et cinq estimations d’au moins 80 % sur une ligne plus/moins, choisie dans ces mêmes données ; il ne démontre pas un taux de réussite réel et peut ne rien proposer. Seul le marché « plus de » est évalué. Les analyses sont masquées en cas de données signalées périmées. La ligne de tirs n’est pas nécessairement disponible chez un bookmaker. La fiche ne revendique pas de taux de réussite réel pour ces méthodes : il faudra un suivi séparé des prévisions enregistrées avant les matchs et vérifiées après leur fin pour le mesurer.
 
 Tests ciblés : `node tests/five-models.test.cjs`, `node tests/concise-predictions.test.cjs` et `node tests/shot-combo-results.test.cjs`.
+
+## Suivi des coupons tirs
+
+Seuls les nouveaux coupons enregistrés explicitement avant leurs matchs et dont toutes les sélections ont été confirmées avec des statistiques finales ESPN entrent dans le bilan. Les anciens coupons restent visibles mais exclus de ce bilan. Un pourcentage observé ne s'affiche qu'à partir de 30 coupons entièrement vérifiés ; même alors, les coupons sont choisis par l'utilisateur et ne constituent pas un échantillon indépendant ou une estimation de profit ou de réussite future. Les données locales et synchronisées ne sont pas un audit indépendant.

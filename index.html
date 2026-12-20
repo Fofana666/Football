@@ -3469,6 +3469,7 @@ async function getJSON(url,provider='auto',key='',opts={}){
   const host=netHost(url), ck=url+'|'+provider+'|'+key;
   const stale=netResult.get(ck)||null;
   const useStale=()=>{
+    if(opts.noStale)return null;
     if(stale&&Date.now()-stale.t<=NET_STALE_MAX_AGE_MS){ state._usingStaleNetwork=true; return stale.v; }
     return null;
   };
@@ -10267,12 +10268,13 @@ function shotCouponReady(picks,target){
   });
 }
 function archiveShotSpecialCombo(picks,target){
+  if(!shotCouponReady(picks,target))return null;
   if(!Array.isArray(state.settings.shotComboHistory))state.settings.shotComboHistory=[];
   const legs=(picks||[]).map(x=>({matchId:String(x.match.id||''),home:x.match.home,away:x.match.away,kickoff:x.match.kickoff||'',slug:x.match.slug||guessSlugFromLeague(x.match.league)||'',teamSide:x.side,team:x.side==='home'?x.match.home:x.match.away,teamId:String((x.side==='home'?x.match.homeId:x.match.awayId)||''),line:Number(x.pick.line),direction:x.pick.side,probability:Number(x.pick.p),shots:null,result:'pending',checkedAt:''}));
   const signature=legs.map(x=>[x.matchId,x.teamSide,x.line,x.direction].join(':')).sort().join('|');
   if(!signature)return null;
   let rec=state.settings.shotComboHistory.find(x=>x.signature===signature);
-  if(!rec){rec={signature,createdAt:new Date().toISOString(),target,picks:legs,status:'en_cours'};state.settings.shotComboHistory.unshift(rec);state.settings.shotComboHistory=state.settings.shotComboHistory.slice(0,30);saveSettings();}
+  if(!rec){rec={signature,createdAt:new Date().toISOString(),trackingVersion:1,target,picks:legs,status:'en_cours'};state.settings.shotComboHistory.unshift(rec);state.settings.shotComboHistory=state.settings.shotComboHistory.slice(0,200);saveSettings();}
   return rec;
 }
 // Les statistiques seules ne prouvent pas que le match est terminé (prolongation,
@@ -10285,7 +10287,7 @@ async function fetchShotComboOutcome(pick){
   for(const slug of slugs){
     try{
       const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(slug)+'/summary?event='+encodeURIComponent(pick.matchId);
-      const summary=await getJSON(url,'espn','',{timeout:8000,fresh:true});
+      const summary=await getJSON(url,'espn','',{timeout:8000,fresh:true,noStale:true});
       const header=summary?.header, competition=header?.competitions?.[0];
       if(header?.id&&String(header.id)!==String(pick.matchId)){reason='Match non confirmé par ESPN';continue;}
       const status=competition?.status?.type||header?.status?.type;
@@ -10327,7 +10329,7 @@ function settleShotSpecialCombos(force=false){
         const line=Number(pick.line);
         if(pick.line===null||pick.line===undefined||String(pick.line).trim()===''||!Number.isFinite(line)||!['Plus','Moins'].includes(pick.direction))pick.checkReason='Sélection invalide : vérification impossible';
         else if(outcome.shots===line)pick.checkReason='Égalité sur la ligne : résultat à vérifier chez le bookmaker';
-        else {pick.shots=outcome.shots;pick.result=(pick.direction==='Plus'?outcome.shots>line:outcome.shots<line)?'win':'loss';}
+        else {pick.shots=outcome.shots;pick.result=(pick.direction==='Plus'?outcome.shots>line:outcome.shots<line)?'win':'loss';pick.verifiedAt=pick.checkedAt;pick.verifiedSource='espn_final_v1';}
       }
       const results=rec.picks.map(x=>x.result);
       rec.status=results.includes('loss')?'non_valide':results.length&&results.every(x=>x==='win')?'valide':'en_cours';
@@ -10340,12 +10342,40 @@ function settleShotSpecialCombos(force=false){
   });
   return state.shotComboSettlementJob;
 }
+// Ne compter que des coupons explicitement enregistrés avant chaque match,
+// dont toutes les sélections ont été vérifiées avec le nouveau contrôle final.
+function shotCouponEvidence(records){
+  const result={wins:0,losses:0,pending:0,excluded:0},seen=new Set();
+  for(const rec of Array.isArray(records)?records:[]){
+    if(rec?.trackingVersion!==1||!Array.isArray(rec.picks)||rec.picks.length<2||rec.picks.some(p=>!p||typeof p!=='object')){result.excluded++;continue;}
+    const ids=rec.picks.map(p=>String(p.matchId||''));
+    if(ids.some(id=>!/^\d+$/.test(id))||new Set(ids).size!==ids.length){result.excluded++;continue;}
+    const signature=rec.picks.map(p=>[p.matchId,p.teamSide,p.line,p.direction].join(':')).sort().join('|');
+    if(seen.has(signature)){result.excluded++;continue;}
+    seen.add(signature);
+    const created=Date.parse(rec.createdAt||'');
+    if(!Number.isFinite(created)||rec.picks.some(p=>!Number.isFinite(Date.parse(p.kickoff||''))||created>=Date.parse(p.kickoff))){result.excluded++;continue;}
+    const complete=rec.picks.every(p=>{
+      const verified=Date.parse(p.verifiedAt||''),kickoff=Date.parse(p.kickoff||''),line=Number(p.line);
+      if(p.verifiedSource!=='espn_final_v1'||!Number.isFinite(verified)||verified<kickoff||!Number.isInteger(p.shots)||p.shots<0||p.line===null||p.line===undefined||String(p.line).trim()===''||!Number.isFinite(line)||!['Plus','Moins'].includes(p.direction)||p.shots===line)return false;
+      return p.result===((p.direction==='Plus'?p.shots>line:p.shots<line)?'win':'loss');
+    });
+    if(!complete){result.pending++;continue;}
+    if(rec.picks.every(p=>p.result==='win'))result.wins++;else result.losses++;
+  }
+  return result;
+}
+function renderShotCouponEvidence(records){
+  const e=shotCouponEvidence(records),total=e.wins+e.losses;
+  const observation=total>=30?'Sur '+total+' coupons entièrement vérifiés : '+e.wins+' validés sur '+total+' ('+Math.round(e.wins/total*100)+' % observés).':'Mesure insuffisante : '+total+'/30 coupons entièrement vérifiés ('+e.wins+' validés, '+e.losses+' non validés).';
+  return '<div class="alert info"><b>Suivi des coupons enregistrés</b><br>'+esc(observation)+' '+e.pending+' en attente. '+(e.excluded?e.excluded+' ancien(s) ou non vérifiable(s) exclus. ':'')+'Ce bilan dépend des coupons enregistrés par l’utilisateur ; il ne mesure ni les gains, ni les cotes, ni les chances futures. Même 30 coupons restent un petit échantillon.</div>';
+}
 function renderShotComboOutcomes(){
   const records=state.settings.shotComboHistory||[];
   settleShotSpecialCombos();
   if(!records.length)return '';
   const label=status=>status==='valide'?'✅ Coupon validé':status==='non_valide'?'❌ Coupon non validé':'⏳ En attente des résultats';
-  return '<section class="card"><div class="card-head"><div><h2>📋 Résultats des combinés tirs</h2><p>Les sélections sont vérifiées avec les statistiques finales disponibles sur ESPN. Certains matchs ne sont pas couverts ; les 30 derniers combinés sont affichés.</p></div><button type="button" class="btn btn-sm" data-action="shot-combo-check">🔄 Vérifier les résultats</button></div>'+records.slice(0,30).map(rec=>'<details class="shot-combo-record"><summary><b>'+label(rec.status)+'</b> · '+(rec.picks||[]).filter(x=>x.result==='win'||x.result==='loss').length+'/'+(rec.picks||[]).length+' vérifiés · '+esc(new Date(rec.createdAt).toLocaleDateString("fr-FR"))+'</summary><div class="manual-shot-list">'+(rec.picks||[]).map(p=>'<div class="manual-shot-row"><span>'+esc(p.home)+' – '+esc(p.away)+' · '+esc(p.team)+' '+esc(p.direction)+' '+String(p.line).replace('.',',')+' · '+(p.result==='win'?'✅ Validé · '+p.shots+' tirs':p.result==='loss'?'❌ Non validé · '+p.shots+' tirs':'⏳ '+esc(p.checkReason||'En attente des stats'))+'</span></div>').join('')+'</div></details>').join('')+'</section>';
+  return '<section class="card"><div class="card-head"><div><h2>📋 Résultats des combinés tirs</h2><p>Les sélections sont vérifiées avec les statistiques finales disponibles sur ESPN. Certains matchs ne sont pas couverts ; les 30 derniers combinés sont affichés.</p></div><button type="button" class="btn btn-sm" data-action="shot-combo-check">🔄 Vérifier les résultats</button></div>'+renderShotCouponEvidence(records)+records.slice(0,30).map(rec=>'<details class="shot-combo-record"><summary><b>'+label(rec.status)+'</b> · '+(rec.picks||[]).filter(x=>x.result==='win'||x.result==='loss').length+'/'+(rec.picks||[]).length+' vérifiés · '+esc(new Date(rec.createdAt).toLocaleDateString("fr-FR"))+'</summary><div class="manual-shot-list">'+(rec.picks||[]).map(p=>'<div class="manual-shot-row"><span>'+esc(p.home)+' – '+esc(p.away)+' · '+esc(p.team)+' '+esc(p.direction)+' '+esc(String(p.line).replace('.',','))+' · '+(p.result==='win'?'✅ Validé · '+esc(String(p.shots))+' tirs':p.result==='loss'?'❌ Non validé · '+esc(String(p.shots))+' tirs':'⏳ '+esc(p.checkReason||'En attente des stats'))+'</span></div>').join('')+'</div></details>').join('')+'</section>';
 }
 function renderShotComboHistory(team){
   const rows=(team?.totalHistoryMatches||[]).slice(0,10);

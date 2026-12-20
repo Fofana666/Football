@@ -3,13 +3,13 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync('index.html', 'utf8');
 const section = html.slice(html.indexOf('async function fetchShotComboOutcome('), html.indexOf('function renderShotComboHistory(team)'));
-let calls = [], replies = {}, saves = 0;
+let calls = [], replies = {}, saves = 0, lastOptions;
 const context = {
   state: {settings: {shotComboHistory: []}, activeView: 'other'},
   ESPN_FINAL_NAMES: new Set(['STATUS_FINAL']),
   normTeamName: s => s.toLowerCase().trim(),
   parseESPNShotStats: s => s.stats,
-  getJSON: async url => { calls.push(url); const slug = url.match(/soccer\/([^/]+)\/summary/)[1]; if (!replies[slug]) throw Error('unavailable'); return replies[slug]; },
+  getJSON: async (url, provider, key, opts) => { lastOptions=opts; calls.push(url); const slug = url.match(/soccer\/([^/]+)\/summary/)[1]; if (!replies[slug]) throw Error('unavailable'); return replies[slug]; },
   mapLimit: async (items, _, fn) => Promise.all(items.map(fn)),
   saveSettings: () => saves++, rerenderImmediate: () => {},
   esc: String, console, Date, Number, String, Array, Set
@@ -21,6 +21,7 @@ const final = (shots, name = 'Home') => ({header: {competitions: [{status: {type
   replies = {all: final(9)};
   assert.equal((await context.fetchShotComboOutcome(pick)).shots, 9);
   assert.equal(calls.length, 2, 'fallback when league is unavailable');
+  assert.equal(lastOptions.fresh,true); assert.equal(lastOptions.noStale,true,'final checks must not use stale network responses');
   replies = {all: {header:{competitions:[{status:{type:{completed:false}}}]}, stats:{home:{name:'Home',shots:9}}}};
   assert.equal((await context.fetchShotComboOutcome(pick)).reason, 'Match non confirmé terminé');
   replies = {all: final(null)};
