@@ -43,19 +43,26 @@
     models.push({name:'Fréquences des buts marqués',...empiricalScores(hf,af)});
     return {ready:true,homeCount:h.length,awayCount:a.length,models};
   }
+  // Filtre expérimental : sélection dans le même échantillon que l'évaluation.
+  // Il ne démontre ni calibration ni probabilité réelle de réussite.
   function shots(values){
     const a=(values||[]).filter(valid).slice(0,10);
-    if(a.length<5)return {ready:false,count:a.length,models:[]};
-    const line=Math.floor(mean(a))+0.5, n=Math.floor(line);
-    const over=lambda=>1-probabilities(lambda).slice(0,n+1).reduce((x,y)=>x+y,0);
-    const models=[
-      {name:'Poisson · moyenne',p:over(mean(a))},
-      {name:'Poisson · cinq derniers matchs',p:over(mean(a.slice(0,5)))},
-      {name:'Poisson · forme pondérée',p:over(weighted(a))},
-      {name:'Poisson · médiane',p:over(median(a))},
-      {name:'Fréquence observée',p:a.filter(x=>x>line).length/a.length}
+    if(a.length<10)return {ready:false,count:a.length,models:[],reason:'insufficient'};
+    const estimates=[
+      ['Poisson · moyenne',mean(a)],
+      ['Poisson · cinq derniers matchs',mean(a.slice(0,5))],
+      ['Poisson · forme pondérée',weighted(a)],
+      ['Poisson · médiane',median(a)]
     ];
-    return {ready:true,count:a.length,line,models};
+    let chosen=null;
+    for(let n=0;n<=40;n++){
+      const line=n+0.5;
+      const models=estimates.map(([name,lambda])=>({name,p:1-probabilities(lambda).slice(0,n+1).reduce((x,y)=>x+y,0)}));
+      models.push({name:'Fréquence observée',p:a.filter(x=>x>line).length/a.length});
+      if(models.every(m=>m.p>=0.80))chosen={line,models};
+    }
+    if(!chosen)return {ready:false,count:a.length,models:[],reason:'no_agreement'};
+    return {ready:true,count:a.length,...chosen};
   }
   const api={goals,shots};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
