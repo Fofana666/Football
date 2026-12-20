@@ -10250,22 +10250,47 @@ function archiveShotSpecialCombo(picks,target){
   if(!rec){rec={signature,createdAt:new Date().toISOString(),target,picks:legs,status:'en_cours'};state.settings.shotComboHistory.unshift(rec);state.settings.shotComboHistory=state.settings.shotComboHistory.slice(0,30);saveSettings();}
   return rec;
 }
-function settleShotSpecialCombos(){
-  if(state.shotComboSettlementJob)return;
+// Les statistiques seules ne prouvent pas que le match est terminé (prolongation,
+// interruption, report…). Ne valider qu'après confirmation du statut final.
+async function fetchShotComboOutcome(pick){
+  if(!/^\d+$/.test(String(pick.matchId||'')))return {reason:'Source du match non prise en charge'};
+  const slugs=[pick.slug,'all'].filter((slug,i,all)=>slug&&all.indexOf(slug)===i);
+  for(const slug of slugs){
+    try{
+      const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(slug)+'/summary?event='+encodeURIComponent(pick.matchId);
+      const summary=await getJSON(url,'espn','',{timeout:8000,fresh:true});
+      const competition=summary?.header?.competitions?.[0];
+      const status=competition?.status?.type||summary?.header?.status?.type;
+      if(!status)continue;
+      if(!(status.completed===true||ESPN_FINAL_NAMES.has(status.name)))return {reason:'Match non confirmé terminé'};
+      const stats=parseESPNShotStats(summary), team=stats?.[pick.teamSide];
+      if(!team||!Number.isFinite(team.shots))return {reason:'Statistiques de tirs indisponibles chez ESPN'};
+      // Éviter d'attribuer les tirs d'une autre équipe si les données ne correspondent pas.
+      if(team.name&&pick.team&&normTeamName(team.name)!==normTeamName(pick.team))return {reason:'Équipe non confirmée par ESPN'};
+      return {shots:team.shots};
+    }catch{}
+  }
+  return {reason:'Résultat ou statistiques ESPN indisponibles'};
+}
+function settleShotSpecialCombos(force=false){
+  if(state.shotComboSettlementJob)return state.shotComboSettlementJob;
   const records=state.settings.shotComboHistory||[],now=Date.now();
   const due=[];
-  records.forEach((rec,ri)=>(rec.picks||[]).forEach((pick,pi)=>{
+  records.forEach(rec=>(rec.picks||[]).forEach(pick=>{
     const kickoff=Date.parse(pick.kickoff||'');
-    if(pick.result==='pending'&&Number.isFinite(kickoff)&&now>kickoff+2*3600000&&(!pick.checkedAt||now-Date.parse(pick.checkedAt)>30*60000))due.push({ri,pi,pick});
+    const checked=Date.parse(pick.checkedAt||'');
+    if(pick.result==='pending'&&Number.isFinite(kickoff)&&now>kickoff+2*3600000&&(force||!Number.isFinite(checked)||now-checked>30*60000))due.push({rec,pick});
   }));
-  if(!due.length)return;
-  state.shotComboSettlementJob=mapLimit(due,3,async item=>({item,stats:await fetchESPNShotStats(item.pick.matchId,item.pick.slug,15*60000)})).then(rows=>{
+  if(!due.length)return null;
+  state.shotComboSettlementJob=mapLimit(due,3,async item=>({item,outcome:await fetchShotComboOutcome(item.pick)})).then(rows=>{
     let changed=false;
-    for(const {item,stats} of rows){
-      const rec=records[item.ri],pick=rec?.picks?.[item.pi];if(!pick||pick.result!=='pending')continue;
+    for(const row of rows){
+      if(!row)continue;
+      const {item,outcome}=row, {rec,pick}=item;
+      if(!records.includes(rec)||!rec.picks?.includes(pick)||pick.result!=='pending')continue;
       pick.checkedAt=new Date().toISOString();
-      const observed=stats?.[pick.teamSide]?.shots;
-      if(Number.isFinite(observed)){pick.shots=observed;pick.result=(pick.direction==='Plus'?observed>pick.line:observed<pick.line)?'win':'loss';}
+      pick.checkReason=outcome.reason||'';
+      if(Number.isFinite(outcome.shots)){pick.shots=outcome.shots;pick.result=(pick.direction==='Plus'?outcome.shots>pick.line:outcome.shots<pick.line)?'win':'loss';}
       const results=rec.picks.map(x=>x.result);
       rec.status=results.includes('loss')?'non_valide':results.length&&results.every(x=>x==='win')?'valide':'en_cours';
       changed=true;
@@ -10275,13 +10300,14 @@ function settleShotSpecialCombos(){
     state.shotComboSettlementJob=null;
     if(state.activeView==='couponia')rerenderImmediate();
   });
+  return state.shotComboSettlementJob;
 }
 function renderShotComboOutcomes(){
   const records=state.settings.shotComboHistory||[];
   settleShotSpecialCombos();
   if(!records.length)return '';
   const label=status=>status==='valide'?'✅ Coupon validé':status==='non_valide'?'❌ Coupon non validé':'⏳ En attente des résultats';
-  return '<section class="card"><div class="card-head"><div><h2>📋 Résultats des combinés tirs</h2><p>Les sélections sont vérifiées avec les statistiques finales disponibles.</p></div></div>'+records.slice(0,8).map(rec=>'<details class="shot-combo-record"><summary><b>'+label(rec.status)+'</b> · '+(rec.picks||[]).filter(x=>x.result==='win'||x.result==='loss').length+'/'+(rec.picks||[]).length+' vérifiés · '+esc(new Date(rec.createdAt).toLocaleDateString("fr-FR"))+'</summary><div class="manual-shot-list">'+(rec.picks||[]).map(p=>'<div class="manual-shot-row"><span>'+esc(p.home)+' – '+esc(p.away)+' · '+esc(p.team)+' '+esc(p.direction)+' '+String(p.line).replace('.',',')+' · '+(p.result==='win'?'✅ Validé · '+p.shots+' tirs':p.result==='loss'?'❌ Non validé · '+p.shots+' tirs':'⏳ En attente des stats')+'</span></div>').join('')+'</div></details>').join('')+'</section>';
+  return '<section class="card"><div class="card-head"><div><h2>📋 Résultats des combinés tirs</h2><p>Les sélections sont vérifiées avec les statistiques finales disponibles sur ESPN. Certains matchs ne sont pas couverts.</p></div><button type="button" class="btn btn-sm" data-action="shot-combo-check">🔄 Vérifier les résultats</button></div>'+records.slice(0,8).map(rec=>'<details class="shot-combo-record"><summary><b>'+label(rec.status)+'</b> · '+(rec.picks||[]).filter(x=>x.result==='win'||x.result==='loss').length+'/'+(rec.picks||[]).length+' vérifiés · '+esc(new Date(rec.createdAt).toLocaleDateString("fr-FR"))+'</summary><div class="manual-shot-list">'+(rec.picks||[]).map(p=>'<div class="manual-shot-row"><span>'+esc(p.home)+' – '+esc(p.away)+' · '+esc(p.team)+' '+esc(p.direction)+' '+String(p.line).replace('.',',')+' · '+(p.result==='win'?'✅ Validé · '+p.shots+' tirs':p.result==='loss'?'❌ Non validé · '+p.shots+' tirs':'⏳ '+esc(p.checkReason||'En attente des stats'))+'</span></div>').join('')+'</div></details>').join('')+'</section>';
 }
 function renderShotComboHistory(team){
   const rows=(team?.totalHistoryMatches||[]).slice(0,10);
@@ -16386,6 +16412,14 @@ async function handleClick(e){
         const period=el.dataset.period;
         if(!Object.hasOwn(TICKETIA_PERIODS,period)) break;
         state.settings.generatorPeriod=period; state.ticketiaShotCandidates=[]; saveSettings(); composeTicketiaCoupon(false); rerenderImmediate(); break;
+      }
+      case 'shot-combo-check': {
+        const job=settleShotSpecialCombos(true);
+        if(!job){toast('Aucun match éligible à vérifier pour le moment.');break;}
+        toast('Vérification des résultats en cours…');
+        await job;
+        toast('Vérification terminée. Les statistiques indisponibles restent en attente.');
+        break;
       }
       case 'automatic-shots-refresh': loadAutomaticShots(); rerenderImmediate(); break;
       case 'manual-shot-add': manualShotAdd(); break;
