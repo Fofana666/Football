@@ -2105,6 +2105,32 @@ a{color:var(--green);font-weight:650}
 @media(max-width:760px){.app{padding-left:14px!important;padding-right:14px!important}.sp-appbar{margin-left:-14px!important;margin-right:-14px!important;padding-left:14px!important;padding-right:14px!important}.sp-app-sync{display:none!important}.simple-home,.simple-tools{margin-top:14px}.simple-welcome{padding:25px 22px}.simple-welcome-mark{width:55px;height:55px;border-radius:16px}.simple-welcome-mark svg{width:28px;height:28px}.simple-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.simple-quick-card{min-height:180px;padding:15px}.simple-quick-body{padding:14px 0}.simple-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.simple-welcome-mark{display:none}.simple-home-foot{align-items:flex-start;flex-direction:column}.simple-tool-grid{grid-template-columns:1fr}.bottom-tabs .bottom-tab{font-size:10px!important}.simple-quick-card{min-height:190px}}
 </style>
+<style id="safepick-live-layout-fix">
+/* Les cartes live s'adaptent à leur largeur réelle, pas uniquement au téléphone déclaré. */
+#view .cpl-variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+#view .cpl-variants>.card{min-width:0;max-width:100%;margin:0}
+#view .cpl-variants .pick{min-width:0;grid-template-columns:32px minmax(0,1fr)!important;gap:9px 11px;align-items:start}
+#view .cpl-variants .pick-rank{grid-column:1;grid-row:1}
+#view .cpl-variants .pick-main{grid-column:2;grid-row:1;min-width:0}
+#view .cpl-variants .pick-prob,#view .cpl-variants .pick-odds{grid-column:2;display:flex;align-items:baseline;justify-content:space-between;text-align:left;gap:10px;min-width:0}
+#view .cpl-variants .pick-prob .prob-value,#view .cpl-variants .pick-odds .odds-value{text-align:left}
+#view .cpl-variants .pick-prob .bar{flex:1;min-width:20px;max-width:110px;margin:0}
+#view .cpl-variants .pick-teams,#view .cpl-variants .pick-selection,#view .cpl-variants .pick-country{overflow-wrap:break-word;word-break:normal}
+#view .cpl-variants .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view .cpl-variants .metric{min-width:0;overflow-wrap:break-word}
+#view .cpl-table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:8px}
+#view .cpl-table-wrap .pred-table{min-width:580px}
+#view .cpl-table-wrap:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#view .cpl-best{max-width:100%;flex-wrap:wrap;border-radius:12px}
+@media(max-width:900px){#view .cpl-variants{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){
+  #view .cpl-variants .pick{grid-template-columns:29px minmax(0,1fr)!important;padding:11px!important}
+  #view .cpl-variants .pick-prob,#view .cpl-variants .pick-odds{flex-wrap:wrap}
+  #view .cpl-variants .summary-grid{grid-template-columns:minmax(0,1fr)}
+  #view .cpl-scoreline{gap:7px}#view .cpl-score{min-width:48px}
+  #topSubtabs.live-sticky .top-subtab{white-space:normal;line-height:1.25!important;text-align:center;padding:8px 4px!important;font-size:12px!important}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -8332,7 +8358,7 @@ function renderCpl(){
     const showResult=disp&&disp.status==='finished'&&disp.score;
     const head='<thead><tr><th>Marché</th><th>Pronostic</th><th class="p-num">Proba</th><th class="p-num">Cote</th><th class="p-note">Note</th>'+
       (showResult?'<th class="p-res">Résultat</th>':'')+'</tr></thead>';
-    return '<table class="pred-table">'+head+'<tbody>'+
+    return '<div class="cpl-table-wrap" role="region" aria-label="Pronostics du match, défilement horizontal" tabindex="0"><table class="pred-table">'+head+'<tbody>'+
       rows.map((r,i)=>{
         const tag=r.generic?' <span class="badge blue" style="padding:0 5px;font-size:8px">modèle</span>'
           :(r.estimated?' <span class="badge amber" style="padding:0 5px;font-size:8px">estimé</span>':'');
@@ -8345,7 +8371,7 @@ function renderCpl(){
           '<td>'+esc(r.label)+'</td><td class="p-num high">'+fmtPct(r.p)+'</td>'+
           '<td class="p-num">'+(r.live?'~':'')+fmtOdds(r.odds)+'</td><td class="p-note">'+r.note+'/10</td>'+resCell+'</tr>';
       }).join('')+
-    '</tbody></table>';
+    '</tbody></table></div>';
   };
   const cards=events.map(disp=>{
     const rows=predictionRowsFor(disp);

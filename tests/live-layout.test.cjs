@@ -1,0 +1,15 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const fix=html.match(/<style id="safepick-live-layout-fix">([\s\S]*?)<\/style>/)?.[1];
+assert.ok(fix,'dedicated live layout rules exist');
+assert.match(fix,/auto-fit\s*,\s*minmax\(min\(100%,420px\),1fr\)/,'columns fit available space');
+assert.match(fix,/@media\(max-width:900px\)[\s\S]*?\.cpl-variants\{grid-template-columns:minmax\(0,1fr\)/,'single column on narrower screens');
+assert.match(fix,/\.cpl-variants \.pick\{[^}]*grid-template-columns:32px minmax\(0,1fr\)!important/,'pick detail has a flexible text column');
+assert.match(fix,/\.pick-prob[^}]*grid-column:2/,'metrics do not occupy the text column');
+assert.match(fix,/\.cpl-table-wrap\{[^}]*overflow-x:auto/,'wide table scrolls independently');
+const renderer=html.slice(html.indexOf('function renderCpl(){'),html.indexOf('function currentCalendarTab(){'));
+assert.match(renderer,/class="cpl-table-wrap" role="region"[^>]*tabindex="0"/,'match tables have an accessible scroll region');
+assert.match(renderer,/<\/tbody><\/table><\/div>/,'match table wrapper closes');
+assert.match(renderer,/class="cpl-variants"/,'responsive styles target the rendered profiles');
+assert.match(renderer,/renderPick\(c,i,\{live:true\}\)/,'existing selections are preserved');
+console.log('live layout tests passed');
