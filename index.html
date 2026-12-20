@@ -2075,38 +2075,54 @@ a{color:var(--green);font-weight:650}
 @media(max-width:390px){body{font-size:15px}.app{padding-left:10px;padding-right:10px}.card,#view .card{padding:13px}.tab,.top-subtab,.bottom-tab{font-size:12.5px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<style id="safepick-simple-layout">
+/* Une seule barre d’en-tête, cinq destinations et des cartes lisibles sur mobile. */
+.app{max-width:1280px!important;padding:0 24px calc(120px + env(safe-area-inset-bottom,0px))!important}
+.sp-appbar{height:72px!important;position:sticky;top:0;z-index:46;margin:0 -24px 14px!important;padding:0 24px!important;border:0!important;border-bottom:1px solid var(--border2)!important;box-shadow:none!important}
+.sp-app-logo{width:38px;height:38px;border-radius:12px;background:var(--card3)}
+.sp-app-logo svg{width:22px;height:24px}
+#spPageTitle{font-size:17px!important}
+.sp-app-actions{gap:6px}.sp-app-actions .icon-btn{display:grid;place-items:center;width:42px;height:42px;min-height:42px;font-size:17px!important;background:var(--card2);border:1px solid var(--border);border-radius:12px}
+.sp-app-sync{display:block!important;min-width:0!important;margin-right:8px!important;color:var(--dim)!important;font-size:11px!important}
+.sp-quick-menu{position:relative;flex:none}.sp-quick-menu summary{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--card2);color:var(--text);font-size:24px;line-height:1;cursor:pointer;list-style:none}.sp-quick-menu summary::-webkit-details-marker{display:none}
+.sp-quick-panel{position:absolute;right:0;top:50px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:min(320px,calc(100vw - 24px));padding:14px;background:var(--card);border:1px solid var(--border2);border-radius:16px;box-shadow:var(--shadow-card);z-index:80}.sp-quick-panel .pill,.sp-quick-panel .free-badge{display:inline-flex!important;max-width:100%;white-space:normal}
+#topSubtabs.live-sticky,#topSubtabs.coupon-tabs{top:72px!important}
+#topSubtabs{margin-bottom:12px!important}.top-subtab{white-space:nowrap}
+.bottom-tabs,.bottom-tabs[data-theme],body .bottom-tabs{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;max-width:660px;border-radius:20px;padding:5px!important}
+.bottom-tabs .bottom-tab{min-height:58px;padding:6px 3px!important;font-size:11px!important;font-weight:700!important;gap:3px}
+.bottom-tab.active{background:var(--card3)!important;color:var(--green)!important}
+.simple-home,.simple-tools{max-width:1100px;margin:24px auto 28px}.simple-welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:32px 36px;border-radius:22px;background:#123b57;color:#fff;overflow:hidden;position:relative}
+.simple-welcome:after{content:"";position:absolute;right:-45px;top:-85px;width:240px;height:240px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 36px rgba(255,255,255,.03),0 0 0 72px rgba(255,255,255,.025);pointer-events:none}
+.simple-kicker{font-size:11px!important;font-weight:800;letter-spacing:.13em;color:var(--green);text-transform:uppercase}.simple-welcome .simple-kicker{color:#9bdcf5}
+#view .simple-welcome h2{font-size:clamp(26px,3.5vw,38px);line-height:1.12;letter-spacing:-.035em;margin:12px 0;color:white!important}#view .simple-welcome p{font-size:15px!important;line-height:1.5;color:#d8edf7!important;margin:0 0 18px}
+.simple-data-status{display:inline-flex;align-items:center;gap:7px;color:#e3f5fc;font-size:12px;font-weight:650}.simple-data-status span{color:#81d2ec;font-size:9px}
+.simple-welcome-mark{position:relative;z-index:1;display:grid;place-items:center;width:82px;height:82px;flex:none;border-radius:25px;background:rgba(255,255,255,.09);color:#caeefa}.simple-welcome-mark svg{width:41px;height:41px}
+.simple-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}.simple-section-title h3{margin:5px 0 0!important;font-size:21px!important}.simple-section-title button,.simple-home-foot button{border:0;padding:8px 0;background:transparent;color:var(--green);font-size:13px;font-weight:750;white-space:nowrap}
+.simple-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.simple-quick-card{min-width:0;min-height:204px;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:19px;border:1px solid var(--border2);border-radius:18px;background:var(--card);color:var(--text);box-shadow:var(--shadow-card);cursor:pointer}.simple-quick-card:hover,.simple-tool:hover{border-color:var(--green);background:var(--card2)}
+.simple-quick-top{display:flex;align-items:center;justify-content:space-between}.simple-quick-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--card3);color:var(--green)}.simple-quick-icon svg{width:21px;height:21px}.simple-quick-number{font-size:11px;font-weight:700;color:var(--faint)}.simple-quick-body{display:flex;flex:1;flex-direction:column;gap:6px;padding:17px 0}.simple-quick-body strong{font-size:17px;line-height:1.25}.simple-quick-body small{color:var(--dim)!important;font-size:13px!important;line-height:1.45!important}.simple-quick-cta{color:var(--green);font-size:13px;font-weight:750}.simple-quick-cta span{float:right}
+.simple-daily{margin-top:20px;border:1px solid var(--border2);border-radius:16px;background:var(--card);padding:0 16px}.simple-daily>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;cursor:pointer;font-weight:750;list-style:none}.simple-daily>summary::-webkit-details-marker{display:none}.simple-daily>summary span{color:var(--green);font-size:12px;font-weight:700}.simple-daily>.card{margin:0 0 16px!important}
+.simple-home-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;color:var(--dim);font-size:12px;line-height:1.5}.simple-heading h2{margin:5px 0 6px!important;font-size:30px!important}.simple-heading p{margin:0;color:var(--dim)}.simple-tool-group{margin-top:26px}.simple-tool-group h3{margin:0 0 12px;font-size:17px!important}.simple-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.simple-tool{display:flex;align-items:center;gap:12px;min-width:0;min-height:78px;text-align:left;padding:12px;border:1px solid var(--border2);border-radius:15px;background:var(--card);color:var(--text);cursor:pointer}.simple-tool-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:var(--card3);font-size:20px}.simple-tool>span:nth-child(2){min-width:0;flex:1}.simple-tool b,.simple-tool small{display:block}.simple-tool b{font-size:14px}.simple-tool small{color:var(--dim)!important;font-size:12px!important;line-height:1.4!important;margin-top:3px}.simple-arrow{color:var(--green);font-size:18px}
+@media(max-width:760px){.app{padding-left:14px!important;padding-right:14px!important}.sp-appbar{margin-left:-14px!important;margin-right:-14px!important;padding-left:14px!important;padding-right:14px!important}.sp-app-sync{display:none!important}.simple-home,.simple-tools{margin-top:14px}.simple-welcome{padding:25px 22px}.simple-welcome-mark{width:55px;height:55px;border-radius:16px}.simple-welcome-mark svg{width:28px;height:28px}.simple-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.simple-quick-card{min-height:180px;padding:15px}.simple-quick-body{padding:14px 0}.simple-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.simple-welcome-mark{display:none}.simple-home-foot{align-items:flex-start;flex-direction:column}.simple-tool-grid{grid-template-columns:1fr}.bottom-tabs .bottom-tab{font-size:10px!important}.simple-quick-card{min-height:190px}}
+</style>
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#04150e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2.5 4.5 5.6v5.6c0 4.7 3.2 8.8 7.5 10.3 4.3-1.5 7.5-5.6 7.5-10.3V5.6L12 2.5Z"/>
-          <path d="m8.6 12.1 2.2 2.2 4.6-4.7"/>
-        </svg>
-      </div>
-      <div>
-        <h1>SafePick <span class="sp-v8-pill">ÉDITION ANALYSE</span></h1>
-        <p>Scores & statistiques · outils d’analyse · données à vérifier</p>
-      </div>
-    </div>
-    <div class="top-actions">
-      <span class="pill click" id="statusPill" title="Diagnostic"><span class="dot wait" id="statusDot"></span><span id="statusText">Connexion…</span></span>
-      <span class="free-badge" id="authSlot">🔓 Accès libre</span>
-      <button class="icon-btn" id="dailyBtn" title="🎯 Sélections du jour — rappel WhatsApp">🎯</button>
-      <button class="icon-btn" id="searchBtn" title="Recherche globale (Ctrl+K)">🔍</button>
-      <button class="icon-btn" id="themeBtn" title="Thème clair / sombre">☀️</button>
-      <button class="icon-btn" id="shareBtn" title="Partager">📤</button>
-      <button class="icon-btn" id="refreshBtn" title="Actualiser">🔄</button>
+  <header class="sp-appbar" aria-label="SafePick">
+    <div class="sp-app-brand"><span class="sp-app-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v5c0 4.6-3.4 8.3-8 10-4.6-1.7-8-5.4-8-10V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg></span><div class="sp-app-title"><small>SAFEPICK</small><span id="spPageTitle">Accueil</span></div></div>
+    <div class="sp-app-actions">
+      <span class="sp-app-sync" id="spSyncText" role="status" aria-live="polite">Mise à jour discrète</span>
+      <button class="icon-btn" id="searchBtn" type="button" title="Recherche globale (Ctrl+K)" aria-label="Rechercher">🔍</button>
+      <button class="icon-btn" id="refreshBtn" type="button" title="Actualiser" aria-label="Actualiser">🔄</button>
+      <details class="sp-quick-menu"><summary aria-label="Ouvrir les actions rapides" title="Actions rapides">⋯</summary>
+        <div class="sp-quick-panel"><button type="button" class="pill click" id="statusPill" title="Diagnostic"><span class="dot wait" id="statusDot"></span><span id="statusText">Connexion…</span></button><span class="free-badge" id="authSlot">🔓 Accès libre</span>
+          <button class="icon-btn" id="dailyBtn" type="button" title="Sélections du jour — rappel WhatsApp" aria-label="Sélections du jour">🎯</button>
+          <button class="icon-btn" id="themeBtn" type="button" title="Thème clair / sombre" aria-label="Changer de thème">☀️</button>
+          <button class="icon-btn" id="shareBtn" type="button" title="Partager" aria-label="Partager">📤</button>
+        </div>
+      </details>
     </div>
   </header>
-
-
-  <div class="sp-appbar" aria-label="SafePick">
-  <div class="sp-app-brand"><span class="sp-app-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v5c0 4.6-3.4 8.3-8 10-4.6-1.7-8-5.4-8-10V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg></span><div class="sp-app-title"><small>SAFEPICK</small><span id="spPageTitle">Coupon du jour</span></div></div>
-  <div class="sp-app-actions"><span class="sp-app-sync" id="spSyncText" role="status" aria-live="polite">Mise à jour discrète</span></div>
-</div>
 <div class="top-subtabs" id="topSubtabs" aria-label="Sous-onglets"></div>
 
   <div id="bgBanner" aria-live="polite"></div>
@@ -2225,8 +2241,8 @@ const STRATEGIES = [
   ['taux50','Taux mini 50 %'], ['taux60','Taux mini 60 %'], ['taux65','Taux mini 65 %']
 ];
 const BOTTOM_TABS = [
-  ['prolifick','🎯','Pronostics'], ['today','📅','Matchs'],
-  ['couponia','🎟️','Coupon IA'], ['live','🔴','Direct'], ['plus','☰','Outils']
+  ['dashboard','🏠','Accueil'], ['today','📅','Matchs'],
+  ['live','🔴','Direct'], ['couponia','🎟️','Coupons'], ['plus','☰','Outils']
 ];
 const FOFANA_SUBTABS = [
   ['accueil','🏠 Accueil'], ['analyse','📊 Analyse'], ['abonnement','👑 Abonnement']
@@ -7770,13 +7786,13 @@ function exportValidationCSV(){
 }
 
 function renderBottomTabs(){
-  const liveCount=liveCouponAvailableCount();
-  const icons={prolifick:'target',today:'calendar',couponia:'spark',live:'live',plus:'grid'};
-  const tools=['dashboard','fiab','durees','cotes','tables','analyse','modeles','superanalyse','jumeau','vision','horsapp','settings','github','coachia','sports','basket','glace','nfl','mlb'];
+  const icons={dashboard:'home',prolifick:'target',today:'calendar',couponia:'ticket',live:'live',plus:'grid'};
+  const tools=['prolifick','fiab','durees','cotes','tables','analyse','modeles','superanalyse','jumeau','vision','horsapp','settings','github','coachia','sports','basket','glace','nfl','mlb'];
   const html=BOTTOM_TABS.map(([id,ico,label])=>{
     const active=state.activeView===id||(id==='plus'&&tools.includes(state.activeView));
-    const badge=id==='live'?'<span class="tab-badge" title="'+liveCount+' coupons live disponibles">'+liveCount+'</span>':'';
-    return '<button type="button" class="bottom-tab'+(active?' active':'')+'" data-ui-key="nav-'+id+'" data-action="view" data-view="'+id+'"'+(active?' aria-current="page"':'')+' title="'+esc(label)+(id==='live'?' · '+liveCount+' coupons live':'')+'">'+
+    const count=Array.isArray(state.liveMatches)?state.liveMatches.filter(m=>m.status==='live').length:0;
+    const badge=id==='live'&&count?'<span class="tab-badge" title="'+count+' match'+(count>1?'s':'')+' en direct">'+count+'</span>':'';
+    return '<button type="button" class="bottom-tab'+(active?' active':'')+'" data-ui-key="nav-'+id+'" data-action="view" data-view="'+id+'"'+(active?' aria-current="page"':'')+' title="'+esc(label)+(id==='live'?' · '+count+' match'+(count>1?'s':'')+' en direct':'')+'">'+
       '<span class="bico">'+spIcon(icons[id])+'</span><span>'+esc(label)+'</span>'+badge+'</button>';
   }).join('');
   stablePatch(els.bottomTabsInner,html,{preserveScroll:false});
@@ -7802,7 +7818,8 @@ function renderTopSubtabs(){
   else if(state.activeView==='durees'){
     items=DUREES_SUBTABS; action='durees-focus'; active='all';
   }
-  else if(state.activeView==='dashboard') items=FOFANA_SUBTABS;
+  else if(state.activeView==='dashboard'&&state.showAdvancedFofana) items=FOFANA_SUBTABS;
+
   stablePatch(els.topSubtabs,items.map(([id,label])=>
     '<button class="top-subtab'+(String(active)===String(id)?' active':'')+'" data-action="'+action+'" data-tab="'+id+'">'+label+'</button>'
   ).join(''),{preserveScroll:false});
@@ -9971,6 +9988,7 @@ function renderLiveHub(){
 // Interface coupons inspirée des captures, alimentée uniquement par les données de SafePick.
 function spIcon(name){
   const paths={
+    home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/>',
     ticket:'<path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 5v2m0 3v1m0 3v1m0 3v1"/>',
     bolt:'<path d="m13 2-9 12h7l-1 8 10-13h-7l0-7Z"/>',
     moon:'<path d="M20.8 13a9 9 0 0 1-9.8-9.8A9 9 0 1 0 20.8 13Z"/>',
@@ -10247,7 +10265,7 @@ function combineResultsText(tab){
   return lines.join('\n');
 }
 function renderAppChrome(){
-  const titles={dashboard:'Tableau de bord',prolifick:'Pronostics',today:'Les matchs',couponia:'Coupon IA',live:'Le direct',plus:'Tous les outils',fiab:'Fiabilité',durees:'Coupons par durée',settings:'Réglages',match:'Détail du match'};
+  const titles={dashboard:'Accueil',prolifick:'Pronostics',today:'Les matchs',couponia:'Coupon IA',live:'Le direct',plus:'Tous les outils',fiab:'Fiabilité',durees:'Coupons par durée',settings:'Réglages',match:'Détail du match'};
   renderResultsTicker();
   document.body.dataset.view=state.activeView;
   const title=document.getElementById('spPageTitle');
@@ -10598,8 +10616,15 @@ function renderAnalyseHub(){
   return '<div class="card"><div class="card-head"><div><h2>📊 Analyse</h2><p>Les outils d’analyse sont regroupés ici pour garder la navigation simple.</p></div><span class="badge blue">'+list.length+' match(s)</span></div>'+  '<div class="ai-grid"><button class="ai-link" data-action="view" data-view="superanalyse"><span>🧠</span><span><b>Super Analyse</b><small>Synthèse du match, signaux et scénarios</small></span></button><button class="ai-link" data-action="view" data-view="fiab"><span>🎯</span><span><b>Fiabilité</b><small>Résultats et calibration des pronostics</small></span></button><button class="ai-link" data-action="view" data-view="jumeau"><span>🛰️</span><span><b>Jumeau numérique</b><small>Projection et scénarios minute par minute</small></span></button><button class="ai-link" data-action="view" data-view="modeles"><span>🔬</span><span><b>Modèles</b><small>Voir les modèles réellement utilisés</small></span></button></div></div>';
 }
 function renderPlus(){
-  const links=[['sports','📅','Calendrier multisport','Jour, ligue et état des matchs'],['analyse','🧠','Analyse','Super analyse, fiabilité et modèles'],['durees','⏳','Coupons par durée','Jour, semaine et mois'],['cotes','💹','Cotes','Génération selon la cote cible'],['tables','📊','Classements','Tableaux des compétitions'],['glace','🏒','Hockey sur glace','Coupons & analyses NHL'],['basket','🏀','Basket-ball','Coupons & analyses NBA'],['nfl','🏈','Football Américain','Coupons & analyses NFL · NCAAF'],['mlb','⚾','Baseball MLB','Coupons & analyses MLB'],['vision','📷','Vision','Lire un coupon depuis une image'],['horsapp','🔔','Alertes hors application','Notifications et suivi']];
-  return '<div class="card"><div class="card-head"><div><h2>☰ Plus</h2><p>Autres fonctions, sans encombrer la navigation principale.</p></div></div><div class="ai-grid">'+links.map(([id,ico,title,desc])=>'<button class="ai-link" data-action="view" data-view="'+id+'"><span>'+ico+'</span><span><b>'+title+'</b><small>'+desc+'</small></span></button>').join('')+'</div></div>';
+  const groups=[
+    ['Analyses et suivi',[
+      ['prolifick','🎯','Pronostics','Prévisions et méthodes pour les matchs à venir'],['analyse','📊','Analyses','Explorer les outils d’analyse'],['fiab','📋','Fiabilité','Consulter les résultats et leur historique'],['durees','⏳','Coupons par durée','Jour, semaine et mois'],['cotes','💹','Cotes','Examiner les cotes et simulations'],['tables','🏆','Classements','Tableaux des compétitions']]],
+    ['Autres sports',[
+      ['sports','📅','Calendrier multisport','Matchs et compétitions'],['basket','🏀','Basket-ball','NBA et autres compétitions'],['glace','🏒','Hockey sur glace','Matchs et analyses NHL'],['nfl','🏈','Football américain','NFL et NCAAF'],['mlb','⚾','Baseball','Matchs et analyses MLB']]],
+    ['Application',[
+      ['vision','📷','Vision','Lire un coupon depuis une image'],['horsapp','🔔','Alertes','Notifications et suivi'],['settings','⚙️','Réglages','Sources, affichage et options'],['github','💾','Sauvegarde','Exporter ou restaurer ses données']]]
+  ];
+  return '<section class="simple-tools"><div class="simple-heading"><div><span class="simple-kicker">TOUT AU MÊME ENDROIT</span><h2>Outils</h2><p>Retrouvez les analyses et les réglages de l’application.</p></div></div>'+groups.map(([title,links])=>'<section class="simple-tool-group"><h3>'+esc(title)+'</h3><div class="simple-tool-grid">'+links.map(([id,ico,label,desc])=>'<button type="button" class="simple-tool" data-action="view" data-view="'+id+'"><span class="simple-tool-icon" aria-hidden="true">'+ico+'</span><span><b>'+esc(label)+'</b><small>'+esc(desc)+'</small></span><span class="simple-arrow" aria-hidden="true">→</span></button>').join('')+'</div></section>').join('')+'</section>';
 }
 
 const SPORT_CFG={
@@ -13800,9 +13825,22 @@ function renderDailyHomeCoupon(){
 
 function renderCleanAccueil(){
   if(state.showAdvancedFofana){
-    return '<div style="margin-bottom:10px"><button type="button" class="btn btn-primary btn-sm" data-action="toggle-adv-accueil">← Revenir à l’Accueil simplifié</button></div>' + renderFofana();
+    return '<div style="margin-bottom:10px"><button type="button" class="btn btn-sm" data-action="toggle-adv-accueil">← Revenir à l’accueil</button></div>' + renderFofana();
   }
-  return renderSmartOverview() + '<div class="sp-section-heading"><h2>Votre sélection du jour</h2><span>À examiner avant de décider</span></div>' + renderDailyHomeCoupon();
+  const stale=!!(state.isOfflineSnapshot||state._usingStaleNetwork);
+  const status=state.loading?'Actualisation en cours':state.error?'Connexion à vérifier':stale?'Données en cache : vérifiez l’heure':state.lastUpdate?'Mis à jour à '+fmtClock(new Date(state.lastUpdate)):'En attente des données';
+  const live=Array.isArray(state.liveMatches)?state.liveMatches.filter(m=>m.status==='live').length:0;
+  const cards=[
+    ['today','calendar','01','Matchs','Trouvez un match et consultez ses analyses.','Voir les matchs'],
+    ['live','live','02','En direct',live+' match'+(live>1?'s':'')+' en cours dans les données chargées.','Ouvrir le direct'],
+    ['couponia','ticket','03','Coupons','Consultez les coupons et le suivi des tirs.','Voir les coupons'],
+    ['prolifick','target','04','Pronostics','Retrouvez les prévisions avant-match.','Voir les pronostics']
+  ];
+  return '<div class="simple-home"><section class="simple-welcome"><div><span class="simple-kicker">VOTRE ESPACE FOOTBALL</span><h2>Que voulez-vous consulter ?</h2><p>Matchs, direct et coupons : choisissez un accès pour commencer.</p><span class="simple-data-status"><span aria-hidden="true">●</span> '+esc(status)+'</span></div><div class="simple-welcome-mark" aria-hidden="true">'+spIcon('home')+'</div></section>'+
+    '<div class="simple-section-title"><div><span class="simple-kicker">ACCÈS RAPIDE</span><h3>À portée de main</h3></div><button type="button" data-action="view" data-view="plus">Tous les outils <span aria-hidden="true">→</span></button></div>'+
+    '<div class="simple-quick-grid">'+cards.map(([id,icon,num,title,desc,cta])=>'<button type="button" class="simple-quick-card" data-action="view" data-view="'+id+'"><span class="simple-quick-top"><span class="simple-quick-icon">'+spIcon(icon)+'</span><span class="simple-quick-number">'+num+'</span></span><span class="simple-quick-body"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></span><span class="simple-quick-cta">'+esc(cta)+' <span aria-hidden="true">→</span></span></button>').join('')+'</div>'+
+    '<details class="simple-daily" data-ui-key="simple-daily"><summary>Coupon du jour <span>Voir le détail ↓</span></summary>'+renderDailyHomeCoupon()+'</details>'+
+    '<div class="simple-home-foot"><span>Les analyses sont des estimations, sans garantie de résultat. 18+.</span><button type="button" data-action="toggle-adv-accueil">Ancien tableau de bord →</button></div></div>';
 }
 
 function renderSmartOverview(){
@@ -17328,6 +17366,8 @@ async function gateSignIn(){
 }
 
 function bindStatic(){
+  const quickMenu=document.querySelector('.sp-quick-menu');
+  document.addEventListener('click',e=>{if(quickMenu?.open&&(!quickMenu.contains(e.target)||e.target.closest('.sp-quick-panel button')))quickMenu.open=false;});
   if(els.dailyBtn) els.dailyBtn.addEventListener('click',openDailyModal);
   els.searchBtn.addEventListener('click',openSearch);
   els.themeBtn.addEventListener('click',toggleTheme);
