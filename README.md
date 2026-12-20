@@ -52,3 +52,5 @@ Tests ciblés : `node tests/five-models.test.cjs`, `node tests/concise-predictio
 ## Suivi des coupons tirs
 
 Seuls les nouveaux coupons enregistrés explicitement avant leurs matchs et dont toutes les sélections ont été confirmées avec des statistiques finales ESPN entrent dans le bilan. Les anciens coupons restent visibles mais exclus de ce bilan. Un pourcentage observé ne s'affiche qu'à partir de 30 coupons entièrement vérifiés ; même alors, les coupons sont choisis par l'utilisateur et ne constituent pas un échantillon indépendant ou une estimation de profit ou de réussite future. Les données locales et synchronisées ne sont pas un audit indépendant.
+
+Dans la liste des résultats des combinés tirs, chaque sélection validée ou non validée est masquée 48 heures après sa vérification. Les sélections en attente et celles dont la date de vérification est inconnue restent visibles. Le masquage ne supprime pas les données enregistrées : elles restent nécessaires au bilan de suivi.

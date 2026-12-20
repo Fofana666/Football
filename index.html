@@ -10370,12 +10370,41 @@ function renderShotCouponEvidence(records){
   const observation=total>=30?'Sur '+total+' coupons entièrement vérifiés : '+e.wins+' validés sur '+total+' ('+Math.round(e.wins/total*100)+' % observés).':'Mesure insuffisante : '+total+'/30 coupons entièrement vérifiés ('+e.wins+' validés, '+e.losses+' non validés).';
   return '<div class="alert info"><b>Suivi des coupons enregistrés</b><br>'+esc(observation)+' '+e.pending+' en attente. '+(e.excluded?e.excluded+' ancien(s) ou non vérifiable(s) exclus. ':'')+'Ce bilan dépend des coupons enregistrés par l’utilisateur ; il ne mesure ni les gains, ni les cotes, ni les chances futures. Même 30 coupons restent un petit échantillon.</div>';
 }
+// Masquage d'affichage uniquement : le bilan continue d'utiliser l'historique.
+// Une date de vérification certaine évite de supposer qu'un match reporté a été joué.
+function shotResultIsExpired(pick,now=Date.now()){
+  if(!pick||!['win','loss'].includes(pick.result))return false;
+  const kickoff=Date.parse(pick.kickoff||'');
+  const verified=Date.parse(pick.verifiedAt||pick.checkedAt||'');
+  return Number.isFinite(kickoff)&&Number.isFinite(verified)&&verified>=kickoff&&verified<=now&&now-verified>=48*3600000;
+}
+function scheduleShotResultExpiry(records){
+  if(state._shotResultsExpiryTimer)clearTimeout(state._shotResultsExpiryTimer);
+  state._shotResultsExpiryTimer=null;
+  const now=Date.now(),times=[];
+  for(const rec of records)for(const pick of (Array.isArray(rec.picks)?rec.picks:[])){
+    if(!pick||!['win','loss'].includes(pick.result))continue;
+    const kickoff=Date.parse(pick.kickoff||''),verified=Date.parse(pick.verifiedAt||pick.checkedAt||'');
+    if(Number.isFinite(kickoff)&&Number.isFinite(verified)&&verified>=kickoff&&verified<=now&&verified+48*3600000>now)times.push(verified+48*3600000);
+  }
+  if(times.length){
+    const delay=Math.min(Math.max(1,Math.min(...times)-now+100),2147483647);
+    state._shotResultsExpiryTimer=setTimeout(()=>{state._shotResultsExpiryTimer=null;if(state.activeView==='couponia')rerenderImmediate();},delay);
+  }
+}
 function renderShotComboOutcomes(){
   const records=state.settings.shotComboHistory||[];
   settleShotSpecialCombos();
+  scheduleShotResultExpiry(records);
   if(!records.length)return '';
   const label=status=>status==='valide'?'✅ Coupon validé':status==='non_valide'?'❌ Coupon non validé':'⏳ En attente des résultats';
-  return '<section class="card"><div class="card-head"><div><h2>📋 Résultats des combinés tirs</h2><p>Les sélections sont vérifiées avec les statistiques finales disponibles sur ESPN. Certains matchs ne sont pas couverts ; les 30 derniers combinés sont affichés.</p></div><button type="button" class="btn btn-sm" data-action="shot-combo-check">🔄 Vérifier les résultats</button></div>'+renderShotCouponEvidence(records)+records.slice(0,30).map(rec=>'<details class="shot-combo-record"><summary><b>'+label(rec.status)+'</b> · '+(rec.picks||[]).filter(x=>x.result==='win'||x.result==='loss').length+'/'+(rec.picks||[]).length+' vérifiés · '+esc(new Date(rec.createdAt).toLocaleDateString("fr-FR"))+'</summary><div class="manual-shot-list">'+(rec.picks||[]).map(p=>'<div class="manual-shot-row"><span>'+esc(p.home)+' – '+esc(p.away)+' · '+esc(p.team)+' '+esc(p.direction)+' '+esc(String(p.line).replace('.',','))+' · '+(p.result==='win'?'✅ Validé · '+esc(String(p.shots))+' tirs':p.result==='loss'?'❌ Non validé · '+esc(String(p.shots))+' tirs':'⏳ '+esc(p.checkReason||'En attente des stats'))+'</span></div>').join('')+'</div></details>').join('')+'</section>';
+  const visible=records.map(rec=>{
+    const picks=Array.isArray(rec.picks)?rec.picks:[];
+    const shown=picks.filter(p=>!shotResultIsExpired(p));
+    return {rec,picks,shown,hidden:picks.length-shown.length};
+  }).filter(x=>x.shown.length).slice(0,30);
+  const list=visible.map(({rec,picks,shown,hidden})=>'<details class="shot-combo-record"><summary><b>'+label(rec.status)+'</b> · '+picks.filter(x=>x.result==='win'||x.result==='loss').length+'/'+picks.length+' vérifiés'+(hidden?' · '+hidden+' ancien(s) masqué(s)':'')+' · '+esc(new Date(rec.createdAt).toLocaleDateString("fr-FR"))+'</summary><div class="manual-shot-list">'+shown.map(p=>'<div class="manual-shot-row"><span>'+esc(p.home)+' – '+esc(p.away)+' · '+esc(p.team)+' '+esc(p.direction)+' '+esc(String(p.line).replace('.',','))+' · '+(p.result==='win'?'✅ Validé · '+esc(String(p.shots))+' tirs':p.result==='loss'?'❌ Non validé · '+esc(String(p.shots))+' tirs':'⏳ '+esc(p.checkReason||'En attente des stats'))+'</span></div>').join('')+'</div></details>').join('');
+  return '<section class="card"><div class="card-head"><div><h2>📋 Résultats des combinés tirs</h2><p>Les sélections terminées sont retirées de cette liste 48 h après leur vérification. Celles en attente restent visibles ; l’historique est conservé pour le bilan.</p></div><button type="button" class="btn btn-sm" data-action="shot-combo-check">🔄 Vérifier les résultats</button></div>'+renderShotCouponEvidence(records)+(list||'<p class="note">Aucun résultat récent ou en attente à afficher.</p>')+'</section>';
 }
 function renderShotComboHistory(team){
   const rows=(team?.totalHistoryMatches||[]).slice(0,10);
