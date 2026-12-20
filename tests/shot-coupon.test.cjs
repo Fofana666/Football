@@ -28,3 +28,24 @@ assert.ok(ctx.archiveShotSpecialCombo([a,b],2));assert.equal(saved,1);
 state.shotSpecialCombo=[a];markup=ctx.renderPredictedShotSpecialCombo();assert.match(markup,/Coupon incomplet/);assert.doesNotMatch(markup,/shot-combo-archive/);
 state.isOfflineSnapshot=true;state.shotSpecialCombo=[a,b];markup=ctx.renderPredictedShotSpecialCombo();assert.match(markup,/Données en cache/);assert.doesNotMatch(markup,/shot-combo-archive/);
 console.log('shot coupon tests passed');
+// Un taux ne doit inclure que les coupons enregistrés avant match et
+// entièrement vérifiés par la méthode finale actuelle.
+const evidenceCode=html.slice(html.indexOf('function shotCouponEvidence('),html.indexOf('function renderShotComboOutcomes('));
+vm.runInContext(evidenceCode,ctx);
+const kickoffPast=new Date(Date.now()-86400000).toISOString();
+const created=new Date(Date.now()-2*86400000).toISOString();
+const verified=new Date().toISOString();
+let nextId=1;
+const pick=()=>({matchId:String(nextId++),teamSide:'home',kickoff:kickoffPast,verifiedAt:verified,verifiedSource:'espn_final_v1',shots:11,line:9.5,direction:'Plus',result:'win'});
+const record=()=>({trackingVersion:1,createdAt:created,picks:[pick(),pick()]});
+const win=record(),loss=record();loss.picks[0].shots=8;loss.picks[0].result='loss';
+const pending=record();pending.picks[0].verifiedSource='';
+const old=record();delete old.trackingVersion;
+const late=record();late.createdAt=verified;
+const inconsistent=record();inconsistent.picks[0].result='loss';
+let evidence=ctx.shotCouponEvidence([win,win,loss,pending,old,late,inconsistent,{trackingVersion:1,picks:[null,null]}]);
+assert.equal(evidence.wins,1);assert.equal(evidence.losses,1);assert.equal(evidence.pending,2);assert.equal(evidence.excluded,4);
+assert.match(ctx.renderShotCouponEvidence(Array.from({length:29},record)),/Mesure insuffisante/);
+assert.match(ctx.renderShotCouponEvidence(Array.from({length:30},record)),/100 % observés/);
+assert.match(ctx.renderShotCouponEvidence(Array.from({length:30},record)),/ne mesure ni.*chances futures/);
+console.log('shot coupon evidence tests passed');
