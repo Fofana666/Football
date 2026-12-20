@@ -49,6 +49,7 @@
 })();
 </script>
 <script src="sp-supabase.js"></script>
+<script src="sp-five-models.js"></script>
 
 
 
@@ -15900,7 +15901,7 @@ function renderPredictionSheet(m, model, st){
     '<p class="prediction-method">Les probabilités ne sont pas une garantie et ne constituent pas une preuve de fiabilité. 18+ · Jouez avec modération.</p></section>';
 }
 
-function renderMatchDetail(){
+function renderMatchDetailLegacy(){
   const base=findMatchAny(state.matchId);
   const latest=base&&(state.liveMatches||[]).find(x=>String(x.id)===String(base.id)||sameMatchLoose(x,base));
   const m=latest&&base.status!=='finished'?{...base,...latest,id:base.id,kickoff:latest.kickoff||base.kickoff}:base;
@@ -15965,6 +15966,39 @@ function renderMatchDetail(){
       '<p class="note">Aucun de ces sites n’est affilié à SafePick et aucun ne garantit un résultat. Comparez toujours plusieurs sources avant de décider.</p></div>') : '')
     +((state.matchDetailTab||'pronostics')==='shots' ? renderShotsTab(m) : '');
 }
+function renderFiveModelTable(rows,columns){
+  return '<div class="table-wrap"><table><thead><tr><th>Méthode</th>'+columns.map(c=>'<th class="num">'+esc(c.label)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr><td>'+esc(row.name)+'</td>'+columns.map(c=>'<td class="num">'+(Number.isFinite(row[c.key])?fmtPct(row[c.key]):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function renderSingleMatchAnalysis(){
+  const base=findMatchAny(state.matchId);
+  if(!base)return '<div class="card"><p>Match introuvable.</p><button type="button" class="btn" data-action="match-back">← Retour</button></div>';
+  const latest=(state.liveMatches||[]).find(x=>String(x.id)===String(base.id));
+  const m=latest&&base.status!=='finished'?{...base,...latest,id:base.id,kickoff:latest.kickoff||base.kickoff}:base;
+  const cutoff=Date.parse(m.kickoff||'');
+  const upcoming=Number.isFinite(cutoff)&&cutoff>Date.now()&&matchState(m)==='scheduled'&&calendarSportStatus(m)!=='interrupted';
+  const stale=!!(state.isOfflineSnapshot||state._usingStaleNetwork||state.error);
+  // Aucune donnée future ni date inconnue dans les analyses avant-match.
+  const history=name=>teamResults(name).filter(r=>Number.isFinite(cutoff)&&Number.isFinite(Date.parse(r.date||''))&&Date.parse(r.date)<cutoff);
+  const form=SPFiveModels.goals(history(m.home),history(m.away));
+  const canUse=upcoming&&!stale&&form.ready;
+  const rows=form.models;
+  const blocked=!upcoming?'Analyse disponible uniquement avant le coup d’envoi.':stale?'Données en cache ou connexion à vérifier.':'Au moins 5 matchs terminés et datés sont nécessaires pour chaque équipe.';
+  const cols=[{key:'home',label:'1 · domicile'},{key:'draw',label:'N · nul'},{key:'away',label:'2 · extérieur'}];
+  const goals=canUse?renderFiveModelTable(rows,cols):'<div class="alert info">'+esc(blocked)+'</div>';
+  const totals=canUse?renderFiveModelTable(rows,[{key:'over',label:'Plus de 2,5 buts'}]):'<div class="alert info">'+esc(blocked)+'</div>';
+  const shots=state.shotAnalysis?.[String(m.id)],loading=state.shotAnalysisLoading?.[String(m.id)];
+  const shotSide=(side,name)=>{
+    const result=SPFiveModels.shots(shots?.[side]?.totalHistory||[]);
+    const ok=upcoming&&!stale&&result.ready;
+    return '<h3>'+esc(name)+' · tirs totaux</h3>'+(!ok?'<p class="note">'+esc(!upcoming||stale?blocked:'Données insuffisantes : '+result.count+'/5 matchs avec statistiques de tirs.')+'</p>':'<p>Ligne indicative : plus de <b>'+String(result.line).replace('.',',')+' tirs</b> · '+result.count+' matchs observés.</p>'+renderFiveModelTable(result.models,[{key:'p',label:'Plus de '+String(result.line).replace('.',',')}]));
+  };
+  return '<section class="card"><div class="card-head"><div><h2>'+esc(m.home)+' – '+esc(m.away)+'</h2><p>'+esc(countryLabel(m))+' · '+esc(fmtDailyKickoff(m.kickoff))+'</p></div><button type="button" class="btn btn-sm" data-action="match-back">← Retour aux matchs</button></div><p>Une rencontre, trois marchés. Les cinq méthodes sont des variantes statistiques utilisant les mêmes données ; elles ne sont ni indépendantes ni validées comme fiables.</p><p class="note">Historique analysé : '+form.homeCount+' / '+form.awayCount+' matchs. Les fréquences historiques ne sont pas une garantie pour le prochain match.</p><p class="note"><b>Taux réel des cinq méthodes : non mesuré.</b> Un suivi séparé de prédictions enregistrées avant les matchs est nécessaire ; le bilan général ne valide pas ces méthodes. <button type="button" class="btn btn-sm" data-action="view" data-view="fiab">Voir le bilan existant</button></p></section>'+
+    '<section class="card"><h2>1 · Résultat du match</h2><p>Estimations 1 / N / 2 · temps réglementaire, non calibrées.</p>'+goals+'</section>'+
+    '<section class="card"><h2>2 · Nombre de buts</h2><p>Même jeu de cinq méthodes : probabilité estimée de dépasser 2,5 buts.</p>'+totals+'</section>'+
+    '<section class="card"><div class="card-head"><div><h2>3 · Tirs par équipe</h2><p>Tirs totaux, pas uniquement les tirs cadrés. Les méthodes ne tiennent pas compte de la défense adverse.</p></div><button type="button" class="btn btn-sm" data-action="single-load-shots"'+(loading?' disabled':'')+'>'+(loading?'Chargement…':'🔄 Charger les tirs')+'</button></div>'+(!shots?'<p class="note">Chargez les statistiques des matchs précédents pour chaque équipe.</p>':shots.error?'<p class="note">'+esc(shots.error)+'</p>':shotSide('home',m.home)+shotSide('away',m.away))+'</section>'+
+    '<details class="card"><summary>Autres outils et ancienne fiche détaillée</summary><p class="note">Outils supplémentaires non calibrés ; ne constituent pas une garantie.</p>'+renderMatchDetailLegacy()+'</details>';
+}
+function renderMatchDetail(){return renderSingleMatchAnalysis();}
 function openMatchDetail(id){
   if(!id) return;
   markMatchAnalyzed(id); state.matchDetailTab='pronostics';
@@ -16257,6 +16291,12 @@ async function handleClick(e){
         if(el.dataset.view==='jumeau'&&el.dataset.id){ state.jumeauMatchId=String(el.dataset.id); state.superMatchId=String(el.dataset.id); }
         switchView(el.dataset.view); break;
       case 'refresh': refresh(true); break;
+      case 'single-load-shots': {
+        const match=findMatchAny(state.matchId);
+        if(!match){toast('Match introuvable.');break;}
+        if(matchState(match)!=='scheduled'||calendarSportStatus(match)==='interrupted'){toast('Analyse disponible avant le match.');break;}
+        ensureShotAnalysis(match,true); rerenderImmediate(); break;
+      }
       case 'concise-load-form': {
         const match=findMatchAny(el.dataset.id);
         if(!match){toast('Match introuvable. Actualisez les données.');break;}
